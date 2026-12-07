@@ -154,7 +154,7 @@ Tests run in the Workers runtime against real published files, served from disk 
 - Terminal aliases cover the ports in the fixtures; unknown names pass through cleaned. NABSA's "COFCO INTL. NORTH/SOUTH BERTH" is COFCO Timbúes, confirmed against BCR's table (same vessel, same 210,000 t).
 - Status is inferred from timing cells. The page and MCP show the agency's line-up; they do not confirm positions with AIS.
 - History starts with the first stored report: week-on-week comparisons and congestion signals improve as the cron accumulates days.
-- Rate limit: Cloudflare's native Rate Limiting binding (`ratelimits` in `wrangler.jsonc`) limits each IP to 60 requests a minute on `/api/*` and 30 on `/mcp` (429 past it). In local `wrangler dev` it cuts off exactly; in production the count is approximate (per location), and a burst of ~250 requests was not seen to be cut off. A firm limit needs a custom domain with a WAF rate-limiting rule.
+- Rate limit: Cloudflare's native Rate Limiting binding (`ratelimits` in `wrangler.jsonc`) limits each IP to 60 requests a minute on `/api/*` and 30 on `/mcp` (429 past it). In local `wrangler dev` it cuts off exactly; in production the count is approximate (per location), and a burst of ~70 requests (65 in parallel) got no 429. A firm limit needs a custom domain with a WAF rate-limiting rule.
 - The public app has no ingest endpoint and no cron; only the private cron Worker writes ([docs/deploy.md](docs/deploy.md)). `npm run db:pull` copies the deployed history into a local database.
 
 Line-up data: Agencia Marítima NABSA S.A. (nabsa.com.ar); MAGyP – Subsecretaría de Mercados Agropecuarios (magyp.gob.ar). No warranty; check with the agencies before operational use.
