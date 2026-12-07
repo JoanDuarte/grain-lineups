@@ -101,6 +101,8 @@ async function river(db: D1Database, url: URL) {
 
 const TTL_MS = 5 * 60_000, MAX_ENTRIES = 200;
 const cache = new Map<string, { at: number; body: string }>();
+/** After a manual ingest or note, so the API does not serve the previous data. */
+export const clearApiCache = () => cache.clear();
 
 /**
  * Every public request is answered from a per-isolate cache for 5 minutes, keyed by the normalised parameters only
@@ -113,7 +115,7 @@ export async function handleApi(db: D1Database, url: URL, now = Date.now()): Pro
   const groupBy = url.searchParams.get("group_by") ?? "terminal";
   if (p === "/api/week" && !Object.hasOwn(FLOW_KEYS, groupBy)) return Response.json({ error: `group_by must be one of ${Object.keys(FLOW_KEYS).join(", ")}` }, { status: 400, headers: HEADERS });
   const source = (url.searchParams.get("source") ?? "").slice(0, 40) || undefined;
-  const key = JSON.stringify([p, portsParam(url), url.searchParams.get("all") === "1", groupBy, source]);
+  const key = JSON.stringify([p, portsParam(url).sort(), url.searchParams.get("all") === "1", groupBy, source]);
   const hit = cache.get(key);
   if (hit && now - hit.at < TTL_MS) return new Response(hit.body, { headers: HEADERS });
   const body =

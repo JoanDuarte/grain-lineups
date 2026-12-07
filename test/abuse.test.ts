@@ -66,6 +66,11 @@ describe("abuse: public API", () => {
     expect(first).toBeGreaterThan(0);
     for (let i = 0; i < 50; i++) await handleApi(db, new URL(`http://x/api/reports?source=cachetest&junk=${i}`), t0 + 1000);
     expect(calls).toBe(first);
+    // Same ports in another order or repeated: same entry (the river/week views read the whole history on a miss).
+    await handleApi(db, new URL("http://x/api/river?ports=ROSARIO,SAN%20LORENZO"), t0);
+    const river = calls;
+    for (const q of ["SAN%20LORENZO,ROSARIO", "rosario,%20san%20lorenzo,ROSARIO", "SAN%20LORENZO,ROSARIO,SAN%20LORENZO"]) await handleApi(db, new URL(`http://x/api/river?ports=${q}`), t0 + 1000);
+    expect(calls).toBe(river);
     await handleApi(db, new URL("http://x/api/reports?source=cachetest"), t0 + 10 * 60_000); // expired
     expect(calls).toBeGreaterThan(first);
   });
@@ -124,7 +129,7 @@ describe("abuse: MCP inputs", () => {
   });
 });
 
-describe.skipIf(!(env as any).ASSETS)("abuse: web app headers", () => {
+describe("abuse: web app headers (npm test builds web/dist first)", () => {
   it("serves the page with a CSP that blocks inline scripts and framing", async () => {
     const res = await get("/");
     const csp = res.headers.get("content-security-policy") ?? "";

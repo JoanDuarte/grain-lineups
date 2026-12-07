@@ -1,7 +1,7 @@
 import { createMcpHandler } from "agents/mcp/server";
 import { createServer } from "./mcp.ts";
 import { type Env, runAdapters } from "./ingest.ts";
-import { handleApi } from "./api.ts";
+import { clearApiCache, handleApi } from "./api.ts";
 import { generateWeeklyNote } from "./note.ts";
 import type { Adapter } from "./core.ts";
 import { nabsa } from "./adapters/nabsa.ts";
@@ -51,6 +51,7 @@ export function makeApp(registry: Record<string, Adapter>) {
     }
     // Manual ingestion and note generation (backfill / local dev). Disabled unless INGEST_TOKEN is set.
     if (req.method === "POST" && (await bearer(req, env.INGEST_TOKEN))) {
+      clearApiCache();
       if (url.pathname === "/ingest") {
         return Response.json(await runAdapters(env, adapters(url.searchParams.get("sources") ?? env.ENABLED_SOURCES)));
       }
