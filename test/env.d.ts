@@ -6,5 +6,8 @@ declare namespace Cloudflare {
     TEST_MIGRATIONS: import("cloudflare:test").D1Migration[];
     FIXTURE_NAMES: string[];
     FIXTURES: Fetcher;
+    OAUTH_KV: KVNamespace;
+    MCP_TOKEN: string;
+    DEV_LOGIN: string;
   }
 }

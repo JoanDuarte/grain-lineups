@@ -2,7 +2,11 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import * as Q from "./queries.ts";
 import { congestion, weeklyFlows } from "./history.ts";
-import { latestNote } from "./note.ts";
+import { generateWeeklyNote, latestNote } from "./note.ts";
+import { type Env, runAdapters } from "./ingest.ts";
+import { clearApiCache } from "./api.ts";
+import { log } from "./log.ts";
+import type { Adapter } from "./core.ts";
 
 const json = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data, null, 1) }] });
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("YYYY-MM-DD");
@@ -12,8 +16,30 @@ const list = () => z.array(str()).max(10);
 const SOURCES = "nabsa (daily agency line-up), antares (second agency, via Williams), magyp (government 15-day list)";
 const COMMODITY = "Canonical code or plain name: wheat, corn, soybeans, soybean_meal, soybean_oil, soy_hulls, sunflower_oil, sunflower_meal, barley, malt, sorghum, rapeseed, byproducts…";
 
-export function createServer(db: D1Database) {
+export interface ServerOptions {
+  /** Lineups.Admin: also register the tools that write (ingest, weekly note). */
+  admin?: boolean;
+  /** "nabsa,magyp" -> the adapters this Worker may run. */
+  adapters?: (ids: string) => Adapter[];
+  reqId?: string;
+}
+
+export function createServer(env: Env, opts: ServerOptions = {}) {
+  const db = env.DB;
   const server = new McpServer({ name: "grain-lineups", version: "0.1.0" });
+  // Every tool call logs its name, latency and outcome (never its arguments).
+  const register = server.registerTool.bind(server);
+  server.registerTool = ((name: string, def: unknown, fn: (...a: unknown[]) => Promise<unknown>) => register(name, def as any, async (...a: unknown[]) => {
+    const t0 = Date.now();
+    let result = "error";
+    try {
+      const r = (await fn(...a)) as { isError?: boolean };
+      result = r?.isError ? "error" : "ok";
+      return r as any;
+    } finally {
+      log({ event: "tool", req_id: opts.reqId, tool: name, ms: Date.now() - t0, outcome: result, admin: !!opts.admin });
+    }
+  })) as typeof server.registerTool;
 
   server.registerTool("list_reports", {
     description: `Stored report versions (newest first). Each publication of a line-up is an immutable version. Sources: ${SOURCES}.`,
@@ -109,6 +135,26 @@ export function createServer(db: D1Database) {
     description: "The latest weekly note on Gran Rosario, written by a model from a fact sheet. Every number carries a citation [F#] and was checked against the cited fact before the note was stored; the facts are returned too.",
     inputSchema: z.object({}),
   }, async () => json((await latestNote(db)) ?? { note: null, reason: "no note generated yet (written on Fridays by the cron)" }));
+
+  if (opts.admin && opts.adapters) {
+    const adapters = opts.adapters;
+    server.registerTool("run_ingest", {
+      description: "Admin. Fetch and store the latest publications now (default: the sources the cron runs). Idempotent: a publication already stored is reported as duplicate.",
+      inputSchema: z.object({ sources: list().optional().describe("e.g. [\"nabsa\", \"magyp\"]") }),
+    }, async ({ sources }) => {
+      const r = await runAdapters(env, adapters(sources?.join(",") ?? env.ENABLED_SOURCES));
+      clearApiCache();
+      return json(r);
+    });
+    server.registerTool("generate_weekly_note", {
+      description: "Admin. Write this week's note now (model + citation validator); stored only if every number checks out.",
+      inputSchema: z.object({}),
+    }, async () => {
+      const r = await generateWeeklyNote(db, { apiKey: env.AI_GATEWAY_API_KEY, modelId: env.NOTE_MODEL });
+      clearApiCache();
+      return json(r);
+    });
+  }
 
   return server;
 }

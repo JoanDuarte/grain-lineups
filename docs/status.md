@@ -16,7 +16,7 @@
 
 ## Qué está publicado
 - **Repo público:** https://github.com/JoanDuarte/grain-lineups (rama `main`). Antes de publicar saqué de la historia unos valores de ANTARES que había en un test y pasé la autoría al email noreply de GitHub.
-- **App pública:** https://grain-lineups.joanduarte.workers.dev. Muestra la página, `/api/*` y `/mcp` con token (secret `MCP_TOKEN`, guardado en el llavero de macOS como `grain-lineups-mcp`). Es de solo lectura: no tiene cron ni `/ingest`.
+- **App pública:** https://grain-lineups.joanduarte.workers.dev. Muestra la página, `/api/*` y `/mcp` con token (secret `MCP_TOKEN`, guardado en el llavero de macOS como `grain-lineups-mcp`). Es de solo lectura: no tiene cron ni `/ingest`. Pendiente de deploy: el código ya reemplaza el token por OAuth con Entra ID (docs/auth.md); al desplegar hay que cargar los tres secrets `OIDC_*` y borrar `MCP_TOKEN`.
 - **Cron privado `grain-lineups-cron`:** corre lunes a viernes a las 21 UTC, solo NABSA y MAGyP, y escribe la nota los viernes. No tiene workers.dev, rutas ni preview, y `fetch` devuelve 404. Lo verifiqué con la API de Cloudflare y con el error 1042 que da su URL.
 - Los dos Workers usan el mismo D1. Ninguno de los dos bundles incluye el código de Williams.
 - **Primera corrida (07/12):** 5 ediciones de NABSA (Circ. 223 a 227), MAGyP con los originales en R2, y la primera nota semanal real.

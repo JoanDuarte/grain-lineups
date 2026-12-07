@@ -111,9 +111,9 @@ describe("ingest → versions → queries → MCP", () => {
     };
     const anon = await SELF.fetch("http://localhost/mcp", { method: "POST", headers: { host: "localhost", "content-type": "application/json" }, body: "{}" });
     expect(anon.status).toBe(401);
-    const list = await call({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
+    const list = await call({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }); // the local dev token is admin
     expect(list.result.tools.map((t: any) => t.name).sort()).toEqual(
-      ["changes_since_last_report", "congestion", "lineup_window", "list_reports", "nabsa_vs_magyp", "reconcile_with_magyp", "search_lineup", "shippers", "source_discrepancies", "totals", "vessel_history", "weekly_flows", "weekly_note"],
+      ["changes_since_last_report", "congestion", "generate_weekly_note", "lineup_window", "list_reports", "nabsa_vs_magyp", "reconcile_with_magyp", "run_ingest", "search_lineup", "shippers", "source_discrepancies", "totals", "vessel_history", "weekly_flows", "weekly_note"],
     );
     const res = await call({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "vessel_history", arguments: { vessel: "Bochem Mumbai" } } });
     const rows = JSON.parse(res.result.content[0].text);

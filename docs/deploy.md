@@ -5,7 +5,7 @@ Two Workers share the code and one D1 database (`grain_lineups`):
 | Worker | Config | What it is | URL |
 |---|---|---|---|
 | `grain-lineups-cron` | `wrangler.cron.jsonc`, `src/cron.ts` | Private. Cron only: ingests NABSA + MAGyP on weekdays, writes the weekly note on Fridays. No HTTP surface. | none |
-| `grain-lineups` | `wrangler.jsonc`, `src/index.ts` | Public page, `/api/*`, and `/mcp` behind a Bearer token. Read-only: no cron, no `INGEST_TOKEN`. | https://grain-lineups.joanduarte.workers.dev |
+| `grain-lineups` | `wrangler.jsonc`, `src/index.ts` | Public page, `/api/*`, and `/mcp` behind OAuth (company sign-in, [auth.md](auth.md)). No cron; writes only when a `Lineups.Admin` user runs `run_ingest` or `generate_weekly_note`. | https://grain-lineups.joanduarte.workers.dev |
 
 Both bundles import only the NABSA and MAGyP adapters. Commands use the wrangler version pinned in `package.json`, run from the repo root.
 
@@ -74,21 +74,21 @@ npx wrangler r2 bucket delete grain-lineups-raw  # the bucket must be empty firs
 ## Public app (page + MCP)
 
 ```sh
-npm run deploy                                   # builds web/ and deploys grain-lineups (same D1 as the cron)
-TOK=$(openssl rand -hex 32)
-security add-generic-password -U -s grain-lineups-mcp -a joan -w "$TOK"   # macOS keychain
-printf '%s' "$TOK" | npx wrangler secret put MCP_TOKEN; unset TOK
+npm run deploy        # builds web/, applies D1 migrations (no-op when current), creates OAUTH_KV on first deploy, deploys grain-lineups
 ```
 
-Rate limit: Cloudflare's native Rate Limiting binding (`ratelimits` in `wrangler.jsonc`) limits each IP to 60 requests a minute on `/api/*` and 30 on `/mcp` (429 past it). In local `wrangler dev` it cuts off exactly; in production the count is approximate (per location), and a burst of ~70 requests (65 in parallel) got no 429. A firm limit needs a custom domain with a WAF rate-limiting rule.
+Sign-in: set `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` as secrets ([auth.md](auth.md), Microsoft Entra ID step by step). Until then `/authorize` answers 503 and `/mcp` stays closed. The old `MCP_TOKEN` secret is ignored on a deployed Worker; delete it with `npx wrangler secret delete MCP_TOKEN`.
 
-Checks: `/` and `/api/today` answer 200; `POST /mcp` answers 401 without the token and 200 with it; `POST /ingest` answers 404.
+Rate limit: Cloudflare's native Rate Limiting binding (`ratelimits` in `wrangler.jsonc`) limits each IP to 60 requests a minute on `/api/*` and 30 on `/mcp` and the OAuth endpoints (429 past it). In local `wrangler dev` it cuts off exactly; in production the count is approximate (per location), and a burst of ~70 requests (65 in parallel) got no 429. A firm limit needs a custom domain with a WAF rate-limiting rule.
 
-Connect Claude Code (the token comes from the keychain, never typed or printed):
+Checks: `/` and `/api/today` answer 200; `POST /mcp` answers 401 with a `resource_metadata` challenge; `/.well-known/oauth-authorization-server` answers JSON; `POST /ingest` answers 404.
 
-```sh
-claude mcp add --transport http grain-lineups https://grain-lineups.joanduarte.workers.dev/mcp \
-  --header "Authorization: Bearer $(security find-generic-password -s grain-lineups-mcp -a joan -w)"
-```
+Connect: claude.ai → Settings → Connectors → Add custom connector, URL `https://grain-lineups.joanduarte.workers.dev/mcp`; or `claude mcp add --transport http grain-lineups https://grain-lineups.joanduarte.workers.dev/mcp` and `/mcp` in Claude Code to sign in. Undo: `npx wrangler delete`.
 
-A claude.ai custom connector needs OAuth in front of `/mcp`; the Bearer token works in Claude Code, the MCP Inspector and scripts. Rotate with the same three lines as above. Undo: `npx wrangler delete`.
+## Deploy to Cloudflare button
+
+The README button copies the repo to the user's GitHub and deploys the public app (`wrangler.jsonc`) with Workers Builds. It creates the D1 database, R2 bucket and KV namespace in their account, asks for the secrets listed in `.dev.vars.example` (described in `package.json` → `cloudflare.bindings`), and runs `npm run deploy`, which applies the D1 migrations. The copy starts empty: the cron Worker is not part of it, so a `Lineups.Admin` user fills it with the `run_ingest` MCP tool, or deploys `wrangler.cron.jsonc` separately.
+
+## CI
+
+`.github/workflows/ci.yml` runs `npm run lint` (oxlint, correctness rules), `npm run typecheck` and `npm test` on every push and pull request, from a clean clone (the raw-file tests skip). It does not deploy: deploys stay manual (`npm run deploy`, `npm run cron:deploy`).

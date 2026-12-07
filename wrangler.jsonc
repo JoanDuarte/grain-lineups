@@ -3,14 +3,23 @@
   "name": "grain-lineups",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
-  "compatibility_flags": ["nodejs_compat"],
+  // global_fetch_strictly_public: the OAuth provider fetches clients' metadata documents (CIMD) from URLs they choose.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   // No cron here: ingestion runs in the separate private Worker grain-lineups-cron (wrangler.cron.jsonc) on the same D1.
   "d1_databases": [
-    // Same D1 as grain-lineups-cron, which writes it; this Worker only reads (no INGEST_TOKEN in production).
+    // Same D1 as grain-lineups-cron, which writes it on schedule. This Worker writes only when a Lineups.Admin user runs
+    // run_ingest or generate_weekly_note over MCP (docs/auth.md).
     { "binding": "DB", "database_name": "grain_lineups", "database_id": "16cf5219-870f-45fd-bcc2-10ccbbd7e1bf", "migrations_dir": "migrations" }
   ],
-  // Web app (web/, built by `npm run build:web`). API, MCP and ingest reach the Worker first; other paths are the SPA.
-  "assets": { "directory": "./web/dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/mcp", "/ingest"] },
+  // Web app (web/, built by `npm run build:web`). API, MCP, OAuth and ingest reach the Worker first; other paths are the SPA.
+  "assets": {
+    "directory": "./web/dist", "binding": "ASSETS", "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/mcp", "/ingest", "/authorize", "/callback", "/token", "/register", "/.well-known/*"]
+  },
+  // OAuth clients, grants and tokens (hashed; props encrypted). No id: wrangler creates the namespace on first deploy.
+  "kv_namespaces": [{ "binding": "OAUTH_KV" }],
+  // Workers Logs: every JSON log line is indexed and queryable (README "Observability").
+  "observability": { "enabled": true },
   // Per-IP rate limit (Workers Rate Limiting binding; period must be 10 or 60 s, counted per Cloudflare location). Over it: 429.
   "ratelimits": [
     { "name": "API_LIMITER", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } },
@@ -21,6 +30,6 @@
     // Comma-separated adapters the cron runs. Williams/ANTARES is a local-only cross-check: never add it here (docs/sources.md).
     "ENABLED_SOURCES": "nabsa,magyp"
   }
-  // Secrets (not in this file): MCP_TOKEN (required for /mcp), INGEST_TOKEN (optional, enables POST /ingest).
-  // Local: .dev.vars. Production: `wrangler secret put MCP_TOKEN`.
+  // Sign-in (docs/auth.md): OIDC_ISSUER, OIDC_CLIENT_ID and the secret OIDC_CLIENT_SECRET, e.g. a Microsoft Entra ID app.
+  // Without them /authorize answers 503 and /mcp stays closed. Local: .dev.vars (DEV_LOGIN, MCP_TOKEN, INGEST_TOKEN work on localhost only).
 }

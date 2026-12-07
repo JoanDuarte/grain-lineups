@@ -1,2 +1,8 @@
+# Local development. DEV_LOGIN, MCP_TOKEN and INGEST_TOKEN only work on localhost (src/auth.ts), never on a deployed Worker.
+DEV_LOGIN=true
 MCP_TOKEN=local-mcp-token
 INGEST_TOKEN=local-dev-token
+# Company sign-in (Microsoft Entra ID or any OIDC provider): docs/auth.md. Empty: local dev sign-in only.
+OIDC_ISSUER=
+OIDC_CLIENT_ID=
+OIDC_CLIENT_SECRET=

@@ -4,6 +4,7 @@ import { type Env, runAdapters } from "./ingest.ts";
 import { generateWeeklyNote } from "./note.ts";
 import { nabsa } from "./adapters/nabsa.ts";
 import { magyp } from "./adapters/magyp.ts";
+import { cronSummary, log } from "./log.ts";
 
 // Hard-coded on purpose: Williams/ANTARES and BCR must never run on Cloudflare, whatever a var says.
 // Importing only these two keeps the Williams adapter out of the deployed bundle altogether.
@@ -15,12 +16,13 @@ export default {
   },
   async scheduled(ctrl, env, ctx) {
     ctx.waitUntil((async () => {
+      const t0 = Date.now();
       const ingest = await runAdapters(env, SOURCES);
-      console.log(JSON.stringify({ cron: ctrl.cron, ingest }));
+      log({ event: "cron", cron: ctrl.cron, ...cronSummary(ingest), ms: Date.now() - t0, ingest });
       // Friday's run (and any run on a "note" cron) writes the weekly note once the day's reports are in.
       if (new Date(ctrl.scheduledTime).getUTCDay() === 5 || ctrl.cron === env.NOTE_CRON) {
         const note = await generateWeeklyNote(env.DB, { apiKey: env.AI_GATEWAY_API_KEY, modelId: env.NOTE_MODEL });
-        console.log(JSON.stringify({ note }));
+        log({ event: "note", outcome: "error" in note ? "error" : "ok", note });
       }
     })());
   },

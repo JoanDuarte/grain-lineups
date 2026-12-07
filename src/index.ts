@@ -6,18 +6,15 @@ import { generateWeeklyNote } from "./note.ts";
 import type { Adapter } from "./core.ts";
 import { nabsa } from "./adapters/nabsa.ts";
 import { magyp } from "./adapters/magyp.ts";
+import { AUTH_PATHS, type AuthEnv, type AuthProps, bearer, isLoopback, oauthProvider } from "./auth.ts";
+export { bearer } from "./auth.ts";
+import { cronSummary, log, outcome } from "./log.ts";
 
-/** Constant-time Bearer check over SHA-256 digests (equal length, so the token's length does not leak). An unset secret never matches. */
-export async function bearer(req: Request, secret: string | undefined) {
-  if (!secret) return false;
-  const h = async (s: string) => crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-  return crypto.subtle.timingSafeEqual(await h(req.headers.get("authorization") ?? ""), await h(`Bearer ${secret}`));
-}
 
 const JSON_HEADERS = { "x-content-type-options": "nosniff" };
 const fail = (status: number, error: string) => Response.json({ error }, { status, headers: JSON_HEADERS });
 
-type AppEnv = Env & { ASSETS?: Fetcher; API_LIMITER?: RateLimit; MCP_LIMITER?: RateLimit };
+type AppEnv = Env & AuthEnv & { ASSETS?: Fetcher; API_LIMITER?: RateLimit; MCP_LIMITER?: RateLimit };
 
 /** Per-IP limit (wrangler.jsonc "ratelimits"). No binding: no limit. */
 async function limited(req: Request, limiter: RateLimit | undefined) {
@@ -34,31 +31,53 @@ const tooMany = () => Response.json({ error: "too many requests" }, { status: 42
 export function makeApp(registry: Record<string, Adapter>) {
   // "nabsa,magyp" -> adapters. Unknown ids are ignored (the list comes from a var or a token-protected request).
   const adapters = (ids: string) => ids.split(",").map((s) => s.trim()).filter((id) => id in registry).map((id) => registry[id]);
+  // /mcp behind OAuth: the provider checks the token, then this handler gets the role the IdP gave (src/auth.ts).
+  const mcp: ExportedHandler<AppEnv> = {
+    fetch(req, env, ctx) {
+      const role = ((ctx as ExecutionContext & { props?: AuthProps }).props)?.role;
+      if (role !== "read" && role !== "admin") return fail(403, "no role");
+      const reqId = req.headers.get("x-request-id") ?? undefined;
+      return createMcpHandler(() => createServer(env, { admin: role === "admin", adapters, reqId }), { route: "/mcp" })(req as Request, env, ctx);
+    },
+  };
   return {
   async fetch(req, env, ctx) {
+    const t0 = Date.now();
+    const reqId = req.headers.get("cf-ray") ?? crypto.randomUUID();
+    const path = new URL(req.url).pathname;
+    let res: Response;
     try {
-      return await route(req, env, ctx);
+      const headers = new Headers(req.headers);
+      headers.set("x-request-id", reqId);
+      res = await route(new Request(req, { headers }), env, ctx, mcp);
     } catch (e) {
       // Never show stack traces, SQL or paths to the client; the detail goes to the Worker logs.
-      console.error(e);
-      return fail(500, "internal error");
+      log({ event: "exception", req_id: reqId, route: path, error: String(e instanceof Error ? e.stack ?? e.message : e) });
+      res = fail(500, "internal error");
     }
+    // Path only: query strings carry OAuth codes and state on /authorize and /callback. Static files are not logged.
+    if (path.startsWith("/api/") || path === "/mcp" || path === "/ingest" || AUTH_PATHS.includes(path) || path.startsWith("/.well-known/") || res.status >= 500) {
+      log({ event: "request", req_id: reqId, method: req.method, route: path, status: res.status, ms: Date.now() - t0, outcome: outcome(res.status) });
+    }
+    if (res.status === 101 || res.headers.get("x-request-id")) return res;
+    const out = new Response(res.body, res);
+    out.headers.set("x-request-id", reqId);
+    return out;
   },
   async scheduled(_ctrl, env, ctx) {
-    ctx.waitUntil(runAdapters(env, adapters(env.ENABLED_SOURCES)).then((r) => console.log(JSON.stringify(r))));
+    ctx.waitUntil(runAdapters(env, adapters(env.ENABLED_SOURCES)).then((ingest) => log({ event: "cron", ...cronSummary(ingest), ingest })));
   },
 } satisfies ExportedHandler<AppEnv>;
 
-  async function route(req: Request, env: AppEnv, ctx: ExecutionContext): Promise<Response> {
+  async function route(req: Request, env: AppEnv, ctx: ExecutionContext, mcp: ExportedHandler<AppEnv>): Promise<Response> {
     const url = new URL(req.url);
-    if (url.pathname === "/mcp") {
+    if (url.pathname === "/mcp" || AUTH_PATHS.includes(url.pathname) || url.pathname.startsWith("/.well-known/oauth-")) {
+      // Before the provider: failed tokens and open client registration (a KV write) count against the limit too.
       if (await limited(req, env.MCP_LIMITER)) return tooMany();
-      // MCP_TOKEN is a wrangler secret (.dev.vars locally). Without it the endpoint stays closed.
-      if (!(await bearer(req, env.MCP_TOKEN))) return new Response("unauthorized\n", { status: 401, headers: { "www-authenticate": 'Bearer realm="grain-lineups"' } });
-      return createMcpHandler(() => createServer(env.DB), { route: "/mcp" })(req, env, ctx);
+      return oauthProvider(url.origin, mcp).fetch(req, env, ctx);
     }
-    // Manual ingestion and note generation (backfill / local dev). Disabled unless INGEST_TOKEN is set.
-    if (req.method === "POST" && (await bearer(req, env.INGEST_TOKEN))) {
+    // Local backfill with a static token (localhost only; in production a Lineups.Admin user runs run_ingest over MCP).
+    if (req.method === "POST" && isLoopback(url) && (await bearer(req, env.INGEST_TOKEN))) {
       clearApiCache();
       if (url.pathname === "/ingest") {
         return Response.json(await runAdapters(env, adapters(url.searchParams.get("sources") ?? env.ENABLED_SOURCES)));
@@ -71,7 +90,7 @@ export function makeApp(registry: Record<string, Adapter>) {
       return (await handleApi(env.DB, url)) ?? fail(404, "not found");
     }
     if (env.ASSETS && (req.method === "GET" || req.method === "HEAD")) return env.ASSETS.fetch(req);
-    return new Response("grain-lineups: web app at /, JSON at /api/*, MCP at /mcp (Bearer token)\n", { status: 404 });
+    return new Response("grain-lineups: web app at /, JSON at /api/*, MCP at /mcp (OAuth)\n", { status: 404 });
   }
 }
 

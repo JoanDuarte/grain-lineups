@@ -10,7 +10,7 @@ export function River({ ports }: { ports: string }) {
   if (!d) return <p className="text-muted-foreground">Loading…</p>;
   if (!d.terminals.length) return <p className="text-muted-foreground">No loading positions at these ports.</p>;
   const towns: [string, any[]][] = [];
-  for (const x of d.terminals) { const k = x.town ?? x.port; const last = towns.at(-1); last && last[0] === k ? last[1].push(x) : towns.push([k, [x]]); }
+  for (const x of d.terminals) { const k = x.town ?? x.port; const last = towns.at(-1); if (last && last[0] === k) last[1].push(x); else towns.push([k, [x]]); }
   return (
     <div>
       <h2 className="mb-1 text-lg font-semibold">River <span className="text-sm font-normal text-muted-foreground">upstream → downstream, {d.report.label}</span></h2>

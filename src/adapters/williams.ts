@@ -18,7 +18,7 @@ export function parseAntares(bytes: Uint8Array): ParsedReport {
   const hdr = grid.findIndex((r) => String(r[0] ?? "").trim() === "PORT");
   const rows: LineupRow[] = [];
   for (const r of grid.slice(hdr + 1)) {
-    const [portC, berth, vesselC, etaC, act, cargo, tonnage, destOrig, charterer, obs] = r.map((c) => (c == null ? null : String(c).trim()));
+    const [portC, berth, vesselC, etaC, act, cargo, _tonnage, destOrig, charterer, obs] = r.map((c) => (c == null ? null : String(c).trim()));
     if (!portC || !vesselC || /^NIL$/i.test(vesselC)) continue;
     const timingText = (etaC ?? "").toUpperCase();
     const obsU = (obs ?? "").toUpperCase();

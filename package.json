@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "npm run build:web && wrangler dev src/local.ts --test-scheduled",
-    "deploy": "npm run build:web && wrangler deploy",
+    "deploy": "npm run build:web && wrangler d1 migrations apply DB --remote && wrangler deploy",
     "dev:web": "vite --config web/vite.config.ts",
     "build:web": "vite build --config web/vite.config.ts",
     "db:migrate": "wrangler d1 migrations apply grain_lineups --local",
@@ -13,10 +13,12 @@
     "cron:deploy": "wrangler deploy -c wrangler.cron.jsonc",
     "test": "npm run build:web && vitest run",
     "typecheck": "tsc --noEmit && tsc --noEmit -p web",
+    "lint": "oxlint --deny-warnings",
     "fixtures:fetch": "node scripts/fetch-fixtures.ts",
     "fixtures:derive": "node scripts/derive-fixtures.ts"
   },
   "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^1.4.0",
     "@modelcontextprotocol/server": "^2.4.0",
     "agents": "^0.35.0",
     "ai": "^7.1.1",
@@ -36,6 +38,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.88.0",
+    "oxlint": "^1.97.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwind-merge": "^3.7.3",
@@ -44,6 +47,16 @@
     "vite": "^8.4.1",
     "vitest": "^4.1.12",
     "wrangler": "^4.171.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "OIDC_ISSUER": { "description": "Your identity provider's OIDC issuer. Microsoft Entra ID: `https://login.microsoftonline.com/<tenant-id>/v2.0`. Setup: [docs/auth.md](https://github.com/JoanDuarte/grain-lineups/blob/main/docs/auth.md)." },
+      "OIDC_CLIENT_ID": { "description": "Application (client) ID of the app registration. Redirect URI to register: `https://<your-worker>/callback`." },
+      "OIDC_CLIENT_SECRET": { "description": "Client secret of that app registration." },
+      "DEV_LOGIN": { "description": "Local development only (works on localhost, ignored on a deployed Worker). Leave `false`." },
+      "MCP_TOKEN": { "description": "Local development only (accepted on localhost, ignored on a deployed Worker). Any value." },
+      "INGEST_TOKEN": { "description": "Local development only (accepted on localhost, ignored on a deployed Worker). Any value." }
+    }
   },
   "allowScripts": {
     "workerd@1.20260815.1": true,

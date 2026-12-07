@@ -196,7 +196,7 @@ const iso = (y: number, m: number, d: number) => `${y}-${String(m).padStart(2, "
 
 /** "dd/mm" or "dd/mm/yyyy". Year-less dates take the year that puts them closest to the report date. */
 export function parseDayMonth(text: string | null, asOf: string): string | null {
-  const m = text?.match(/(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{4}|\d{2}))?/);
+  const m = text?.match(/(\d{1,2})[/.](\d{1,2})(?:[/.](\d{4}|\d{2}))?/);
   if (!m) return null;
   const d = +m[1], mo = +m[2];
   if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
