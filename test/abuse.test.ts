@@ -120,3 +120,13 @@ describe("abuse: MCP inputs", () => {
     expect((await searchLineup(env.DB, { destination: "_" })).rows).toEqual([]);
   });
 });
+
+describe.skipIf(!env.ASSETS)("abuse: web app headers", () => {
+  it("serves the page with a CSP that blocks inline scripts and framing", async () => {
+    const res = await get("/");
+    const csp = res.headers.get("content-security-policy") ?? "";
+    expect(csp).toMatch(/script-src 'self'(;|$)/);
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+  });
+});
