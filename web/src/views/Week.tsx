@@ -8,7 +8,13 @@ const KEYS = ["terminal", "commodity", "charterer", "destination"] as const;
 export function Week({ ports }: { ports: string }) {
   const [key, setKey] = useState<string>("terminal");
   const [d, setD] = useState<any>(null);
-  useEffect(() => { setD(null); api(`/api/week?group_by=${key}&ports=${encodeURIComponent(ports)}`).then(setD); }, [ports, key]);
+  useEffect(() => {
+    // Ignore a response that lands after the grouping changed: its rows have no field for the new key.
+    let live = true;
+    setD(null);
+    api(`/api/week?group_by=${key}&ports=${encodeURIComponent(ports)}`).then((x) => live && setD(x));
+    return () => { live = false; };
+  }, [ports, key]);
   const f = d?.flows;
   return (
     <div className="flex flex-col gap-4">
