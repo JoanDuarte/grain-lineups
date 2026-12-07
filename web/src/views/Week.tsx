@@ -14,7 +14,7 @@ export function Week({ ports }: { ports: string }) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">Tonnes sailed per week <span className="text-sm font-normal text-muted-foreground">weeks start Monday</span></h2>
-        <Tabs value={key} onValueChange={setKey}><TabsList aria-label="Group by">{KEYS.map((k) => <TabsTrigger key={k} value={k}>{k === "charterer" ? "shipper" : k}</TabsTrigger>)}</TabsList></Tabs>
+        <Tabs value={key} onValueChange={(v) => { setD(null); setKey(v); }}><TabsList aria-label="Group by">{KEYS.map((k) => <TabsTrigger key={k} value={k}>{k === "charterer" ? "shipper" : k}</TabsTrigger>)}</TabsList></Tabs>
       </div>
       {!f ? <p className="text-muted-foreground">Loading…</p> : !f.weeks.length ? <p className="text-muted-foreground">No sailings recorded yet: history starts with the second stored report.</p> : (
         <>
