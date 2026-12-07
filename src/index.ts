@@ -17,7 +17,14 @@ export async function bearer(req: Request, secret: string | undefined) {
 const JSON_HEADERS = { "x-content-type-options": "nosniff" };
 const fail = (status: number, error: string) => Response.json({ error }, { status, headers: JSON_HEADERS });
 
-type AppEnv = Env & { ASSETS?: Fetcher };
+type AppEnv = Env & { ASSETS?: Fetcher; API_LIMITER?: RateLimit; MCP_LIMITER?: RateLimit };
+
+/** Per-IP limit (wrangler.jsonc "ratelimits"). No binding: no limit. */
+async function limited(req: Request, limiter: RateLimit | undefined) {
+  if (!limiter) return false;
+  return !(await limiter.limit({ key: req.headers.get("cf-connecting-ip") ?? "unknown" })).success;
+}
+const tooMany = () => Response.json({ error: "too many requests" }, { status: 429, headers: { "retry-after": "60" } });
 
 /**
  * The app Worker. `registry` is the set of adapters it may run: the deployed app gets NABSA and MAGyP only (the default
@@ -45,6 +52,7 @@ export function makeApp(registry: Record<string, Adapter>) {
   async function route(req: Request, env: AppEnv, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === "/mcp") {
+      if (await limited(req, env.MCP_LIMITER)) return tooMany();
       // MCP_TOKEN is a wrangler secret (.dev.vars locally). Without it the endpoint stays closed.
       if (!(await bearer(req, env.MCP_TOKEN))) return new Response("unauthorized\n", { status: 401, headers: { "www-authenticate": 'Bearer realm="grain-lineups"' } });
       return createMcpHandler(() => createServer(env.DB), { route: "/mcp" })(req, env, ctx);
@@ -58,6 +66,7 @@ export function makeApp(registry: Record<string, Adapter>) {
       if (url.pathname === "/api/note/generate") return Response.json(await generateWeeklyNote(env.DB, { apiKey: env.AI_GATEWAY_API_KEY, modelId: env.NOTE_MODEL }));
     }
     if (url.pathname.startsWith("/api/")) {
+      if (await limited(req, env.API_LIMITER)) return tooMany();
       if (req.method !== "GET" && req.method !== "HEAD") return fail(405, "method not allowed");
       return (await handleApi(env.DB, url)) ?? fail(404, "not found");
     }

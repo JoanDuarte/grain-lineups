@@ -174,3 +174,16 @@ describe("abuse: CSV download", () => {
     expect(out).toBe(`"A,B",'+1,"'=HYPERLINK(""http://evil"",""x"")",,,,-5,,,,,'-2+3,'@SUM(A1)`);
   });
 });
+
+describe("abuse: rate limit", () => {
+  it("answers 429 past 60 requests a minute per IP on /api and 30 on /mcp, other IPs unaffected", async () => {
+    const hit = (path: string, ip: string, method = "GET") => get(path, { method, headers: { "cf-connecting-ip": ip } }).then((r) => r.status);
+    const api = await Promise.all(Array.from({ length: 70 }, () => hit("/api/note", "203.0.113.1")));
+    expect(api.filter((s) => s === 200).length).toBe(60);
+    expect(api.filter((s) => s === 429).length).toBe(10);
+    expect(await hit("/api/note", "203.0.113.2")).toBe(200);
+    const mcp = await Promise.all(Array.from({ length: 35 }, () => hit("/mcp", "203.0.113.3", "POST")));
+    expect(mcp.filter((s) => s === 401).length).toBe(30); // no token: still counted, so guessing tokens is throttled too
+    expect(mcp.filter((s) => s === 429).length).toBe(5);
+  });
+});
