@@ -22,18 +22,7 @@ npx wrangler r2 bucket create grain-lineups-raw
 npx wrangler d1 migrations apply grain_lineups --remote -c wrangler.cron.jsonc
 ```
 
-### 2. Secret for the weekly note (Vercel AI Gateway)
-
-Create an AI Gateway key in Vercel and pipe it straight into the secret, so it is never printed or written to a file:
-
-```sh
-<command that outputs the new key> | npx wrangler secret put AI_GATEWAY_API_KEY -c wrangler.cron.jsonc
-npx wrangler secret list -c wrangler.cron.jsonc  # shows the name only
-```
-
-Model: `anthropic/claude-sonnet-5.5` by default; override with a `NOTE_MODEL` var. Without the key the cron still ingests and the note step logs `AI_GATEWAY_API_KEY is not set`.
-
-### 3. Deploy and check it is private
+### 2. Deploy and check it is private
 
 ```sh
 npm test && npm run typecheck
@@ -43,6 +32,17 @@ curl -s -o /dev/null -w "%{http_code}\n" https://grain-lineups-cron.<your-subdom
 ```
 
 In the dashboard (Workers → grain-lineups-cron → Settings → Domains & Routes): workers.dev **disabled**, Preview URLs **disabled**, no routes.
+
+### 3. Secret for the weekly note (Vercel AI Gateway)
+
+The Worker must exist before its secret is set (step 2). Create an AI Gateway key in Vercel and pipe it straight into the secret, so it is never printed or written to a file:
+
+```sh
+<command that outputs the new key> | npx wrangler secret put AI_GATEWAY_API_KEY -c wrangler.cron.jsonc
+npx wrangler secret list -c wrangler.cron.jsonc  # shows the name only
+```
+
+Model: `anthropic/claude-sonnet-5.5` by default; override with a `NOTE_MODEL` var. Without the key the cron still ingests and the note step logs `AI_GATEWAY_API_KEY is not set`.
 
 ### 4. First run
 
