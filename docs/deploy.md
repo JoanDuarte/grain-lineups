@@ -80,6 +80,8 @@ security add-generic-password -U -s grain-lineups-mcp -a joan -w "$TOK"   # macO
 printf '%s' "$TOK" | npx wrangler secret put MCP_TOKEN; unset TOK
 ```
 
+Rate limit: Cloudflare's native Rate Limiting binding (`ratelimits` in `wrangler.jsonc`) limits each IP to 60 requests a minute on `/api/*` and 30 on `/mcp` (429 past it). In local `wrangler dev` it cuts off exactly; in production the count is approximate (per location), and a burst of ~250 requests was not seen to be cut off. A firm limit needs a custom domain with a WAF rate-limiting rule.
+
 Checks: `/` and `/api/today` answer 200; `POST /mcp` answers 401 without the token and 200 with it; `POST /ingest` answers 404.
 
 Connect Claude Code (the token comes from the keychain, never typed or printed):
