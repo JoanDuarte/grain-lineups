@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 520" width="1040" height="520" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">
+<rect width="1040" height="520" rx="14" fill="#0e3b2e"/>
+<text x="32" y="40" fill="#e9f3ee" font-size="20" font-weight="700">PARANÁ RIVER · GRAN ROSARIO</text>
+<text x="32" y="64" fill="#97b8aa" font-size="13">upstream → downstream · NABSA Circ. 227 · 2026-12-04 · one square = one vessel</text>
+<path d="M70 86 Q52 123.0 70 154 Q88 185.0 70 216 Q52 247.0 70 278 Q88 309.0 70 340 Q52 371.0 70 402 Q88 433.0 70 464" stroke="#2f7d62" stroke-width="16" fill="none" stroke-linecap="round" opacity=".55"/>
+<path d="M70 86 Q52 123.0 70 154 Q88 185.0 70 216 Q52 247.0 70 278 Q88 309.0 70 340 Q52 371.0 70 402 Q88 433.0 70 464" stroke="#7fd1ae" stroke-width="2" fill="none" stroke-dasharray="4 6"/>
+<circle cx="70" cy="120" r="6" fill="#e9f3ee" stroke="#0e3b2e" stroke-width="3"/>
+<text x="100" y="114" fill="#e9f3ee" font-size="15" font-weight="700">Timbúes</text>
+<text x="100" y="134" fill="#97b8aa" font-size="12">7 terminals · San Lorenzo</text>
+<rect x="392" y="106" width="6" height="22" rx="1.5" fill="#47cd89"/>
+<rect x="400" y="106" width="6" height="22" rx="1.5" fill="#47cd89"/>
+<rect x="408" y="106" width="6" height="22" rx="1.5" fill="#47cd89"/>
+<rect x="416" y="106" width="6" height="22" rx="1.5" fill="#47cd89"/>
+<rect x="424" y="106" width="6" height="22" rx="1.5" fill="#47cd89"/>
+<rect x="432" y="106" width="6" height="22" rx="1.5" fill="#47cd89"/>
+<rect x="440" y="106" width="6" height="22" rx="1.5" fill="#fdb022"/>
+<rect x="448" y="106" width="6" height="22" rx="1.5" fill="#fdb022"/>
+<rect x="456" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="464" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="472" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="480" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="488" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="496" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="504" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="512" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="520" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="528" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="536" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="544" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="552" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="560" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="568" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="576" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="584" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="592" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="600" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="608" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="616" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="624" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="632" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="640" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="648" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="656" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="664" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="672" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="680" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="688" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="696" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="704" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="712" y="106" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<text x="1008" y="114" fill="#e9f3ee" font-size="15" font-weight="700" text-anchor="end">41 vessels</text>
+<text x="1008" y="134" fill="#97b8aa" font-size="12" text-anchor="end">max line-up 8.7 d</text>
+<circle cx="70" cy="182" r="6" fill="#e9f3ee" stroke="#0e3b2e" stroke-width="3"/>
+<text x="100" y="176" fill="#e9f3ee" font-size="15" font-weight="700">Puerto Gral. San Martín</text>
+<text x="100" y="196" fill="#97b8aa" font-size="12">9 terminals · San Lorenzo</text>
+<rect x="392" y="168" width="6" height="22" rx="1.5" fill="#47cd89"/>
+<rect x="400" y="168" width="6" height="22" rx="1.5" fill="#47cd89"/>
+<rect x="408" y="168" width="6" height="22" rx="1.5" fill="#47cd89"/>
+<rect x="416" y="168" width="6" height="22" rx="1.5" fill="#47cd89"/>
+<rect x="424" y="168" width="6" height="22" rx="1.5" fill="#47cd89"/>
+<rect x="432" y="168" width="6" height="22" rx="1.5" fill="#fdb022"/>
+<rect x="440" y="168" width="6" height="22" rx="1.5" fill="#fdb022"/>
+<rect x="448" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="456" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="464" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="472" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="480" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="488" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="496" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="504" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="512" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="520" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="528" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="536" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="544" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="552" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="560" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="568" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="576" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="584" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="592" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="600" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="608" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="616" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="624" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="632" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="640" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="648" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="656" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="664" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="672" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="680" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="688" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="696" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="704" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="712" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="720" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="728" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="736" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="744" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="752" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="760" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="768" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="776" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="784" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="792" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="800" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="808" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="816" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="824" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="832" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="840" y="168" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<text x="1008" y="176" fill="#e9f3ee" font-size="15" font-weight="700" text-anchor="end">57 vessels</text>
+<text x="1008" y="196" fill="#97b8aa" font-size="12" text-anchor="end">max line-up 9.4 d</text>
+<circle cx="70" cy="244" r="6" fill="#e9f3ee" stroke="#0e3b2e" stroke-width="3"/>
+<text x="100" y="238" fill="#e9f3ee" font-size="15" font-weight="700">San Lorenzo</text>
+<text x="100" y="258" fill="#97b8aa" font-size="12">5 terminals · San Lorenzo</text>
+<rect x="392" y="230" width="6" height="22" rx="1.5" fill="#47cd89"/>
+<rect x="400" y="230" width="6" height="22" rx="1.5" fill="#47cd89"/>
+<rect x="408" y="230" width="6" height="22" rx="1.5" fill="#fdb022"/>
+<rect x="416" y="230" width="6" height="22" rx="1.5" fill="#fdb022"/>
+<rect x="424" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="432" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="440" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="448" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="456" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="464" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="472" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="480" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="488" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="496" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="504" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="512" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="520" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="528" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="536" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="544" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="552" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="560" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="568" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="576" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="584" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="592" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="600" y="230" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<text x="1008" y="238" fill="#e9f3ee" font-size="15" font-weight="700" text-anchor="end">27 vessels</text>
+<text x="1008" y="258" fill="#97b8aa" font-size="12" text-anchor="end">max line-up 12.7 d</text>
+<circle cx="70" cy="306" r="6" fill="#e9f3ee" stroke="#0e3b2e" stroke-width="3"/>
+<text x="100" y="300" fill="#e9f3ee" font-size="15" font-weight="700">Rosario</text>
+<text x="100" y="320" fill="#97b8aa" font-size="12">2 terminals · Rosario</text>
+<rect x="392" y="292" width="6" height="22" rx="1.5" fill="#47cd89"/>
+<rect x="400" y="292" width="6" height="22" rx="1.5" fill="#47cd89"/>
+<rect x="408" y="292" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="416" y="292" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<text x="1008" y="300" fill="#e9f3ee" font-size="15" font-weight="700" text-anchor="end">4 vessels</text>
+<text x="1008" y="320" fill="#97b8aa" font-size="12" text-anchor="end">max line-up 9.2 d</text>
+<circle cx="70" cy="368" r="6" fill="#e9f3ee" stroke="#0e3b2e" stroke-width="3"/>
+<text x="100" y="362" fill="#e9f3ee" font-size="15" font-weight="700">Villa Gdor. Gálvez – Alvear</text>
+<text x="100" y="382" fill="#97b8aa" font-size="12">2 terminals · Rosario</text>
+<rect x="392" y="354" width="6" height="22" rx="1.5" fill="#47cd89"/>
+<rect x="400" y="354" width="6" height="22" rx="1.5" fill="#47cd89"/>
+<rect x="408" y="354" width="6" height="22" rx="1.5" fill="#47cd89"/>
+<rect x="416" y="354" width="6" height="22" rx="1.5" fill="#fdb022"/>
+<rect x="424" y="354" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="432" y="354" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="440" y="354" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="448" y="354" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="456" y="354" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="464" y="354" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="472" y="354" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="480" y="354" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="488" y="354" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="496" y="354" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="504" y="354" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="512" y="354" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="520" y="354" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="528" y="354" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="536" y="354" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<text x="1008" y="362" fill="#e9f3ee" font-size="15" font-weight="700" text-anchor="end">19 vessels</text>
+<text x="1008" y="382" fill="#97b8aa" font-size="12" text-anchor="end">max line-up 13.4 d</text>
+<circle cx="70" cy="430" r="6" fill="#e9f3ee" stroke="#0e3b2e" stroke-width="3"/>
+<text x="100" y="424" fill="#e9f3ee" font-size="15" font-weight="700">Gral. Lagos – Arroyo Seco</text>
+<text x="100" y="444" fill="#97b8aa" font-size="12">2 terminals · Rosario</text>
+<rect x="392" y="416" width="6" height="22" rx="1.5" fill="#47cd89"/>
+<rect x="400" y="416" width="6" height="22" rx="1.5" fill="#fdb022"/>
+<rect x="408" y="416" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="416" y="416" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="424" y="416" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="432" y="416" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="440" y="416" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="448" y="416" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="456" y="416" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="464" y="416" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<rect x="472" y="416" width="6" height="22" rx="1.5" fill="#5a8f7b"/>
+<text x="1008" y="424" fill="#e9f3ee" font-size="15" font-weight="700" text-anchor="end">11 vessels</text>
+<text x="1008" y="444" fill="#97b8aa" font-size="12" text-anchor="end">max line-up 9.2 d</text>
+<rect x="100" y="483" width="8" height="14" rx="2" fill="#47cd89"/><text x="114" y="494" fill="#97b8aa" font-size="12">alongside</text>
+<rect x="202" y="483" width="8" height="14" rx="2" fill="#fdb022"/><text x="216" y="494" fill="#97b8aa" font-size="12">arrived, waiting</text>
+<rect x="360" y="483" width="8" height="14" rx="2" fill="#5a8f7b"/><text x="374" y="494" fill="#97b8aa" font-size="12">expected</text>
+<text x="1008" y="494" fill="#97b8aa" font-size="12" text-anchor="end">line-up days = tonnes due in 7 d ÷ MAGyP daily pace</text>
+</svg>

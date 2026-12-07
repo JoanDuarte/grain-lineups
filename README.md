@@ -1,6 +1,6 @@
 # grain-lineups
 
-**Argentina's grain vessel line-ups as one versioned dataset: which ships are loading in Gran Rosario today, what changed since the last report, and where the sources disagree. As a web app and as an MCP server for Claude.**
+**A versioned data feed of Argentina's grain vessel line-ups.** Every weekday it reads the shipping agency's line-up for the Paraná River ports, stores it as a new version, and computes what changed. It serves the result as a web page, a JSON API and an MCP server for Claude.
 
 [![CI](https://github.com/JoanDuarte/grain-lineups/actions/workflows/ci.yml/badge.svg)](https://github.com/JoanDuarte/grain-lineups/actions/workflows/ci.yml)
 [![Live demo](https://img.shields.io/badge/live_demo-grain--lineups.joanduarte.workers.dev-1f6f4a)](https://grain-lineups.joanduarte.workers.dev)
@@ -9,39 +9,96 @@
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/JoanDuarte/grain-lineups)
 
-[![Demo: the San Lorenzo and Rosario line-up with vessels alongside, arrived and expected, then the What changed tab filtered to the vessels that sailed and the ETAs that moved since the previous NABSA report](docs/grain-lineups-demo.gif)](https://grain-lineups.joanduarte.workers.dev)
+```text
+GRAN ROSARIO LINE-UP · NABSA Circ. 227 · report of Fri 4 Dec 2026 · read from the live API on 7 Dec
 
-▶ [Watch the 1-minute demo](docs/grain-lineups-demo.mp4) (web app, river view, weekly note, and Claude Code querying the live MCP server).
+  ALONGSIDE     19 vessels       599,282 t
+  ARRIVED        6 vessels       196,000 t     waiting at anchorage
+  EXPECTED     114 vessels     3,632,835 t
+               ───            ──────────
+               139 vessels     4,428,117 t     wheat 40% · soy meal 30% · corn 17% · soy oil 8% · other 5%
+
+  SINCE Circ. 226 (Thu 3 Dec)    11 sailed · 1 arrived · 12 new · 12 ETA moved · 2 tonnage changed · 1 dropped
+
+  EDITION BY EDITION              01   02   03   04 Dec
+  sailed               ▄█▆▇        5   13    9   11      980,065 t left the line-up that week
+  new                  ▄▆█▅       11   18   23   12
+  ETA moved            ▇▅█▅       18   11   20   12
+```
+
+<a href="#03--river-and-map"><img src="docs/img/parana.svg" alt="Schematic of the Paraná River from Timbúes down to Arroyo Seco, one square per vessel: Timbúes 41 vessels, Puerto General San Martín 57, San Lorenzo 27, Rosario 4, Villa Gobernador Gálvez to Alvear 19, General Lagos to Arroyo Seco 11, coloured by alongside, arrived and expected (NABSA Circ. 227, 4 Dec 2026)" width="100%"></a>
+
+▶ [Watch the 1-minute demo](docs/grain-lineups-demo.mp4): the day's numbers, a week of changes edition by edition, the river, the weekly note, and Claude asking the live MCP server.<br>
+<sub>Narrated by Joan Duarte (AI voice clone).</sub>
 
 ## Contents
 
-[Why this exists](#why-this-exists) · [Try it](#try-it) · [Use it from Claude](#use-it-from-claude) · [Architecture](#architecture) · [Evaluation](#evaluation) · [Security](#security) · [Observability](#observability) · [What you get](#what-you-get) · [Sources](#sources) · [What the data taught us](#what-the-data-taught-us) · [Development](#development) · [Limits](#limits)
+[01 Today](#01--today) · [02 What changed](#02--what-changed) · [03 River and map](#03--river-and-map) · [04 Weekly history](#04--weekly-history) · [05 Congestion](#05--congestion) · [06 Weekly note](#06--weekly-note) · [07 Ask Claude (MCP)](#07--ask-claude-mcp) · [Pipeline](#pipeline) · [Run it](#run-it) · [Evaluation](#evaluation) · [Security](#security) · [Observability](#observability) · [Sources](#sources) · [What the data taught us](#what-the-data-taught-us) · [Development](#development) · [Limits](#limits)
 
-## Why this exists
+## 01 · Today
 
-Every weekday, grain desks trading Argentine origin get the shipping agency's line-up as a PDF of about 290 vessel positions. Someone re-types it into a spreadsheet and compares it with yesterday's by eye, looking for what sailed, what arrived, whose ETA slipped and whose tonnage was cut.
+Every weekday, NABSA (a shipping agency) publishes Gran Rosario's line-up as a PDF of about 290 vessel positions: who is alongside which terminal, who has arrived and waits at anchorage, and who is expected, with cargo, tonnes, destination and shipper. Grain desks re-type it into a spreadsheet and compare it with yesterday's by eye. A miss is expensive. If you don't see a terminal's queue growing, you commit a cargo to a loading window the ship can't make, and the vessel waits at anchorage on demurrage, which for a bulk carrier typically runs to tens of thousands of dollars a day.
 
-A miss is expensive. If you don't see a terminal's queue growing, you commit a cargo to a loading window the ship can't make, and the vessel waits at anchorage on demurrage, which for a bulk carrier typically runs to tens of thousands of dollars a day.
+grain-lineups reads it instead. Each edition becomes an immutable version (`nabsa:2026-12-04:f19b48062aef`), next to MAGyP's 15-day port totals and weekly loadings. The page opens on the numbers above, with the full line-up under them: filter it, *Download CSV*, or open the NABSA original.
 
-This keeps every edition as an immutable version, so "what changed" is a computed diff, not a judgement call, and anyone can ask about it in plain language.
+| Endpoint | Returns |
+|---|---|
+| [`/api/today`](https://grain-lineups.joanduarte.workers.dev/api/today) | The latest line-up, counts by status, cargo mix, and the changes since the previous report |
+| [`/api/river`](https://grain-lineups.joanduarte.workers.dev/api/river) | Terminals in river order with their vessels, days of line-up and who is waiting |
+| [`/api/week`](https://grain-lineups.joanduarte.workers.dev/api/week) | Tonnes sailed per week and the congestion signals |
+| [`/api/note`](https://grain-lineups.joanduarte.workers.dev/api/note) · [`/api/reports`](https://grain-lineups.joanduarte.workers.dev/api/reports) | The weekly note with its facts · every stored version |
 
-## Try it
+## 02 · What changed
 
-**Locally, in about 2 minutes, with no Cloudflare account:**
+Two stored versions give a diff, not a judgement call. A *position* is `vessel + port + commodity`; a position removed while it was alongside counts as *sailed*, one removed before it berthed as *dropped*. ETA moves count only when the reference point stays the same (an "ETA Recalada" that becomes an "ETA port" is progress, not a slip). A jump of exactly one month is flagged as a likely typo.
 
-```sh
-npm install
-npm run db:migrate && cp .dev.vars.example .dev.vars
-npm run dev                                   # builds web/ and serves everything on http://localhost:8787
-curl -X POST -H "authorization: Bearer local-dev-token" localhost:8787/ingest   # fetch today's NABSA + MAGyP (live)
-open http://localhost:8787
-```
+<img src="docs/gif/changes.gif" alt="The live page: clicking the 11 sailed chip filters the What changed table to the vessels that sailed since Circ. 226, then the 12 ETA moved chip shows each slip in days, with RICHMOND PARK and GINGA THRESHER flagged as month typos" width="100%">
 
-**With Docker** (no Node needed): `docker build -t grain-lineups . && docker run --rm -p 8787:8787 grain-lineups`, then run the same `curl` to fill it.
+<img src="docs/img/pulse.svg" alt="What changed edition by edition, San Lorenzo and Rosario: 1 Dec 5 sailed, 11 new, 18 ETA moved; 2 Dec 13 sailed, 18 new, 11 ETA moved; 3 Dec 9 sailed, 23 new, 20 ETA moved; 4 Dec 11 sailed, 12 new, 12 ETA moved; sailed tonnes 160,600, 262,787, 264,000 and 292,678" width="100%">
 
-**On your own Cloudflare account:** use the *Deploy to Cloudflare* button above. It creates the D1 database, the R2 bucket and the KV namespace, and applies the migrations. It deploys the app only, not the cron, so the copy starts empty: fill it with the `run_ingest` tool as an admin. [docs/deploy.md](docs/deploy.md) has the details.
+Each new version is also written as events (sailed, arrived, ETA moved), and the weekly flows and congestion below are computed from those events.
 
-## Use it from Claude
+## 03 · River and map
+
+The River view puts the terminals in the order a ship meets them going downstream, from Timbúes to Arroyo Seco. Each card has its vessels alongside, arrived and expected, the cargo mix, the days of line-up, and who is waiting and since when.
+
+<img src="docs/gif/river.gif" alt="The River tab scrolling from Timbúes (Renova North, Renova South, LDC Timbúes) through Puerto General San Martín and San Lorenzo down to General Lagos, each terminal card with its vessel counts, cargo bar, days of line-up and waiting ships" width="100%">
+
+Terminal names differ between sources ("RENOVA-NORTH", "DREYFUS TIMBUES"). Each maps to one canonical name ([`src/core.ts`](src/core.ts)) placed in a town and in river order ([`src/terminals.ts`](src/terminals.ts)); the source's own spelling stays in `terminal_raw`.
+
+## 04 · Weekly history
+
+Tonnes sailed per week by terminal, commodity, shipper or destination, next to MAGyP's own "loaded" figure for the same terminals. In the week of 30 Nov, **980,065 t** left the Gran Rosario line-up from alongside.
+
+<img src="docs/gif/week.gif" alt="The Week tab: tonnes sailed in the week of 30/11 per terminal, from Renova South 105,600 t down, total 980,065 t, and a vs prev. column that is still empty because only one week is stored" width="100%">
+
+History starts with the first stored report (30 Nov 2026), so the *vs prev.* column fills in from the second week. `lineup_window` takes `compare_to: previous_week` for the same reason.
+
+## 05 · Congestion
+
+Days of line-up = tonnes due in the next 7 days ÷ the terminal's daily loading pace last week (MAGyP). Waiting = arrived at the roads or the pilot station, not yet alongside.
+
+| Terminal | Days of line-up | Due in 7 d | MAGyP loaded, last week | Waiting now |
+|---|---|---:|---:|---|
+| Rosario / Cargill VGG | `██████▊ 13.4` | 127,800 t | 66,908 t | LADY SACHA, 11 days |
+| San Lorenzo / San Benito | `██████▍ 12.7` | 207,500 t | 114,645 t | |
+| San Lorenzo / Terminal 6 South | `████▊ 9.4` | 175,500 t | 130,416 t | STAR EVELINA, 3 days |
+| Rosario / TPR Unit 7 | `████▋ 9.2` | 100,000 t | 76,340 t | |
+| Rosario / LDC General Lagos | `████▋ 9.2` | 223,300 t | 169,664 t | JERA, 2 days |
+
+NABSA Circ. 227, 4 Dec 2026. The same table, with ETA reliability per terminal, is the `congestion` tool and [`/api/week`](https://grain-lineups.joanduarte.workers.dev/api/week).
+
+## 06 · Weekly note
+
+On Fridays a model writes a short note from numbered facts `[F1]…[Fn]` computed from the data. A validator rejects the note if any number in it is missing from the fact it cites. It gets one retry with the problems listed; if it fails again, nothing is stored.
+
+<img src="docs/gif/note.gif" alt="The Weekly note tab: hovering the citations F5, F13 and F16 highlights the fact each number comes from, such as 980,065 t sailed in the week of 30/11 and LADY SACHA waiting 11 days at Cargill VGG" width="100%">
+
+## 07 · Ask Claude (MCP)
+
+<img src="docs/gif/mcp.gif" alt="Claude Code asked which vessels load soybean meal in Gran Rosario in the next 7 days: it calls the lineup_window tool on the live MCP server and answers with a table of the top 10 of 29 vessels, 735,150 t in total, from the NABSA line-up of 4 Dec" width="100%">
+
+<sub>Re-rendered from a real `claude -p` run against the live `/mcp` on 7 Dec 2026: the prompt, the tool call and the answer are verbatim, the terminal window is drawn. No credentials appear in the recording or in its files.</sub>
 
 `/mcp` is a remote MCP server (streamable HTTP) behind **OAuth 2.1**. You sign in with your company identity (Microsoft Entra ID or any OIDC provider), and your role there decides what you can do:
 
@@ -80,35 +137,28 @@ Then ask:
 | `list_reports` | The stored versions |
 | `weekly_note` | The latest verified weekly note, with its facts |
 
-## Architecture
+## Pipeline
 
 ```mermaid
 flowchart LR
-  subgraph src[Publishers]
-    N[NABSA<br/>daily PDF]
-    M[MAGyP<br/>xlsx]
+  subgraph SRC[Sources]
+    N[NABSA<br/>daily PDF, ~290 positions]
+    M[MAGyP<br/>15-day + weekly xlsx]
   end
-  subgraph cf[Cloudflare]
-    C["grain-lineups-cron<br/>private Worker, no HTTP<br/>weekdays 21:00 UTC"]
-    D[(D1<br/>versioned reports,<br/>rows, events, notes)]
-    R[(R2<br/>MAGyP originals)]
-    A["grain-lineups<br/>web app · /api · /mcp"]
-    K[(KV<br/>OAuth grants)]
-  end
+  C["cron Worker<br/>weekdays 21:00 UTC<br/>fetch · parse · normalise"]
+  R[(R2<br/>MAGyP originals)]
+  D[(D1<br/>versions · rows · events<br/>weekly notes)]
   G[AI Gateway<br/>Claude]
-  I[Company IdP<br/>Entra ID / OIDC]
-  U[Desk<br/>browser]
-  L[Claude<br/>MCP client]
+  P[Page + /api<br/>desk browser]
+  X["/mcp<br/>OAuth 2.1, 13 query tools"]
 
-  N & M -->|fetch, parse, normalise| C
+  N -->|rows only, PDF not kept| C
+  M --> C
+  C -->|original file| R
   C -->|new version if content changed| D
-  C --> R
   C -->|Fridays: facts| G -->|note, every number checked| D
-  D --> A
-  A --- K
-  I -.->|sign-in, roles| A
-  A -->|web app, /api| U
-  A -->|MCP, OAuth 2.1| L
+  D --> P
+  D --> X
 ```
 
 - **Two Workers, one database.** The cron Worker writes and has no HTTP surface at all. The app Worker serves the page, the JSON API and the MCP server.
@@ -116,6 +166,22 @@ flowchart LR
 - **One adapter per source.** Adapters map their format onto one `LineupRow` schema in `src/core.ts`. Adding Santos or Paranaguá is one adapter ([how](#adding-a-port)).
 
 More detail: [Architecture notes](#architecture-notes) below, and the schema in [migrations/](migrations/).
+
+## Run it
+
+**Locally, in about 2 minutes, with no Cloudflare account:**
+
+```sh
+npm install
+npm run db:migrate && cp .dev.vars.example .dev.vars
+npm run dev                                   # builds web/ and serves everything on http://localhost:8787
+curl -X POST -H "authorization: Bearer local-dev-token" localhost:8787/ingest   # fetch today's NABSA + MAGyP (live)
+open http://localhost:8787
+```
+
+**With Docker** (no Node needed): `docker build -t grain-lineups . && docker run --rm -p 8787:8787 grain-lineups`, then run the same `curl` to fill it.
+
+**On your own Cloudflare account:** use the *Deploy to Cloudflare* button above. It creates the D1 database, the R2 bucket and the KV namespace, and applies the migrations. It deploys the app only, not the cron, so the copy starts empty: fill it with the `run_ingest` tool as an admin. [docs/deploy.md](docs/deploy.md) has the details.
 
 ## Evaluation
 
@@ -179,18 +245,6 @@ Example lines:
 2. The page keeps showing the 3 Dec line-up, with a banner saying the 4 Dec report was rejected and why.
 3. The broken file's URL is in `rejected_reports`. Fix the parser, or wait for NABSA to re-issue the file.
 4. An admin runs `run_ingest`. The banner clears once a good version is stored.
-
-## What you get
-
-**Web app (`/`):** React with shadcn/ui-style components (`web/`), served as static assets by the same Worker.
-- **River band:** vessels and tonnes alongside, arrived and expected, the changes since the previous report as chips you can click, and the cargo mix.
-- **What changed:** sailed, arrived or berthed, new, ETA/ETB slips in days (one-month jumps flagged as likely typos), tonnage changes, vessels dropped before berthing.
-- **Line-up:** every position with terminal, timing, cargo, tonnes, destination and shipper, plus MAGyP's 15-day programme. Filter, *Download CSV*, and a link to the NABSA original.
-- **River:** terminals in river order from Timbúes to Arroyo Seco, each with its vessels, cargo mix, days of line-up and who is waiting.
-- **Week:** tonnes sailed per week by terminal, commodity, shipper or destination, with MAGyP's own figure under it.
-- **Weekly note:** each number is a citation you can hover.
-
-<img src="docs/img/river.png" alt="River view: terminals from Timbúes downstream, each with vessels, cargo mix and days of line-up" width="49%"> <img src="docs/img/note.png" alt="Weekly note with a citation on every number and the facts it may use" width="49%">
 
 ## Sources
 
