@@ -59,8 +59,7 @@ The first run stores the five NABSA editions online (a backfill) and MAGyP's two
 ### 5. Bring the history to the local app
 
 ```sh
-rm -rf .wrangler/state && npm run db:migrate    # db:pull imports rows only, into an empty local database
-npm run db:pull
+npm run db:pull     # replaces the local database with a full copy (schema + data) of the deployed one
 npm run dev
 ```
 
