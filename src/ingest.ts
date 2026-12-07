@@ -1,4 +1,4 @@
-import { type Adapter, type FetchFn, type Fetched, normCommodity, normTerminal, sha256, vesselKey } from "./core.ts";
+import { type Adapter, type FetchFn, type Fetched, type ParsedReport, normCommodity, normTerminal, sha256, vesselKey } from "./core.ts";
 import { buildEvents } from "./history.ts";
 
 export interface Env {
@@ -12,13 +12,26 @@ export interface Env {
 }
 
 export interface IngestResult { adapter: string; report_id: string; as_of: string; rows: number; status: "new" | "duplicate" }
+export interface Rejected { adapter: string; as_of: string; rows: number; error: string }
+
+/**
+ * A broken file must not become the latest version: a corrupt PDF still parses to a handful of rows, and diffing that
+ * against yesterday would record every other vessel as sailed. Rejects empty reports, and row lists (sources without
+ * totals) that shrink below half of the source's previous report.
+ */
+async function implausible(db: D1Database, rep: ParsedReport): Promise<string | null> {
+  if (!rep.rows.length && !rep.totals?.length) return "empty report";
+  if (rep.totals?.length) return null;
+  const prev = await db.prepare("SELECT row_count FROM reports WHERE source = ? AND as_of <= ? ORDER BY as_of DESC, fetched_at DESC LIMIT 1").bind(rep.source, rep.as_of).first<{ row_count: number }>();
+  return prev && rep.rows.length < prev.row_count / 2 ? `only ${rep.rows.length} rows vs ${prev.row_count} in the previous report` : null;
+}
 
 /**
  * Store each parsed report as a new version in D1, idempotent per (source, content hash).
  * The original file goes to R2 only when the source allows redistribution; otherwise only its hash, URL and date are kept.
  */
-export async function store(env: Env, adapter: Adapter, fetched: Fetched[], now = new Date()): Promise<IngestResult[]> {
-  const out: IngestResult[] = [];
+export async function store(env: Env, adapter: Adapter, fetched: Fetched[], now = new Date()): Promise<(IngestResult | Rejected)[]> {
+  const out: (IngestResult | Rejected)[] = [];
   for (const { file, reports } of fetched) {
     const fileHash = await sha256(file.bytes);
     for (const rep of reports) {
@@ -26,6 +39,8 @@ export async function store(env: Env, adapter: Adapter, fetched: Fetched[], now 
       const reportId = `${rep.source}:${rep.as_of}:${contentHash.slice(0, 12)}`;
       const seen = await env.DB.prepare("SELECT report_id FROM reports WHERE source = ? AND content_sha256 = ?").bind(rep.source, contentHash).first<{ report_id: string }>();
       if (seen) { out.push({ adapter: adapter.id, report_id: seen.report_id, as_of: rep.as_of, rows: rep.rows.length, status: "duplicate" }); continue; }
+      const bad = await implausible(env.DB, rep);
+      if (bad) { out.push({ adapter: adapter.id, as_of: rep.as_of, rows: rep.rows.length, error: `rejected: ${bad}` }); continue; }
       let rawKey: string | null = null;
       if (adapter.redistributeRaw) {
         rawKey = `raw/${adapter.channel}/${rep.as_of}/${fileHash}.${file.ext}`;
@@ -61,7 +76,7 @@ export async function store(env: Env, adapter: Adapter, fetched: Fetched[], now 
 
 /** Runs the given adapters (objects, not ids: callers decide which code is even loaded, see src/cron.ts). */
 export async function runAdapters(env: Env, adapters: Adapter[], fetchFn: FetchFn = fetch, now = new Date()) {
-  const results: (IngestResult | { adapter: string; error: string })[] = [];
+  const results: (IngestResult | Rejected | { adapter: string; error: string })[] = [];
   const ids = adapters.map((a) => a.id);
   for (const adapter of adapters) {
     const id = adapter.id;

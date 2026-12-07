@@ -7,7 +7,10 @@ import { handleApi, MAX_PORTS } from "../src/api.ts";
 import { searchLineup } from "../src/queries.ts";
 import { store } from "../src/ingest.ts";
 import { ADAPTERS } from "../src/adapters/index.ts";
-import { derived } from "./helpers.ts";
+import { derived, fixture } from "./helpers.ts";
+import * as XLSX from "xlsx";
+import { parseNext15, parseWeekly } from "../src/adapters/magyp.ts";
+import type { Fetched } from "../src/core.ts";
 
 const get = (path: string, init?: RequestInit) => SELF.fetch("http://localhost" + path, init);
 
@@ -121,12 +124,40 @@ describe("abuse: MCP inputs", () => {
   });
 });
 
-describe.skipIf(!env.ASSETS)("abuse: web app headers", () => {
+describe.skipIf(!(env as any).ASSETS)("abuse: web app headers", () => {
   it("serves the page with a CSP that blocks inline scripts and framing", async () => {
     const res = await get("/");
     const csp = res.headers.get("content-security-policy") ?? "";
     expect(csp).toMatch(/script-src 'self'(;|$)/);
     expect(csp).toContain("frame-ancestors 'none'");
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+  });
+});
+
+describe("abuse: broken source files", () => {
+  const enc = (s: string) => new TextEncoder().encode(s);
+
+  it("refuses MAGyP 15-day files that are empty, HTML, text or lost their TOTALES column (were stored as empty versions)", async () => {
+    for (const b of [new Uint8Array(), enc("<html><body><table><tr><td>Error 500</td></tr></table></body></html>"), enc("hola,mundo\n1,2")]) {
+      expect(() => parseNext15(b, "2026-12-02")).toThrow(/MAGyP/);
+    }
+    const x15 = await fixture("magyp_15dias.xlsx");
+    expect(() => parseNext15(x15.slice(0, x15.length / 2), "2026-12-02")).toThrow();
+    const wb = XLSX.read(x15, { type: "array" });
+    for (const s of wb.SheetNames) for (const [k, c] of Object.entries(wb.Sheets[s])) if (!k.startsWith("!") && (c as any).v === "TOTALES") Object.assign(c as any, { v: "TOTAL", w: "TOTAL" });
+    expect(() => parseNext15(new Uint8Array(XLSX.write(wb, { type: "array", bookType: "xlsx" })), "2026-12-02")).toThrow(/TOTALES/);
+    expect(() => parseWeekly(enc("<html></html>"))).toThrow();
+  });
+
+  it("does not store a report that is empty or lost most of its rows (a corrupt NABSA PDF parsed to 9 of 292)", async () => {
+    const [d] = await derived("nabsa_2026-12-03");
+    expect(await store(env, ADAPTERS.nabsa, [d.fetched])).toMatchObject([{ status: "new" }]);
+    const cut = (n: number): Fetched => ({ file: d.fetched.file, reports: [{ ...d.report, as_of: "2026-12-04", rows: d.report.rows.slice(0, n) }] });
+    for (const n of [0, 9]) {
+      const [r] = await store(env, ADAPTERS.nabsa, [cut(n)]);
+      expect(r).toMatchObject({ error: expect.stringMatching(/^rejected/) });
+    }
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM reports WHERE row_count < 100").first<any>()).n).toBe(0);
+    expect(await store(env, ADAPTERS.nabsa, [cut(250)])).toMatchObject([{ status: "new" }]); // a normal day-to-day change still goes in
   });
 });

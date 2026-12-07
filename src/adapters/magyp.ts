@@ -50,6 +50,7 @@ export function parseNext15(bytes: Uint8Array, asOf: string): ParsedReport {
     const totIdx = g.findIndex((r) => str(r[0]).startsWith("CANT. DE BARCOS"));
     if (totIdx >= 0) {
       const h = g[totIdx].map(str);
+      if (!h.includes("TOTALES")) throw new Error("MAGyP: TOTALES column missing in the 15-day totals sheet");
       for (const r of g.slice(totIdx + 1)) {
         const portRaw = str(r[1]);
         if (!portRaw || portRaw === "TOTALES") continue;
@@ -61,6 +62,7 @@ export function parseNext15(bytes: Uint8Array, asOf: string): ParsedReport {
       }
     }
   }
+  if (!rows.length && !totals.length) throw new Error("MAGyP: no vessel or totals sheet in the 15-day file");
   // The workbook's vessel sheet is not always refreshed with its totals sheet (the 02/12 file pairs current totals
   // with an older, corn-heavy vessel list). Keep the vessels only when they add up to the totals.
   const mismatch = next15Mismatch(rows, totals);
