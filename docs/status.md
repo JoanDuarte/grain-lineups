@@ -15,7 +15,7 @@
 - **Tests**: 30 en workerd (ingesta, diff, historia, congestión, API, nota con modelo simulado, MCP). `tsc` limpio en el Worker y en `web/`.
 
 ## Qué está desplegado
-Solo el Worker privado del cron (`grain-lineups-cron`, ver `docs/deploy.md`): NABSA + MAGyP, sin workers.dev, sin rutas, sin preview URLs, y `fetch` responde 404. El bundle no incluye el código de Williams. La app y el MCP siguen en local.
+Nada todavía: falta la sesión de wrangler (`npx wrangler login`). Está listo para desplegar solo el Worker privado del cron (`grain-lineups-cron`, ver `docs/deploy.md`): NABSA + MAGyP, sin workers.dev, sin rutas, sin preview URLs, y `fetch` responde 404. El bundle no incluye el código de Williams. La app y el MCP siguen en local.
 
 ## Un hallazgo para mirar
 La lista de 15 días de MAGyP casi no coincide con las agencias: de 166 buques (02/12), 10 están en NABSA ese día y 8 en la otra agencia, mientras que las dos agencias comparten 138. Parece que MAGyP anota buques que todavía no están en los line-ups. `nabsa_vs_magyp` lo muestra buque por buque.
