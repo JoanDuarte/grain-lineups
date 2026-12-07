@@ -56,7 +56,7 @@ const pickReport = (r: Row) => ({ report_id: r.report_id, source: r.source, as_o
 // ---------- versions / diffs ----------
 
 /** A "position" = one vessel loading one commodity at one port. Parcels to several destinations are summed. */
-type Position = { key: string; vessel: string; port: string; commodity: string; group: string; terminal: string | null; tons: number; status: string; eta: string | null; eta_ref: string | null; etb: string | null; etf: string | null; destinations: string[] };
+export type Position = { key: string; vessel: string; vessel_key: string; port: string; commodity: string; group: string; terminal: string | null; charterer: string | null; tons: number; status: string; eta: string | null; eta_ref: string | null; etb: string | null; etf: string | null; destinations: string[] };
 
 async function positions(db: D1Database, reportId: string): Promise<Map<string, Position>> {
   const rows = (await db.prepare("SELECT * FROM lineup_rows WHERE report_id = ? ORDER BY seq").bind(reportId).all()).results as Row[];
@@ -67,8 +67,9 @@ async function positions(db: D1Database, reportId: string): Promise<Map<string, 
     if (p) {
       p.tons += r.tons ?? 0;
       if (r.destination && !p.destinations.includes(r.destination)) p.destinations.push(r.destination);
+      p.charterer ??= r.charterer;
     } else {
-      m.set(key, { key, vessel: r.vessel, port: r.port, commodity: r.commodity, group: r.commodity_group, terminal: r.terminal, tons: r.tons ?? 0, status: r.status, eta: r.eta, eta_ref: r.eta_ref, etb: r.etb, etf: r.etf, destinations: r.destination ? [r.destination] : [] });
+      m.set(key, { key, vessel: r.vessel, vessel_key: r.vessel_key, port: r.port, commodity: r.commodity, group: r.commodity_group, terminal: r.terminal, charterer: r.charterer, tons: r.tons ?? 0, status: r.status, eta: r.eta, eta_ref: r.eta_ref, etb: r.etb, etf: r.etf, destinations: r.destination ? [r.destination] : [] });
     }
   }
   return m;
@@ -79,7 +80,7 @@ const days = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)
 export async function diffReports(db: D1Database, fromId: string, toId: string, ports?: string[]) {
   const inPorts = (m: Map<string, Position>) => (ports?.length ? new Map([...m].filter(([, p]) => ports.includes(p.port))) : m);
   const [a, b] = (await Promise.all([positions(db, fromId), positions(db, toId)])).map(inPorts);
-  const added: Position[] = [], removed: (Position & { likely: string })[] = [], changed: { vessel: string; port: string; commodity: string; changes: Record<string, [unknown, unknown]> }[] = [];
+  const added: Position[] = [], removed: (Position & { likely: string })[] = [], changed: (Position & { changes: Record<string, [unknown, unknown]> })[] = [];
   for (const [k, p] of b) if (!a.has(k)) added.push(p);
   for (const [k, p] of a) {
     const q = b.get(k);
@@ -98,7 +99,7 @@ export async function diffReports(db: D1Database, fromId: string, toId: string, 
       // Same day, different month (29/11 -> 29/12) is more often a typo in the source than a real 30-day slip.
       if (p.eta.slice(8) === q.eta.slice(8) && Math.abs(days(p.eta, q.eta)) >= 28) ch.possible_month_typo = [p.eta, q.eta];
     }
-    if (Object.keys(ch).length) changed.push({ vessel: q.vessel, port: q.port, commodity: q.commodity, changes: ch });
+    if (Object.keys(ch).length) changed.push({ ...q, changes: ch });
   }
   const sum = (xs: Position[]) => Math.round(xs.reduce((s, x) => s + x.tons, 0));
   return {

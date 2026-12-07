@@ -2,6 +2,7 @@ import { type Adapter, type FetchFn, type Fetched, normCommodity, normTerminal, 
 import { nabsa } from "./adapters/nabsa.ts";
 import { williams } from "./adapters/williams.ts";
 import { magyp } from "./adapters/magyp.ts";
+import { buildEvents } from "./history.ts";
 
 export interface Env {
   DB: D1Database;
@@ -71,6 +72,10 @@ export async function runAdapters(env: Env, ids: string[], fetchFn: FetchFn = fe
     } catch (e) {
       results.push({ adapter: id, error: String(e) }); // one broken source must not stop the others
     }
+  }
+  // Events (sailed, arrived, ETA moves…) between consecutive reports feed the weekly history and congestion views.
+  for (const source of ["nabsa", "antares"]) {
+    if (results.some((r) => "status" in r && r.status === "new" && r.report_id.startsWith(source + ":"))) await buildEvents(env.DB, source);
   }
   return results;
 }
