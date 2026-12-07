@@ -1,86 +1,81 @@
 # Deploying to Cloudflare
 
-This guide has not been run. Nothing is deployed yet. The commands use the wrangler version pinned in `package.json`, run from the repo root.
+Two Workers share the code:
 
-## 0. Before you start
+| Worker | Config | What it is | Deployed? |
+|---|---|---|---|
+| `grain-lineups-cron` | `wrangler.cron.jsonc`, `src/cron.ts` | Cron only: ingests NABSA + MAGyP on weekdays, writes the weekly note on Fridays. No HTTP surface. | **Yes, this is the only thing that runs on Cloudflare.** |
+| `grain-lineups` | `wrangler.jsonc`, `src/index.ts` | Web app, `/api/*`, `/mcp`, `/ingest`. | No. Runs locally; `npm run db:pull` brings it the deployed history. |
 
-- A Cloudflare account. Workers Free covers this; D1 and R2 have free tiers. Cron Triggers are included.
-- `ENABLED_SOURCES` in `wrangler.jsonc` must stay `nabsa,magyp`. Williams/ANTARES is local-only and must never run on a deployed instance (docs/sources.md).
-- The page at `/` is public. It shows normalised NABSA/MAGyP facts with attribution. If you want it private, put the route behind Cloudflare Access (Zero Trust → Access → Applications) before you share the URL. `/mcp` always requires the token.
+Commands use the wrangler version pinned in `package.json`, run from the repo root.
 
-## 1. Log in
+## Private cron Worker
 
-```sh
-npx wrangler login
-npx wrangler whoami
-```
+"Private" means: `workers_dev: false`, `preview_urls: false`, no `routes` or custom domains, and `fetch` answers 404 to anything. The bundle only contains the NABSA and MAGyP adapters (`src/cron.ts` imports them directly), so Williams/ANTARES code is not even uploaded. BCR is never ingested.
 
-## 2. Create D1 and R2
+### 1. Log in, create D1 and R2
 
 ```sh
-npx wrangler d1 create grain_lineups
-# → prints  "database_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-```
-
-Paste that id into `wrangler.jsonc`, replacing `REPLACE_WITH_D1_DATABASE_ID`:
-
-```jsonc
-{ "binding": "DB", "database_name": "grain_lineups", "database_id": "<the id>", "migrations_dir": "migrations" }
-```
-
-```sh
+npx wrangler login && npx wrangler whoami
+npx wrangler d1 create grain_lineups            # paste the printed database_id into wrangler.cron.jsonc (and wrangler.jsonc)
 npx wrangler r2 bucket create grain-lineups-raw
-npx wrangler d1 migrations apply grain_lineups --remote
+npx wrangler d1 migrations apply grain_lineups --remote -c wrangler.cron.jsonc
 ```
 
-## 3. Secrets
+### 2. Secret for the weekly note (Vercel AI Gateway)
+
+Create an AI Gateway key in Vercel and pipe it straight into the secret, so it is never printed or written to a file:
 
 ```sh
-openssl rand -hex 32 | tee /dev/tty | npx wrangler secret put MCP_TOKEN      # required: Bearer token for /mcp
-openssl rand -hex 32 | tee /dev/tty | npx wrangler secret put INGEST_TOKEN   # optional: enables POST /ingest for backfill
-npx wrangler secret list
+<command that outputs the new key> | npx wrangler secret put AI_GATEWAY_API_KEY -c wrangler.cron.jsonc
+npx wrangler secret list -c wrangler.cron.jsonc  # shows the name only
 ```
 
-Keep both values in a password manager; Cloudflare will not show them again. Without `MCP_TOKEN` the `/mcp` endpoint answers 401 to everyone. Without `INGEST_TOKEN`, `/ingest` does not exist and only the cron ingests.
+Model: `anthropic/claude-sonnet-5.5` by default; override with a `NOTE_MODEL` var. Without the key the cron still ingests and the note step logs `AI_GATEWAY_API_KEY is not set`.
 
-## 4. Deploy
+### 3. Deploy and check it is private
 
 ```sh
 npm test && npm run typecheck
-npx wrangler deploy
-# → https://grain-lineups.<your-subdomain>.workers.dev
+npm run cron:deploy      # wrangler deploy -c wrangler.cron.jsonc; its "Deployed triggers" list must show only "schedule: 0 21 * * 1-5", no URL
+npx wrangler deployments list -c wrangler.cron.jsonc
+curl -s -o /dev/null -w "%{http_code}\n" https://grain-lineups-cron.<your-subdomain>.workers.dev   # expect no answer from the Worker (404 / DNS error)
 ```
 
-## 5. First data and checks
+In the dashboard (Workers → grain-lineups-cron → Settings → Domains & Routes): workers.dev **disabled**, Preview URLs **disabled**, no routes.
+
+### 4. First run
+
+The cron runs at 21:00 UTC (18:00 ART), Monday to Friday. Watch it, or check D1 afterwards:
 
 ```sh
-URL=https://grain-lineups.<your-subdomain>.workers.dev
-curl -X POST -H "authorization: Bearer $INGEST_TOKEN" "$URL/ingest"   # backfills NABSA's 5 editions online + MAGyP
-curl "$URL/reports"
-open "$URL/"
-curl -s -o /dev/null -w "%{http_code}\n" -X POST "$URL/mcp"            # expect 401
-npx wrangler tail                                                       # watch the 21:00 UTC weekday cron
+npx wrangler tail grain-lineups-cron
+npx wrangler d1 execute grain_lineups --remote -c wrangler.cron.jsonc \
+  --command "SELECT source, as_of, label, row_count, fetched_at FROM reports ORDER BY fetched_at DESC LIMIT 10"
 ```
 
-## 6. Connect Claude to the MCP
+The first run stores the five NABSA editions online (a backfill) and MAGyP's two files.
 
-- Claude Code:
-  ```sh
-  claude mcp add --transport http grain-lineups "$URL/mcp" --header "Authorization: Bearer $MCP_TOKEN"
-  ```
-- Other clients (MCP Inspector, Claude Desktop through a remote-MCP config): streamable HTTP at `$URL/mcp`, header `Authorization: Bearer <MCP_TOKEN>`.
-- claude.ai custom connectors authenticate with OAuth, not a static header. To use one, add OAuth in front of `/mcp` (Cloudflare `workers-oauth-provider`, or Cloudflare Access as an OAuth IdP) and keep the Bearer check for scripts.
-
-## Rotating the token
+### 5. Bring the history to the local app
 
 ```sh
-openssl rand -hex 32 | npx wrangler secret put MCP_TOKEN   # takes effect immediately; update clients
+rm -rf .wrangler/state && npm run db:migrate    # db:pull imports rows only, into an empty local database
+npm run db:pull
+npm run dev
 ```
 
-## Undo
+### Undo
 
 ```sh
-npx wrangler delete                       # removes the Worker (and its cron)
+npx wrangler delete -c wrangler.cron.jsonc      # removes the Worker and its cron
 npx wrangler d1 delete grain_lineups
-npx wrangler r2 bucket delete grain-lineups-raw   # the bucket must be empty first
+npx wrangler r2 bucket delete grain-lineups-raw  # the bucket must be empty first
+```
+
+## The app (not deployed)
+
+If you decide to publish the app later: set `MCP_TOKEN` (and optionally `INGEST_TOKEN`) with `wrangler secret put`, decide whether `/` is public or behind Cloudflare Access, then `npm run build:web && npx wrangler deploy`. The MCP works with a Bearer header in Claude Code, the Inspector and scripts; a claude.ai custom connector needs OAuth in front of `/mcp`.
+
+```sh
+claude mcp add --transport http grain-lineups "$URL/mcp" --header "Authorization: Bearer $MCP_TOKEN"
 ```

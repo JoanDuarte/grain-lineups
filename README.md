@@ -1,21 +1,21 @@
 # grain-lineups
 
-**Which ships are loading grain in Gran Rosario today, what changed since the last report, and where the sources disagree.** One versioned table built from the shipping agencies' daily PDFs and the government's Excel files, served as a web page and as an MCP server you can query from Claude.
+**Which ships are loading grain in Gran Rosario today, what changed since the last report, and where the sources disagree.** One versioned table built from the shipping agencies' daily PDFs and the government's Excel files, served as a web app and as an MCP server you can query from Claude. Each run adds to a history the agencies do not keep online: tonnes sailed per week, congestion per terminal, and a weekly note whose every number is checked against the data.
 
 - **For:** grain operations, freight/chartering and trading desks with Argentine origination (Up-River Paraná, Bahía Blanca, Necochea).
 - **Problem:** Argentine line-ups arrive as a daily agency PDF and weekly government spreadsheets. Each desk re-keys them every morning, and finds what changed (sailed, arrived, ETA slipped, tonnage cut) by comparing yesterday's PDF by eye.
 - **What it does:** a Cloudflare Worker fetches the publications on a cron and normalises ports, terminals and commodities. Every publication becomes an immutable version, so "what changed" is a diff between two stored snapshots, not a guess.
 
-![Gran Rosario line-up page: vessels alongside, arrived and expected, and the changes since the previous NABSA report](docs/img/page.png)
+![Gran Rosario: vessels alongside, arrived and expected, the changes since the previous NABSA report, and the cargo mix](docs/img/page.png)
 
 ## Try it locally (2 minutes, no Cloudflare account)
 
 ```sh
 npm install
 npm run db:migrate && cp .dev.vars.example .dev.vars
-npm run dev                                   # http://localhost:8787
+npm run dev                                   # builds web/ and serves everything on http://localhost:8787
 curl -X POST -H "authorization: Bearer local-dev-token" localhost:8787/ingest   # fetch today's NABSA + MAGyP (live)
-open http://localhost:8787                    # the page above; ?ports=BAHIA%20BLANCA for another port
+open http://localhost:8787                    # the app above; the port tabs switch to Bahía Blanca or Necochea
 ```
 
 MCP: connect a client to `http://localhost:8787/mcp` with header `Authorization: Bearer local-mcp-token`, for example `npx @modelcontextprotocol/inspector`. Then ask:
@@ -25,6 +25,9 @@ MCP: connect a client to `http://localhost:8787/mcp` with header `Authorization:
 - *"Total wheat by destination for Bahía Blanca in the latest report."*
 - *"Does MAGyP's 15-day corn figure for San Lorenzo match the vessel line-up? Which vessels explain the gap?"*
 - *"Show me BOCHEM MUMBAI's history: terminals, cargo, and how its ETA moved."*
+- *"Which vessels load soybean meal in the next 7 days, compared with last week?"*
+- *"Which terminals have the longest queue in days of loading, and who is waiting?"*
+- *"Which vessels does MAGyP list that NABSA does not?"*
 
 Tests: `npm test` (Workers runtime, real published files as fixtures). Deploying: [docs/deploy.md](docs/deploy.md). Demo script: [docs/demo-script.md](docs/demo-script.md).
 
@@ -32,17 +35,20 @@ Tests: `npm test` (Workers runtime, real published files as fixtures). Deploying
 
 ## What you get
 
-**Web page (`/`)**, server-rendered by the same Worker:
-- Today's line-up for Gran Rosario (San Lorenzo + Rosario; Timbúes, PGSM, Arroyo Seco, Gral. Lagos and VGG are filed under those two ports by NABSA). It shows vessels alongside, arrived and expected, with terminal, timing (ETA/ETB/ETF), cargo, tonnes, destination and shipper.
-- Changes since the previous report:
-  - sailed (gone while alongside);
-  - arrived or berthed;
-  - new in the line-up;
-  - ETA/ETB slips in days, with possible month typos flagged;
-  - tonnage changes;
-  - vessels dropped before berthing.
-- MAGyP's 15-day loading programme for the same ports, as an official cross-check.
-- `?ports=BAHIA%20BLANCA`, `?ports=NECOCHEA` or any port list, and `&all=1` to include non-agri cargo.
+**Web app (`/`)**: React with shadcn/ui-style components (`web/`), served as static assets by the same Worker over JSON endpoints (`/api/today`, `/api/river`, `/api/week`, `/api/note`).
+- **River band:** vessels and tonnes alongside, arrived and expected for the chosen ports, the changes since the previous report as counts you can click, and the cargo mix. Its percentages are computed from the tonnes in the line-up, not fixed.
+- **What changed:** sailed (gone while alongside), arrived or berthed, new, ETA/ETB slips in days (month typos flagged), tonnage changes, and vessels dropped before berthing.
+- **Line-up:** every position with terminal, timing, cargo, tonnes, destination and shipper, plus MAGyP's 15-day programme. Filter box and **Download CSV**; **Open source PDF** links to the NABSA original.
+- **River:** terminals upstream → downstream (Timbúes to Arroyo Seco, grouped by town), each with its vessels, cargo mix, days of line-up and who is waiting. A schematic, not a map.
+- **Week:** tonnes sailed per week by terminal, commodity, shipper or destination, with MAGyP's own "loaded" figure under it.
+- **Weekly note:** written by a model from a numbered fact sheet; each number is a citation you can hover.
+- Port tabs for San Lorenzo · Rosario (Gran Rosario: Timbúes, PGSM, Arroyo Seco, Gral. Lagos and VGG are filed under those two ports by NABSA), Bahía Blanca and Necochea.
+
+**History** (`src/history.ts`): each new report is diffed with the previous one and the result kept as events (`lineup_events`: sailed, arrived, berthed, ETA shift, tonnage change…). From them:
+- *weekly flows*: tonnes sailed per Monday week, against MAGyP's "loaded" per terminal (MAGyP's weeks run Tuesday–Monday);
+- *congestion*: who is waiting and since when, observed waits arrival → berth, days of line-up (tonnes due in 7 days ÷ last week's MAGyP pace) and ETA reliability per terminal.
+
+**Weekly note** (`src/note.ts`): the Worker builds facts `[F1] … [Fn]` from the data, a Claude model (Vercel AI Gateway, AI SDK) writes a short note citing them, and a validator rejects it if any number is not in a cited fact. It gets one retry with the problems listed; if it still fails, nothing is stored.
 
 **MCP server (`/mcp`)**, streamable HTTP with a Bearer token:
 
@@ -55,6 +61,12 @@ Tests: `npm test` (Workers runtime, real published files as fixtures). Deploying
 | `vessel_history` | A vessel across every stored report (by name, or IMO if registered) |
 | `source_discrepancies` | Two agencies compared per vessel+port+commodity: tonnage, ETA (same reference point), terminal and destination |
 | `list_reports` | Stored versions |
+| `lineup_window` | Vessels alongside, at anchorage or due within N days for a commodity; `compare_to: previous_week` |
+| `weekly_flows` | Tonnes sailed per week by terminal, commodity, shipper, destination or port, with MAGyP's loaded figure |
+| `congestion` | Waiting vessels, observed waits, days of line-up and ETA reliability per terminal |
+| `shippers` | Tonnes sailed per shipper, and what each has in the line-up by destination |
+| `nabsa_vs_magyp` | MAGyP's 15-day vessel list vs NABSA, vessel by vessel: only in one, tonnage and terminal differences |
+| `weekly_note` | The latest verified weekly note with its facts |
 
 ## Sources
 
@@ -73,6 +85,7 @@ Terms, robots and the decisions behind each row: [docs/sources.md](docs/sources.
 - **One-month jumps get flagged.** *RICHMOND PARK* (ETA 29/11 → 29/12) and *GINGA THRESHER* (04/12 → 04/01) moved exactly one month between two NABSA editions. The diff flags `possible_month_typo` so someone checks it.
 - **Terminal names differ by source** ("RENOVA NORTH" / "RENOVA-NORTH", "DREYFUS TIMBUES" / "LDC TIMBUES", "BERTH 6" / "PIER 6 - QQN TERMINAL"). They are mapped to one canonical name per port, and the source's own spelling is kept in `terminal_raw`.
 - **Agencies disagree.** On the same vessels, two independent agencies differ materially on tonnage, ETA and destination. That is what `source_discrepancies` is for. The second agency's rows are not published (see Sources).
+- **MAGyP's 15-day list and the agencies barely overlap.** Of the 166 vessels on MAGyP's list dated 02/12, only 10 appear in NABSA's line-up of the same day and 8 in the second agency's, while the two agencies share 138. `nabsa_vs_magyp` lists both sides so it can be checked rather than assumed.
 - **The NABSA PDF parser is checked row by row** against an Excel copy of the same line-up (≥ 99 % identical rows). pdf.js sometimes merges neighbouring cells ("UNITED KINGDOM ARGENTINA"), and the parser splits them at the column boundary.
 
 ## Architecture
@@ -95,8 +108,12 @@ Terms, robots and the decisions behind each row: [docs/sources.md](docs/sources.
                                                              │
                                   queries.ts: search · diff · totals · discrepancies · reconcile
                                          │                                        │
-                              /  page.ts (HTML)                         /mcp  (Agents SDK createMcpHandler, Bearer)
+                    history.ts (events, weekly flows, congestion) · note.ts (facts → model → validator)
+                                         │                                        │
+                     /api/* (api.ts) + web/ (React, static assets)      /mcp  (Agents SDK createMcpHandler, Bearer)
 ```
+
+Two Workers share the code. `src/cron.ts` (`wrangler.cron.jsonc`) is the only thing deployed: it runs the cron for NABSA and MAGyP, writes the note on Fridays, and has no HTTP surface (no workers.dev, no routes, every request 404). `src/index.ts` (`wrangler.jsonc`) is the app with the page, the API and the MCP; it runs locally.
 
 - **Generic core** (`src/core.ts`): the `LineupRow` schema, the `Adapter` interface, and normalisation of ports, terminals, commodity codes, vessel keys, and `dd/mm` dates with year inference. Adapters only map their format onto it. A new port (Santos, Paranaguá) is one adapter.
 - **Versioning:** each distinct *content* (sha256 of the normalised rows) gets `report_id = {source}:{as_of}:{sha12}`. The original file's sha256, URL and fetch time are kept even when the file is not. Re-running the cron stores nothing new.
@@ -116,7 +133,7 @@ npm run fixtures:derive   # re-parse fixtures/raw/ into fixtures/derived/*.json
 
 Tests run in the Workers runtime against real published files, served from disk through a service binding:
 - `fixtures/magyp/`: the original MAGyP files (committed).
-- `fixtures/derived/`: parsed NABSA snapshots, 30 Nov – 4 Dec 2026 (committed, normalised facts only). Ingest, diff, page and MCP tests run from these.
+- `fixtures/derived/`: parsed NABSA snapshots, 30 Nov – 4 Dec 2026 (committed, normalised facts only). Ingest, diff, history, API, note and MCP tests run from these (the note test uses a mock model).
 - `fixtures/raw/`: original NABSA PDFs (not redistributable, so git-ignored). When present, the parser tests re-parse them and must reproduce `fixtures/derived/` exactly.
 - A clean clone runs the suite with the raw-file and second-agency tests skipped.
 
@@ -124,14 +141,15 @@ Tests run in the Workers runtime against real published files, served from disk 
 
 1. Create `src/adapters/santos.ts` exporting an `Adapter` (`id`, `channel`, `redistributeRaw`, `fetch(fetchFn, now)`). Map columns to `LineupRow` with `normPort`, `parseDayMonth` and `clean` from `core.ts`, and set `country: "BR"`.
 2. Add port, terminal and commodity spellings to the alias tables in `core.ts`.
-3. Register it in `ADAPTERS` (`src/ingest.ts`). Add it to `ENABLED_SOURCES` once its terms are reviewed in `docs/sources.md`.
+3. Register it in `ADAPTERS` (`src/adapters/index.ts`), and in `SOURCES` in `src/cron.ts` if it should run on the deployed cron. Add it to `ENABLED_SOURCES` once its terms are reviewed in `docs/sources.md`.
 4. Add a parser test with a real fixture.
 
 ## Limits
 
 - Matching across reports and sources is by vessel name. The IMO registry starts empty, and you fill it from a licensed source.
-- Terminal aliases cover the ports in the fixtures; unknown names pass through cleaned. A few NABSA berths with no confident mapping keep their own name (e.g. "COFCO INTL. SOUTH BERTH").
+- Terminal aliases cover the ports in the fixtures; unknown names pass through cleaned. NABSA's "COFCO INTL. NORTH/SOUTH BERTH" is COFCO Timbúes, confirmed against BCR's table (same vessel, same 210,000 t).
 - Status is inferred from timing cells. The page and MCP show the agency's line-up; they do not confirm positions with AIS.
-- Not deployed. See [docs/deploy.md](docs/deploy.md) for the steps.
+- History starts with the first stored report: week-on-week comparisons and congestion signals improve as the cron accumulates days.
+- Only the private cron is deployed; the app and the MCP run locally ([docs/deploy.md](docs/deploy.md)). `npm run db:pull` copies the deployed history into the local database.
 
 Line-up data: Agencia Marítima NABSA S.A. (nabsa.com.ar); MAGyP – Subsecretaría de Mercados Agropecuarios (magyp.gob.ar). No warranty; check with the agencies before operational use.
