@@ -11,7 +11,7 @@
   // Weekdays 21:00 UTC (18:00 ART), after NABSA publishes. Fridays also write the weekly note (src/cron.ts).
   "triggers": { "crons": ["0 21 * * 1-5"] },
   "d1_databases": [
-    { "binding": "DB", "database_name": "grain_lineups", "database_id": "REPLACE_WITH_D1_DATABASE_ID", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "grain_lineups", "database_id": "16cf5219-870f-45fd-bcc2-10ccbbd7e1bf", "migrations_dir": "migrations" }
   ],
   "r2_buckets": [{ "binding": "RAW", "bucket_name": "grain-lineups-raw" }],
   "observability": { "enabled": true },
