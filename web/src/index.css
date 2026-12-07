@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+/* Grain Line-ups design system (tokens.json), shadcn token names. Light first, dark by system preference. */
+:root {
+  --background: #ffffff; --foreground: #101614; --card: #ffffff; --card-foreground: #101614;
+  --muted: #f2f5f3; --muted-foreground: #5b6863; --border: #dde4e0; --input: #c9d3ce; --ring: #1f6b52;
+  --primary: #1f6b52; --primary-foreground: #ffffff; --secondary: #e7efeb; --secondary-foreground: #123b2e;
+  --accent: #f2f5f3; --accent-foreground: #101614; --destructive: #b42318; --destructive-foreground: #ffffff;
+  --river: #0e3b2e; --river-foreground: #e9f3ee;
+  --status-sailed: #475467; --status-arrived: #067647; --status-new: #175cd3; --status-eta: #b93815; --status-tonnage: #6927da; --status-typo: #93370d;
+  --cargo-wheat: #b7791f; --cargo-corn: #d9a400; --cargo-soymeal: #8b5e34; --cargo-soyoil: #5f7a1f; --cargo-other: #667085;
+  /* on the river band (always dark): the dark-theme status and cargo shades */
+  --band-sailed: #c8d0db; --band-arrived: #47cd89; --band-new: #84adff; --band-eta: #fd853a; --band-tonnage: #b692f6; --band-dropped: #f97066;
+  --band-wheat: #e3b04b; --band-corn: #f5c518; --band-soymeal: #c99a6b; --band-soyoil: #a3c254; --band-other: #98a2b3;
+  --shadow-card: 0 1px 2px rgba(16, 24, 20, 0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0c1210; --foreground: #e8eeeb; --card: #121a17; --card-foreground: #e8eeeb;
+    --muted: #1a2420; --muted-foreground: #97a6a0; --border: #26332e; --input: #33433d; --ring: #5fbf98;
+    --primary: #5fbf98; --primary-foreground: #07120d; --secondary: #1d2a25; --secondary-foreground: #d6e7df;
+    --accent: #1a2420; --accent-foreground: #e8eeeb; --destructive: #f97066; --destructive-foreground: #1a0503;
+    --status-sailed: #98a2b3; --status-arrived: #47cd89; --status-new: #84adff; --status-eta: #fd853a; --status-tonnage: #b692f6; --status-typo: #fdb022;
+    --cargo-wheat: #e3b04b; --cargo-corn: #f5c518; --cargo-soymeal: #c99a6b; --cargo-soyoil: #a3c254; --cargo-other: #98a2b3;
+    --shadow-card: none;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background); --color-foreground: var(--foreground);
+  --color-card: var(--card); --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border); --color-input: var(--input); --color-ring: var(--ring);
+  --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary); --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent); --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-river: var(--river); --color-river-foreground: var(--river-foreground);
+  --color-status-sailed: var(--status-sailed); --color-status-arrived: var(--status-arrived); --color-status-new: var(--status-new);
+  --color-status-eta: var(--status-eta); --color-status-tonnage: var(--status-tonnage); --color-status-typo: var(--status-typo);
+  --font-sans: Geist, "Inter", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px;
+  --shadow-card: var(--shadow-card);
+}
+
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 15px; -webkit-font-smoothing: antialiased; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }

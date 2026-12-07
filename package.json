@@ -4,10 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --test-scheduled",
+    "dev": "npm run build:web && wrangler dev --test-scheduled",
+    "dev:web": "vite --config web/vite.config.ts",
+    "build:web": "vite build --config web/vite.config.ts",
     "db:migrate": "wrangler d1 migrations apply grain_lineups --local",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p web",
     "fixtures:fetch": "node scripts/fetch-fixtures.ts",
     "fixtures:derive": "node scripts/derive-fixtures.ts"
   },

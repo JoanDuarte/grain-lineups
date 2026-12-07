@@ -76,8 +76,7 @@ export async function runAdapters(env: Env, ids: string[], fetchFn: FetchFn = fe
     }
   }
   // Events (sailed, arrived, ETA moves…) between consecutive reports feed the weekly history and congestion views.
-  for (const source of ["nabsa", "antares"]) {
-    if (results.some((r) => "status" in r && r.status === "new" && r.report_id.startsWith(source + ":"))) await buildEvents(env.DB, source);
-  }
+  // Incremental (diff_pairs), so running it on every ingest is cheap and also catches reports stored before migration 0003.
+  for (const [adapter, source] of [["nabsa", "nabsa"], ["williams", "antares"]]) if (ids.includes(adapter)) await buildEvents(env.DB, source);
   return results;
 }

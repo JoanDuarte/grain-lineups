@@ -11,6 +11,8 @@
     // `wrangler d1 create grain_lineups` (docs/deploy.md). Deploy fails while it is this placeholder.
     { "binding": "DB", "database_name": "grain_lineups", "database_id": "REPLACE_WITH_D1_DATABASE_ID", "migrations_dir": "migrations" }
   ],
+  // Web app (web/, built by `npm run build:web`). API, MCP and ingest reach the Worker first; other paths are the SPA.
+  "assets": { "directory": "./web/dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/mcp", "/ingest"] },
   "r2_buckets": [{ "binding": "RAW", "bucket_name": "grain-lineups-raw" }],
   "vars": {
     // Comma-separated adapters the cron runs. Williams/ANTARES is a local-only cross-check: never add it here (docs/sources.md).

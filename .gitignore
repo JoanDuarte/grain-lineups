@@ -5,3 +5,4 @@ node_modules/
 fixtures/raw/
 # ANTARES (via Williams) snapshots stay local: Joan decided Williams is an internal cross-check only (docs/sources.md).
 fixtures/derived/williams_*
+web/dist/
