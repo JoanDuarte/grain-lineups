@@ -18,7 +18,7 @@
 
 Every weekday, grain desks trading Argentine origin get the shipping agency's line-up as a PDF of about 290 vessel positions. Someone re-types it into a spreadsheet and compares it with yesterday's by eye, looking for what sailed, what arrived, whose ETA slipped and whose tonnage was cut.
 
-A miss is expensive. If you don't see a terminal's queue growing, you commit a cargo to a loading window the ship can't make, and the vessel waits at anchorage on demurrage, typically US$15–25k a day for a Supramax. A week of that is over US$100k on one ship.
+A miss is expensive. If you don't see a terminal's queue growing, you commit a cargo to a loading window the ship can't make, and the vessel waits at anchorage on demurrage, which for a bulk carrier typically runs to tens of thousands of dollars a day.
 
 This keeps every edition as an immutable version, so "what changed" is a computed diff, not a judgement call, and anyone can ask about it in plain language.
 
@@ -114,7 +114,7 @@ More detail: [Architecture notes](#architecture-notes) below, and the schema in 
 
 ## Evaluation
 
-Every check below runs in CI (`npm test`, inside the Workers runtime).
+All of these are tests (`npm test`, inside the Workers runtime). The parser comparison needs the raw files, so it runs locally, not in CI.
 
 - **The PDF parser is checked against an independent copy.** On two editions, our parse of NABSA's PDF matches an Excel copy of the same line-up on **568 of 569 rows** (vessel, cargo, tonnes). The test fails below 99 %.
 - **The weekly note can't invent numbers.** A model writes the note from numbered facts `[F1]…[Fn]`, and a validator rejects it if any number is missing from the fact it cites. It gets one retry with the problems listed; if it fails again, nothing is stored. Tests cover a note that passes, one that is fixed on retry, and one that keeps inventing.
