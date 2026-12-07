@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+.dev.vars
+# Raw third-party files: NABSA and Williams do not allow redistribution (docs/sources.md).
+fixtures/raw/
+# ANTARES (via Williams) snapshots stay local: Joan decided Williams is an internal cross-check only (docs/sources.md).
+fixtures/derived/williams_*
