@@ -16,7 +16,8 @@ GRAN ROSARIO LINE-UP · NABSA Circ. 227 · report of Fri 4 Dec 2026 · read from
   ARRIVED        6 vessels       196,000 t     waiting at anchorage
   EXPECTED     114 vessels     3,632,835 t
                ───            ──────────
-               137 vessels     4,428,117 t     wheat 40% · soy meal 30% · corn 17% · soy oil 8% · other 5%
+               139 vessels     4,428,117 t     wheat 40% · soy meal 30% · corn 17% · soy oil 8% · other 5%
+               137 distinct    (2 ships have parcels under two statuses)
 
   SINCE Circ. 226 (Thu 3 Dec)    11 sailed · 1 arrived · 12 new · 12 ETA moved · 2 tonnage changed · 1 dropped
 
