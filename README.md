@@ -16,7 +16,7 @@ GRAN ROSARIO LINE-UP · NABSA Circ. 227 · report of Fri 4 Dec 2026 · read from
   ARRIVED        6 vessels       196,000 t     waiting at anchorage
   EXPECTED     114 vessels     3,632,835 t
                ───            ──────────
-               139 vessels     4,428,117 t     wheat 40% · soy meal 30% · corn 17% · soy oil 8% · other 5%
+               137 vessels     4,428,117 t     wheat 40% · soy meal 30% · corn 17% · soy oil 8% · other 5%
 
   SINCE Circ. 226 (Thu 3 Dec)    11 sailed · 1 arrived · 12 new · 12 ETA moved · 2 tonnage changed · 1 dropped
 
@@ -26,7 +26,7 @@ GRAN ROSARIO LINE-UP · NABSA Circ. 227 · report of Fri 4 Dec 2026 · read from
   ETA moved            ▇▅█▅       18   11   20   12
 ```
 
-<a href="#03--river-and-map"><img src="docs/img/parana.svg" alt="Schematic of the Paraná River from Timbúes down to Arroyo Seco, one square per vessel: Timbúes 41 vessels, Puerto General San Martín 57, San Lorenzo 27, Rosario 4, Villa Gobernador Gálvez to Alvear 19, General Lagos to Arroyo Seco 11, coloured by alongside, arrived and expected (NABSA Circ. 227, 4 Dec 2026)" width="100%"></a>
+<a href="#03--river-and-map"><img src="docs/img/parana.svg" alt="Schematic of the Paraná River from Timbúes down to Arroyo Seco, one square per vessel call at a terminal: Timbúes 41 calls, Puerto General San Martín 57, San Lorenzo 27, Rosario 4, Villa Gobernador Gálvez to Alvear 19, General Lagos to Arroyo Seco 11 (a ship loading at two terminals counts twice), coloured by alongside, arrived and expected (NABSA Circ. 227, 4 Dec 2026)" width="100%"></a>
 
 ▶ [Watch the 1-minute demo](docs/grain-lineups-demo.mp4): the day's numbers, a week of changes edition by edition, the river, the weekly note, and Claude asking the live MCP server.<br>
 <sub>Narrated by Joan Duarte (AI voice clone).</sub>
@@ -92,7 +92,9 @@ NABSA Circ. 227, 4 Dec 2026. The same table, with ETA reliability per terminal, 
 
 On Fridays a model writes a short note from numbered facts `[F1]…[Fn]` computed from the data. A validator rejects the note if any number in it is missing from the fact it cites. It gets one retry with the problems listed; if it fails again, nothing is stored.
 
-<img src="docs/gif/note.gif" alt="The Weekly note tab: hovering the citations F5, F13 and F16 highlights the fact each number comes from, such as 980,065 t sailed in the week of 30/11 and LADY SACHA waiting 11 days at Cargill VGG" width="100%">
+<img src="docs/gif/note.gif" alt="The Weekly note tab: the cursor goes over the citations F5, F13 and F16 and the fact each one points to is outlined, such as 980,065 t sailed in the week of 30/11 and LADY SACHA waiting 11 days at Cargill VGG" width="100%">
+
+<sub>In the app each citation shows its fact as a tooltip and links to it; the green outline is added by the recording, because headless browsers do not draw native tooltips.</sub>
 
 ## 07 · Ask Claude (MCP)
 
