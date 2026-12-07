@@ -3,6 +3,7 @@ import { changesSinceLast, latestReport, listReports } from "./queries.ts";
 import { congestion, weeklyFlows, FLOW_KEYS, type FlowKey } from "./history.ts";
 import { GRAN_ROSARIO, riverOrder, terminalInfo } from "./terminals.ts";
 import { latestNote } from "./note.ts";
+import { pendingRejection } from "./ingest.ts";
 
 type Row = Record<string, any>;
 const AGRI = "commodity_group IN ('grain','oilseed_product','other_agri')";
@@ -38,7 +39,8 @@ const portsParam = (url: URL) =>
 async function today(db: D1Database, url: URL) {
   const ports = portsParam(url), all = url.searchParams.get("all") === "1";
   const rep = await latestReport(db, "nabsa");
-  if (!rep) return { ports, report: null };
+  const rejected = await pendingRejection(db, "nabsa", rep as any);
+  if (!rep) return { ports, report: null, rejected };
   const rows = (await db.prepare(`SELECT port, terminal, terminal_raw, vessel, vessel_key, commodity, commodity_raw, commodity_group, operation, tons, status, eta, eta_ref, etb, etf, destination, charterer
       FROM lineup_rows WHERE report_id = ? AND port IN (${ports.map(() => "?").join(",")}) ${all ? "" : `AND ${AGRI}`}`).bind(rep.report_id, ...ports).all<Row>()).results;
   const stat = (s: string) => { const xs = rows.filter((r) => r.status === s); return { vessels: new Set(xs.map((r) => r.vessel_key)).size, tons: Math.round(xs.reduce((a, r) => a + (r.tons ?? 0), 0)) }; };
@@ -73,7 +75,7 @@ async function today(db: D1Database, url: URL) {
     cargo_mix: cargoMix(rows.filter((r) => r.operation === "load")),
     rows: rows.sort((a, b) => ["berthed", "arrived", "expected", "unknown"].indexOf(a.status) - ["berthed", "arrived", "expected", "unknown"].indexOf(b.status)
       || riverOrder(a.port, a.terminal) - riverOrder(b.port, b.terminal) || String(a.eta ?? a.etb ?? "").localeCompare(String(b.eta ?? b.etb ?? ""))),
-    changes, magyp,
+    changes, magyp, rejected,
   };
 }
 const pick = (p: Row) => ({ vessel: p.vessel, port: p.port, terminal: p.terminal, commodity: p.commodity, tons: p.tons, eta: p.eta, etb: p.etb, destinations: p.destinations, charterer: p.charterer });

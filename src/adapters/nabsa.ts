@@ -1,7 +1,7 @@
 // NABSA daily vessel line-up (PDF exported from Excel). The site keeps the latest ("update") plus four prior
 // editions; fetching all five backfills history and is idempotent thanks to the sha256 check in ingest.
 import { getDocumentProxy } from "unpdf";
-import { type Adapter, type LineupRow, type ParsedReport, type Status, clean, country as place, etaRef, getBytes, monthNumber, normPort, parseDayMonth } from "../core.ts";
+import { type Adapter, type Fetched, type LineupRow, type ParsedReport, type Status, clean, country as place, etaRef, getBytes, monthNumber, normPort, parseDayMonth } from "../core.ts";
 
 const BASE = "https://www.nabsa.com.ar/assets/";
 export const NABSA_FILES = ["vessel_update", "vessel_prior1", "vessel_prior2", "vessel_prior3", "vessel_prior4"];
@@ -128,12 +128,20 @@ export const nabsa: Adapter = {
   channel: "nabsa.com.ar",
   redistributeRaw: false, // "All rights reserved"; free service to their clients
   async fetch(fetchFn) {
-    const out = [];
+    const out: Fetched[] = [];
     for (const name of NABSA_FILES) {
       const url = BASE + name + ".pdf";
       const got = await getBytes(fetchFn, url);
       if (!got) continue;
-      out.push({ file: { url, ext: "pdf", ...got }, reports: [await parseNabsaPdf(got.bytes)] });
+      const file = { url, ext: "pdf", ...got };
+      try {
+        out.push({ file, reports: [await parseNabsaPdf(got.bytes)] });
+      } catch (e) {
+        // A broken file must not stop the others. Only the current edition is reported (the page warns); a broken
+        // prior edition is history we already have or cannot get, so it is just logged.
+        if (name === NABSA_FILES[0]) out.push({ file, reports: [], error: `unreadable PDF: ${String(e).slice(0, 200)}` });
+        else console.error(`NABSA ${name}: ${e}`);
+      }
     }
     return out;
   },

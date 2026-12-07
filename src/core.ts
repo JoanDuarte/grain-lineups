@@ -52,6 +52,8 @@ export interface RawFile {
 export interface Fetched {
   file: RawFile;
   reports: ParsedReport[];
+  /** Set (with no reports) when the file was downloaded but could not be parsed; store() records it as rejected. */
+  error?: string;
 }
 
 export type FetchFn = (url: string) => Promise<Response>;

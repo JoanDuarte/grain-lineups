@@ -67,6 +67,12 @@ export function App() {
       </header>
 
       {error && <p className="px-4 py-6 text-destructive md:px-10">{error}</p>}
+      {data?.rejected && (
+        <p role="status" className="mx-4 mt-6 rounded-md border border-destructive/40 px-4 py-3 text-[13px] text-destructive md:mx-10">
+          Latest NABSA report rejected as incomplete{data.rejected.as_of ? ` (line-up of ${dmy(data.rejected.as_of)})` : ""}: {data.rejected.reason}.
+          {rep ? ` Showing the last good one, ${rep.label ?? ""} of ${dmy(rep.as_of)}.` : ""}
+        </p>
+      )}
       {data && !rep && <p className="px-4 py-6 text-muted-foreground md:px-10">No NABSA report stored yet. Run the ingest (README, “Try it locally”).</p>}
 
       {rep && (

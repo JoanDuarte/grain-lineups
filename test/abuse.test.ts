@@ -3,14 +3,14 @@ import { describe, expect, it } from "vitest";
 import { env } from "cloudflare:workers";
 import { SELF } from "cloudflare:test";
 import { bearer, makeApp } from "../src/index.ts";
-import { handleApi, MAX_PORTS } from "../src/api.ts";
+import { clearApiCache, handleApi, MAX_PORTS } from "../src/api.ts";
 import { searchLineup } from "../src/queries.ts";
 import { store } from "../src/ingest.ts";
 import { ADAPTERS } from "../src/adapters/index.ts";
-import { derived, fixture } from "./helpers.ts";
+import { derived, fixture, hasFixture } from "./helpers.ts";
 import * as XLSX from "xlsx";
 import { parseNext15, parseWeekly } from "../src/adapters/magyp.ts";
-import type { Fetched } from "../src/core.ts";
+import type { FetchFn, Fetched } from "../src/core.ts";
 
 const get = (path: string, init?: RequestInit) => SELF.fetch("http://localhost" + path, init);
 
@@ -185,5 +185,40 @@ describe("abuse: rate limit", () => {
     const mcp = await Promise.all(Array.from({ length: 35 }, () => hit("/mcp", "203.0.113.3", "POST")));
     expect(mcp.filter((s) => s === 401).length).toBe(30); // no token: still counted, so guessing tokens is throttled too
     expect(mcp.filter((s) => s === 429).length).toBe(5);
+  });
+});
+
+describe("abuse: rejected reports are visible", () => {
+  it("records a rejected NABSA report and /api/today warns until a newer good one arrives", async () => {
+    await env.DB.batch(["lineup_rows", "reports", "rejected_reports"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+    const [d] = await derived("nabsa_2026-12-03");
+    await store(env, ADAPTERS.nabsa, [d.fetched], new Date("2026-12-03T22:00:00Z"));
+    const bad: Fetched = { file: { ...d.fetched.file, bytes: new TextEncoder().encode("broken") }, reports: [{ ...d.report, as_of: "2026-12-04", rows: d.report.rows.slice(0, 9) }] };
+    await store(env, ADAPTERS.nabsa, [bad], new Date("2026-12-04T22:00:00Z"));
+    await store(env, ADAPTERS.nabsa, [bad], new Date("2026-12-05T22:00:00Z")); // the cron sees the same file again
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM rejected_reports").first<any>()).n).toBe(1);
+    clearApiCache();
+    const t: any = await (await get("/api/today")).json();
+    expect(t.report.as_of).toBe("2026-12-03");
+    expect(t.rejected).toMatchObject({ as_of: "2026-12-04", reason: expect.stringMatching(/only 9 rows/) });
+    const [good] = await derived("nabsa_2026-12-04");
+    await store(env, ADAPTERS.nabsa, [good.fetched], new Date("2026-12-06T22:00:00Z"));
+    clearApiCache();
+    expect(((await (await get("/api/today")).json()) as any).rejected).toBeNull();
+  });
+});
+
+describe.skipIf(!hasFixture("nabsa_2026-12-04.pdf"))("abuse: NABSA adapter with a broken file (needs fixtures/raw)", () => {
+  it("keeps the other editions when a prior PDF is broken, and reports a broken current edition", async () => {
+    const real = await import("./helpers.ts");
+    const broken = (which: string): FetchFn => async (url) => (url.includes(which) ? new Response("not a pdf") : real.fixtureFetch(url));
+    const prior = await ADAPTERS.nabsa.fetch(broken("vessel_prior2"), new Date());
+    expect(prior.some((f) => f.error)).toBe(false);
+    expect(prior.filter((f) => f.reports.length).length).toBe(4);
+    const cur = await ADAPTERS.nabsa.fetch(broken("vessel_update"), new Date());
+    expect(cur.filter((f) => f.reports.length).length).toBe(4);
+    expect(cur.find((f) => f.error)).toMatchObject({ file: { url: expect.stringContaining("vessel_update") }, reports: [], error: expect.stringMatching(/unreadable PDF/) });
+    const res = await store(env, ADAPTERS.nabsa, cur.filter((f) => f.error));
+    expect(res).toMatchObject([{ as_of: null, error: expect.stringMatching(/^rejected: unreadable PDF/) }]);
   });
 });
