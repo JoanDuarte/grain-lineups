@@ -15,3 +15,14 @@ export async function api<T = any>(path: string): Promise<T> {
   if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
   return r.json();
 }
+
+/** Line-up rows as CSV. Text that a spreadsheet would run as a formula (=, +, -, @) gets a leading ' (CSV injection). */
+export function csv(rows: Record<string, unknown>[]) {
+  const cols = ["port", "terminal", "vessel", "status", "commodity", "commodity_raw", "tons", "eta", "eta_ref", "etb", "etf", "destination", "charterer"];
+  const cell = (v: unknown) => {
+    if (v == null) return "";
+    const s = typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? `'${v}` : String(v);
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  return [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n");
+}

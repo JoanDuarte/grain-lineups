@@ -1,4 +1,4 @@
-// What a curious or hostile visitor would try. Each test pins a fix from the abuse pass (docs/security.md).
+// What a curious or hostile visitor would try. Each test pins a fix from the abuse pass of 2026-12-07.
 import { describe, expect, it } from "vitest";
 import { env } from "cloudflare:workers";
 import { SELF } from "cloudflare:test";
@@ -159,5 +159,13 @@ describe("abuse: broken source files", () => {
     }
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM reports WHERE row_count < 100").first<any>()).n).toBe(0);
     expect(await store(env, ADAPTERS.nabsa, [cut(250)])).toMatchObject([{ status: "new" }]); // a normal day-to-day change still goes in
+  });
+});
+
+describe("abuse: CSV download", () => {
+  it("neutralises cells a spreadsheet would run as formulas and quotes separators", async () => {
+    const { csv } = await import("../web/src/format.ts");
+    const out = csv([{ vessel: '=HYPERLINK("http://evil","x")', terminal: "+1", charterer: "@SUM(A1)", destination: "-2+3", port: "A,B", tons: -5 }]).split("\n")[1];
+    expect(out).toBe(`"A,B",'+1,"'=HYPERLINK(""http://evil"",""x"")",,,,-5,,,,,'-2+3,'@SUM(A1)`);
   });
 });

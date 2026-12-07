@@ -3,7 +3,7 @@ import { Download, FileText, Ship } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CargoBar } from "@/components/cargo";
-import { api, dm, dmy, t } from "@/format";
+import { api, csv, dm, dmy, t } from "@/format";
 import { Changes, type ChangeKind } from "@/views/Changes";
 import { Lineup } from "@/views/Lineup";
 import { River } from "@/views/River";
@@ -31,12 +31,6 @@ function useQueryState(key: string, initial: string): [string, (v: string) => vo
     history.replaceState(null, "", `?${q}`);
     setV(next);
   }];
-}
-
-function csv(rows: Record<string, unknown>[]) {
-  const cols = ["port", "terminal", "vessel", "status", "commodity", "commodity_raw", "tons", "eta", "eta_ref", "etb", "etf", "destination", "charterer"];
-  const cell = (v: unknown) => (v == null ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
-  return [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n");
 }
 
 export function App() {
