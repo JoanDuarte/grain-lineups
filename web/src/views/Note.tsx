@@ -10,7 +10,7 @@ export function Note() {
   const facts = new Map<string, string>(d.facts.map((f: any) => [f.id, f.text]));
   const cite = (line: string) => line.split(/(\[F\d+\])/).map((p, i) => {
     const id = p.match(/^\[(F\d+)\]$/)?.[1];
-    return id ? <sup key={i}><a href={`#${id}`} title={facts.get(id)} className="text-primary no-underline">{id}</a></sup> : <Fragment key={i}>{p.replace(/^[-*]\s+|\*\*/g, "")}</Fragment>;
+    return id ? <sup key={i} className="ml-0.5"><a href={`#${id}`} title={facts.get(id)} className="text-primary no-underline">{id}</a></sup> : <Fragment key={i}>{p.replace(/^[-*]\s+|\*\*/g, "")}</Fragment>;
   });
   const [head, ...rest] = d.body.split("\n").filter((l: string) => l.trim());
   return (

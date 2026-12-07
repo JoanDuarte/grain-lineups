@@ -44,6 +44,8 @@ Tests: `npm test` (Workers runtime, real published files as fixtures). Deploying
 - **Weekly note:** written by a model from a numbered fact sheet; each number is a citation you can hover.
 - Port tabs for San Lorenzo · Rosario (Gran Rosario: Timbúes, PGSM, Arroyo Seco, Gral. Lagos and VGG are filed under those two ports by NABSA), Bahía Blanca and Necochea.
 
+<img src="docs/img/river.png" alt="River view: terminals from Timbúes downstream, each with vessels, cargo mix and days of line-up" width="49%"> <img src="docs/img/note.png" alt="Weekly note with a citation on every number and the facts it may use" width="49%">
+
 **History** (`src/history.ts`): each new report is diffed with the previous one and the result kept as events (`lineup_events`: sailed, arrived, berthed, ETA shift, tonnage change…). From them:
 - *weekly flows*: tonnes sailed per Monday week, against MAGyP's "loaded" per terminal (MAGyP's weeks run Tuesday–Monday);
 - *congestion*: who is waiting and since when, observed waits arrival → berth, days of line-up (tonnes due in 7 days ÷ last week's MAGyP pace) and ETA reliability per terminal.
