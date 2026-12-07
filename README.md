@@ -5,6 +5,7 @@
 [![CI](https://github.com/JoanDuarte/grain-lineups/actions/workflows/ci.yml/badge.svg)](https://github.com/JoanDuarte/grain-lineups/actions/workflows/ci.yml)
 [![Live demo](https://img.shields.io/badge/live_demo-grain--lineups.joanduarte.workers.dev-1f6f4a)](https://grain-lineups.joanduarte.workers.dev)
 [![MCP](https://img.shields.io/badge/MCP-OAuth_2.1-555)](docs/auth.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/JoanDuarte/grain-lineups)
 
@@ -52,6 +53,8 @@ open http://localhost:8787
 - **Locally:** the consent page has *Allow as read* and *Allow as admin* buttons instead of an IdP, and `Authorization: Bearer local-mcp-token` works for `curl`. Both work on localhost only.
 
 Setup, Entra ID step by step and the security model: [docs/auth.md](docs/auth.md).
+
+> **Live demo vs. this code:** company sign-in (OAuth 2.1 / Entra ID) is in the code and tested locally. The live demo still runs the previous version, where `/mcp` takes a static Bearer token; it switches to company sign-in once the app is registered in Entra.
 
 Then ask:
 - *"What changed in Rosario since yesterday? Only vessels that sailed or whose ETA slipped."*
