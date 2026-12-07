@@ -3,10 +3,9 @@ import { createServer } from "./mcp.ts";
 import { type Env, runAdapters } from "./ingest.ts";
 import { handleApi } from "./api.ts";
 import { generateWeeklyNote } from "./note.ts";
-import { ADAPTERS } from "./adapters/index.ts";
-
-/** "nabsa,magyp" -> adapters. Unknown ids are ignored (the list comes from a var or a token-protected request). */
-const adapters = (ids: string) => ids.split(",").map((s) => s.trim()).filter((id) => id in ADAPTERS).map((id) => ADAPTERS[id]);
+import type { Adapter } from "./core.ts";
+import { nabsa } from "./adapters/nabsa.ts";
+import { magyp } from "./adapters/magyp.ts";
 
 /** Constant-time Bearer check. An unset secret never matches. */
 export function bearer(req: Request, secret: string | undefined) {
@@ -18,8 +17,15 @@ export function bearer(req: Request, secret: string | undefined) {
 
 type AppEnv = Env & { ASSETS?: Fetcher };
 
-// The web app (web/, built to web/dist) is served by Workers static assets; these paths reach the Worker first.
-export default {
+/**
+ * The app Worker. `registry` is the set of adapters it may run: the deployed app gets NABSA and MAGyP only (the default
+ * export below), so Williams code is never in its bundle; `src/local.ts` passes all adapters for local dev.
+ * The web app (web/, built to web/dist) is served by Workers static assets; these paths reach the Worker first.
+ */
+export function makeApp(registry: Record<string, Adapter>) {
+  // "nabsa,magyp" -> adapters. Unknown ids are ignored (the list comes from a var or a token-protected request).
+  const adapters = (ids: string) => ids.split(",").map((s) => s.trim()).filter((id) => id in registry).map((id) => registry[id]);
+  return {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === "/mcp") {
@@ -45,3 +51,6 @@ export default {
     ctx.waitUntil(runAdapters(env, adapters(env.ENABLED_SOURCES)).then((r) => console.log(JSON.stringify(r))));
   },
 } satisfies ExportedHandler<AppEnv>;
+}
+
+export default makeApp({ nabsa, magyp });

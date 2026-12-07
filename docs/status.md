@@ -14,15 +14,12 @@
 - **MCP** (`/mcp`, Bearer): 13 herramientas. Nuevas: `lineup_window` (con `compare_to: previous_week`), `weekly_flows`, `congestion`, `shippers`, `nabsa_vs_magyp` (por buque) y `weekly_note`.
 - **Tests**: 30 en workerd (ingesta, diff, historia, congestión, API, nota con modelo simulado, MCP). `tsc` limpio en el Worker y en `web/`.
 
-## Qué está desplegado
-Solo el Worker privado del cron, `grain-lineups-cron` (desplegado el 07/12):
-- Cron `0 21 * * 1-5` (18:00 ART), solo NABSA y MAGyP. El bundle no incluye el código de Williams; BCR nunca se ingiere.
-- Privado: workers.dev y preview URLs apagados (la API de Cloudflare devuelve `enabled: false, previews_enabled: false`), sin rutas ni dominios, y `fetch` responde 404. Una request a `grain-lineups-cron.joanduarte.workers.dev` la corta Cloudflare (error 1042) sin llegar al Worker.
-- D1 `grain_lineups` y R2 `grain-lineups-raw` remotos, con las 3 migraciones aplicadas.
-- Secret `AI_GATEWAY_API_KEY`: key de Vercel AI Gateway con tope de USD 5 por mes, pasada por pipe sin imprimirse.
-- Primera corrida (07/12, con un cron temporal que después saqué): 5 ediciones de NABSA (Circ. 223 a 227, 1417 filas, 317 eventos), los dos archivos de MAGyP (originales en R2) y la primera nota semanal real, que pasó el validador en el segundo intento.
-
-La app y el MCP siguen en local; `npm run db:pull` trae la historia desplegada.
+## Qué está publicado
+- **Repo público:** https://github.com/JoanDuarte/grain-lineups (rama `main`). Antes de publicar saqué de la historia unos valores de ANTARES que había en un test y pasé la autoría al email noreply de GitHub.
+- **App pública:** https://grain-lineups.joanduarte.workers.dev. Muestra la página, `/api/*` y `/mcp` con token (secret `MCP_TOKEN`, guardado en el llavero de macOS como `grain-lineups-mcp`). Es de solo lectura: no tiene cron ni `/ingest`.
+- **Cron privado `grain-lineups-cron`:** corre lunes a viernes a las 21 UTC, solo NABSA y MAGyP, y escribe la nota los viernes. No tiene workers.dev, rutas ni preview, y `fetch` devuelve 404. Lo verifiqué con la API de Cloudflare y con el error 1042 que da su URL.
+- Los dos Workers usan el mismo D1. Ninguno de los dos bundles incluye el código de Williams.
+- **Primera corrida (07/12):** 5 ediciones de NABSA (Circ. 223 a 227), MAGyP con los originales en R2, y la primera nota semanal real.
 
 ## Un hallazgo
 El Excel de 15 días de MAGyP del 02/12 trae los totales al día, pero la hoja de buques no se actualizó: suma 99.500 t de trigo en San Lorenzo contra 1.239.205 t en la hoja de totales del mismo archivo, y es casi toda maíz, como una lista de otra época del año. Solo 10 de sus 166 buques están en NABSA. Ahora el adapter guarda los buques solo si suman lo mismo que los totales (con un margen del 25 %). Si no, guarda solo los totales y lo dice en la etiqueta. `nabsa_vs_magyp` avisa cuando no hay lista de buques que sirva.

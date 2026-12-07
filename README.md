@@ -1,5 +1,7 @@
 # grain-lineups
 
+**Live demo: [grain-lineups.joanduarte.workers.dev](https://grain-lineups.joanduarte.workers.dev)** · MCP at `https://grain-lineups.joanduarte.workers.dev/mcp` (Bearer token)
+
 **Which ships are loading grain in Gran Rosario today, what changed since the last report, and where the sources disagree.** One versioned table built from the shipping agencies' daily PDFs and the government's Excel files, served as a web app and as an MCP server you can query from Claude. Each run adds to a history the agencies do not keep online: tonnes sailed per week, congestion per terminal, and a weekly note whose every number is checked against the data.
 
 - **For:** grain operations, freight/chartering and trading desks with Argentine origination (Up-River Paraná, Bahía Blanca, Necochea).
@@ -115,7 +117,7 @@ Terms, robots and the decisions behind each row: [docs/sources.md](docs/sources.
                      /api/* (api.ts) + web/ (React, static assets)      /mcp  (Agents SDK createMcpHandler, Bearer)
 ```
 
-Two Workers share the code. `src/cron.ts` (`wrangler.cron.jsonc`) is the only thing deployed: it runs the cron for NABSA and MAGyP, writes the note on Fridays, and has no HTTP surface (no workers.dev, no routes, every request 404). `src/index.ts` (`wrangler.jsonc`) is the app with the page, the API and the MCP; it runs locally.
+Two Workers share the code and one D1 database. `grain-lineups-cron` (`src/cron.ts`, `wrangler.cron.jsonc`) writes: it runs the cron for NABSA and MAGyP, writes the note on Fridays, and has no HTTP surface (no workers.dev, no routes, every request 404). `grain-lineups` (`src/index.ts`, `wrangler.jsonc`) reads: the public page, the JSON API and the MCP. Both bundles contain only the NABSA and MAGyP adapters; `src/local.ts` adds the local-only Williams cross-check for `npm run dev`.
 
 - **Generic core** (`src/core.ts`): the `LineupRow` schema, the `Adapter` interface, and normalisation of ports, terminals, commodity codes, vessel keys, and `dd/mm` dates with year inference. Adapters only map their format onto it. A new port (Santos, Paranaguá) is one adapter.
 - **Versioning:** each distinct *content* (sha256 of the normalised rows) gets `report_id = {source}:{as_of}:{sha12}`. The original file's sha256, URL and fetch time are kept even when the file is not. Re-running the cron stores nothing new.
@@ -143,7 +145,7 @@ Tests run in the Workers runtime against real published files, served from disk 
 
 1. Create `src/adapters/santos.ts` exporting an `Adapter` (`id`, `channel`, `redistributeRaw`, `fetch(fetchFn, now)`). Map columns to `LineupRow` with `normPort`, `parseDayMonth` and `clean` from `core.ts`, and set `country: "BR"`.
 2. Add port, terminal and commodity spellings to the alias tables in `core.ts`.
-3. Register it in `ADAPTERS` (`src/adapters/index.ts`), and in `SOURCES` in `src/cron.ts` if it should run on the deployed cron. Add it to `ENABLED_SOURCES` once its terms are reviewed in `docs/sources.md`.
+3. Register it in `ADAPTERS` (`src/adapters/index.ts`), and import it in `src/cron.ts` (and `src/index.ts`) if it should run when deployed. Add it to `ENABLED_SOURCES` once its terms are reviewed in `docs/sources.md`.
 4. Add a parser test with a real fixture.
 
 ## Limits
@@ -152,6 +154,6 @@ Tests run in the Workers runtime against real published files, served from disk 
 - Terminal aliases cover the ports in the fixtures; unknown names pass through cleaned. NABSA's "COFCO INTL. NORTH/SOUTH BERTH" is COFCO Timbúes, confirmed against BCR's table (same vessel, same 210,000 t).
 - Status is inferred from timing cells. The page and MCP show the agency's line-up; they do not confirm positions with AIS.
 - History starts with the first stored report: week-on-week comparisons and congestion signals improve as the cron accumulates days.
-- Only the private cron is deployed; the app and the MCP run locally ([docs/deploy.md](docs/deploy.md)). `npm run db:pull` copies the deployed history into the local database.
+- The public app has no ingest endpoint and no cron; only the private cron Worker writes ([docs/deploy.md](docs/deploy.md)). `npm run db:pull` copies the deployed history into a local database.
 
 Line-up data: Agencia Marítima NABSA S.A. (nabsa.com.ar); MAGyP – Subsecretaría de Mercados Agropecuarios (magyp.gob.ar). No warranty; check with the agencies before operational use.

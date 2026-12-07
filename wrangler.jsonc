@@ -4,11 +4,9 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
-  // Weekdays 21:00 UTC (18:00 ART), after NABSA/Williams publish. Ingestion is idempotent (sha256).
-  "triggers": { "crons": ["0 21 * * 1-5"] },
+  // No cron here: ingestion runs in the separate private Worker grain-lineups-cron (wrangler.cron.jsonc) on the same D1.
   "d1_databases": [
-    // Local dev ignores database_id. Before deploying, replace it with the id printed by
-    // `wrangler d1 create grain_lineups` (docs/deploy.md). Deploy fails while it is this placeholder.
+    // Same D1 as grain-lineups-cron, which writes it; this Worker only reads (no INGEST_TOKEN in production).
     { "binding": "DB", "database_name": "grain_lineups", "database_id": "16cf5219-870f-45fd-bcc2-10ccbbd7e1bf", "migrations_dir": "migrations" }
   ],
   // Web app (web/, built by `npm run build:web`). API, MCP and ingest reach the Worker first; other paths are the SPA.

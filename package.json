@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npm run build:web && wrangler dev --test-scheduled",
+    "dev": "npm run build:web && wrangler dev src/local.ts --test-scheduled",
+    "deploy": "npm run build:web && wrangler deploy",
     "dev:web": "vite --config web/vite.config.ts",
     "build:web": "vite build --config web/vite.config.ts",
     "db:migrate": "wrangler d1 migrations apply grain_lineups --local",

@@ -1,13 +1,13 @@
 # Deploying to Cloudflare
 
-Two Workers share the code:
+Two Workers share the code and one D1 database (`grain_lineups`):
 
-| Worker | Config | What it is | Deployed? |
+| Worker | Config | What it is | URL |
 |---|---|---|---|
-| `grain-lineups-cron` | `wrangler.cron.jsonc`, `src/cron.ts` | Cron only: ingests NABSA + MAGyP on weekdays, writes the weekly note on Fridays. No HTTP surface. | **Yes, this is the only thing that runs on Cloudflare.** |
-| `grain-lineups` | `wrangler.jsonc`, `src/index.ts` | Web app, `/api/*`, `/mcp`, `/ingest`. | No. Runs locally; `npm run db:pull` brings it the deployed history. |
+| `grain-lineups-cron` | `wrangler.cron.jsonc`, `src/cron.ts` | Private. Cron only: ingests NABSA + MAGyP on weekdays, writes the weekly note on Fridays. No HTTP surface. | none |
+| `grain-lineups` | `wrangler.jsonc`, `src/index.ts` | Public page, `/api/*`, and `/mcp` behind a Bearer token. Read-only: no cron, no `INGEST_TOKEN`. | https://grain-lineups.joanduarte.workers.dev |
 
-Commands use the wrangler version pinned in `package.json`, run from the repo root.
+Both bundles import only the NABSA and MAGyP adapters. Commands use the wrangler version pinned in `package.json`, run from the repo root.
 
 ## Private cron Worker
 
@@ -71,10 +71,22 @@ npx wrangler d1 delete grain_lineups
 npx wrangler r2 bucket delete grain-lineups-raw  # the bucket must be empty first
 ```
 
-## The app (not deployed)
-
-If you decide to publish the app later: set `MCP_TOKEN` (and optionally `INGEST_TOKEN`) with `wrangler secret put`, decide whether `/` is public or behind Cloudflare Access, then `npm run build:web && npx wrangler deploy`. The MCP works with a Bearer header in Claude Code, the Inspector and scripts; a claude.ai custom connector needs OAuth in front of `/mcp`.
+## Public app (page + MCP)
 
 ```sh
-claude mcp add --transport http grain-lineups "$URL/mcp" --header "Authorization: Bearer $MCP_TOKEN"
+npm run deploy                                   # builds web/ and deploys grain-lineups (same D1 as the cron)
+TOK=$(openssl rand -hex 32)
+security add-generic-password -U -s grain-lineups-mcp -a joan -w "$TOK"   # macOS keychain
+printf '%s' "$TOK" | npx wrangler secret put MCP_TOKEN; unset TOK
 ```
+
+Checks: `/` and `/api/today` answer 200; `POST /mcp` answers 401 without the token and 200 with it; `POST /ingest` answers 404.
+
+Connect Claude Code (the token comes from the keychain, never typed or printed):
+
+```sh
+claude mcp add --transport http grain-lineups https://grain-lineups.joanduarte.workers.dev/mcp \
+  --header "Authorization: Bearer $(security find-generic-password -s grain-lineups-mcp -a joan -w)"
+```
+
+A claude.ai custom connector needs OAuth in front of `/mcp`; the Bearer token works in Claude Code, the MCP Inspector and scripts. Rotate with the same three lines as above. Undo: `npx wrangler delete`.
