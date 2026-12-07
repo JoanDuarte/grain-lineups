@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as XLSX from "xlsx";
 import { parseNabsaPdf } from "../src/adapters/nabsa.ts";
 import { parseAntares } from "../src/adapters/williams.ts";
-import { parseNext15, parseNext15Date, parseWeekly } from "../src/adapters/magyp.ts";
+import { parseNext15, parseNext15Date, parseWeekly, next15Mismatch } from "../src/adapters/magyp.ts";
 import { derived, fixture, hasFixture } from "./helpers.ts";
 
 const nabsaIt = hasFixture("nabsa_2026-12-03.pdf") ? it : it.skip;
@@ -75,10 +75,20 @@ describe("MAGyP", () => {
     const asOf = parseNext15Date(html);
     expect(asOf).toBe("2026-12-02");
     const r = parseNext15(await fixture("magyp_15dias.xlsx"), asOf);
-    expect(r.rows).toHaveLength(240);
+    // This file's vessel sheet is stale (San Lorenzo wheat 99,500 t vs 1,239,205 t in its own totals): vessels dropped.
+    expect(r.rows).toHaveLength(0);
+    expect(r.label).toMatch(/totals only: vessel sheet off by \d+%/);
     const total = r.totals!.filter((t) => t.commodity_raw === "TOTAL").reduce((s, t) => s + t.tons, 0);
     expect(total).toBe(4730257);
     expect(r.totals!.find((t) => t.port === "BAHIA BLANCA" && t.commodity_raw === "MAIZ")?.tons).toBe(342400);
+  });
+
+  it("keeps a vessel sheet that adds up to its totals", () => {
+    const t = (port: string, c: string, tons: number) => ({ kind: "next_15_days" as const, period: null, port, terminal: null, commodity_raw: c, tons, vessels: null });
+    const v = (port: string, c: string, tons: number) => ({ port, commodity_raw: c, tons }) as any;
+    const totals = [t("ROSARIO", "TRIGO", 100), t("ROSARIO", "SUBPROD", 50), t("ROSARIO", "TOTAL", 150)];
+    expect(next15Mismatch([v("ROSARIO", "TRIGO", 60), v("ROSARIO", "TRIGO", 40), v("ROSARIO", "SUBPROD PY", 50), v("ROSARIO", "SORGO", 9)], totals)).toBe(0);
+    expect(next15Mismatch([v("ROSARIO", "TRIGO", 10)], totals)).toBe(140 / 150);
   });
 
   it("parses weekly loaded/announced aggregates", async () => {

@@ -17,8 +17,8 @@
 ## Qué está desplegado
 Nada todavía: falta la sesión de wrangler (`npx wrangler login`). Está listo para desplegar solo el Worker privado del cron (`grain-lineups-cron`, ver `docs/deploy.md`): NABSA + MAGyP, sin workers.dev, sin rutas, sin preview URLs, y `fetch` responde 404. El bundle no incluye el código de Williams. La app y el MCP siguen en local.
 
-## Un hallazgo para mirar
-La lista de 15 días de MAGyP casi no coincide con las agencias: de 166 buques (02/12), 10 están en NABSA ese día y 8 en la otra agencia, mientras que las dos agencias comparten 138. Parece que MAGyP anota buques que todavía no están en los line-ups. `nabsa_vs_magyp` lo muestra buque por buque.
+## Un hallazgo
+El Excel de 15 días de MAGyP del 02/12 trae los totales al día, pero la hoja de buques no se actualizó: suma 99.500 t de trigo en San Lorenzo contra 1.239.205 t en la hoja de totales del mismo archivo, y es casi toda maíz, como una lista de otra época del año. Solo 10 de sus 166 buques están en NABSA. Ahora el adapter guarda los buques solo si suman lo mismo que los totales (con un margen del 25 %). Si no, guarda solo los totales y lo dice en la etiqueta. `nabsa_vs_magyp` avisa cuando no hay lista de buques que sirva.
 
 ## Pendientes conocidos
 - La historia empieza con el primer reporte guardado: la comparación semana contra semana y la congestión mejoran a medida que el cron junta días.

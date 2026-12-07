@@ -73,7 +73,7 @@ Tests: `npm test` (Workers runtime, real published files as fixtures). Deploying
 | Source | Format | Ingested as | Published here |
 |---|---|---|---|
 | **NABSA** (Agencia Marítima NABSA) | daily PDF, latest + 4 prior editions online | `nabsa`, vessel level | Normalised rows with attribution. The PDF itself is never stored or republished |
-| **MAGyP** (Subsecretaría de Mercados Agropecuarios) | xlsx + HTML | `magyp` (15-day vessel list + port totals), `magyp_weekly` (loaded/announced per terminal) | Rows, and the original files in R2, with attribution |
+| **MAGyP** (Subsecretaría de Mercados Agropecuarios) | xlsx + HTML | `magyp` (15-day port totals, plus the vessel list when it adds up to them), `magyp_weekly` (loaded/announced per terminal) | Rows, and the original files in R2, with attribution |
 | ANTARES, via Williams Agroservicios | daily xlsx | `antares` | **No.** Local-only internal cross-check, never scheduled or published |
 | BCR (Bolsa de Comercio de Rosario) | xls | not ingested | Its line-up is "elaborado sobre la base de datos de NABSA" (a duplicate of NABSA) and is "Todos los derechos reservados" |
 
@@ -85,7 +85,7 @@ Terms, robots and the decisions behind each row: [docs/sources.md](docs/sources.
 - **One-month jumps get flagged.** *RICHMOND PARK* (ETA 29/11 → 29/12) and *GINGA THRESHER* (04/12 → 04/01) moved exactly one month between two NABSA editions. The diff flags `possible_month_typo` so someone checks it.
 - **Terminal names differ by source** ("RENOVA NORTH" / "RENOVA-NORTH", "DREYFUS TIMBUES" / "LDC TIMBUES", "BERTH 6" / "PIER 6 - QQN TERMINAL"). They are mapped to one canonical name per port, and the source's own spelling is kept in `terminal_raw`.
 - **Agencies disagree.** On the same vessels, two independent agencies differ materially on tonnage, ETA and destination. That is what `source_discrepancies` is for. The second agency's rows are not published (see Sources).
-- **MAGyP's 15-day list and the agencies barely overlap.** Of the 166 vessels on MAGyP's list dated 02/12, only 10 appear in NABSA's line-up of the same day and 8 in the second agency's, while the two agencies share 138. `nabsa_vs_magyp` lists both sides so it can be checked rather than assumed.
+- **MAGyP's 15-day workbook can pair current totals with a stale vessel sheet.** In the file dated 02/12 the vessel sheet adds up to 99,500 t of wheat at San Lorenzo against 1,239,205 t in the totals sheet of the same file, and it is corn-heavy, as an off-season list would be. Only 10 of its 166 vessels appear in NABSA's line-up. The adapter now keeps the vessels only when they add up to the totals (within 25 %); otherwise it stores the totals alone and says so in the label, and `nabsa_vs_magyp` reports that there is no usable vessel list.
 - **The NABSA PDF parser is checked row by row** against an Excel copy of the same line-up (≥ 99 % identical rows). pdf.js sometimes merges neighbouring cells ("UNITED KINGDOM ARGENTINA"), and the parser splits them at the column boundary.
 
 ## Architecture

@@ -93,9 +93,7 @@ describe("ingest → versions → queries → MCP", () => {
     expect(w.previous_week.error).toMatch(/a week before/); // fixtures start 30/11: nothing on or before 27/11
     const m: any = await nabsaVsMagyp(env.DB, { ports: ["SAN LORENZO", "ROSARIO"] });
     expect(m.magyp_report.as_of).toBe("2026-12-02");
-    expect(m.nabsa_report.as_of).toBe("2026-12-02");
-    expect(m.counts.matched + m.counts.only_in_magyp).toBe(m.counts.magyp_vessels);
-    expect(m.counts.matched).toBeGreaterThan(0);
+    expect(m.error).toMatch(/no usable vessel list/); // the fixture's vessel sheet is stale (test/parsers.test.ts)
   });
 
   it("serves the tools over MCP (streamable HTTP)", async () => {

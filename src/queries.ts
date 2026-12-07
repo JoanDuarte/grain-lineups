@@ -300,6 +300,7 @@ export async function nabsaVsMagyp(db: D1Database, a: { as_of?: string; ports?: 
       FROM lineup_rows WHERE report_id = ? AND operation = 'load' AND ${AGRI} ${portSql}
       ${window ? "AND (status IN ('arrived','berthed') OR eta IS NULL OR eta <= date(?, '+15 days'))" : ""} GROUP BY port, vessel_key`)
     .bind(rep.report_id, ...(a.ports ?? []), ...(window ? [mg.as_of] : [])).all<Row>()).results;
+  if (!mg.row_count) return { magyp_report: pickReport(mg), error: "this MAGyP edition has no usable vessel list (its vessel sheet did not add up to its own totals); use reconcile_with_magyp for port totals" };
   const [m, n] = await Promise.all([load(mg, false), load(nb, true)]);
   const ports = new Set(m.map((r) => r.port)); // compare only ports MAGyP covers
   const idx = new Map(n.filter((r) => ports.has(r.port)).map((r) => [`${r.port}|${r.vessel_key}`, r]));

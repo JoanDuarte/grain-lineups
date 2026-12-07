@@ -61,7 +61,21 @@ export function parseNext15(bytes: Uint8Array, asOf: string): ParsedReport {
       }
     }
   }
+  // The workbook's vessel sheet is not always refreshed with its totals sheet (the 02/12 file pairs current totals
+  // with an older, corn-heavy vessel list). Keep the vessels only when they add up to the totals.
+  const mismatch = next15Mismatch(rows, totals);
+  if (mismatch > 0.25) return { source: "magyp", as_of: asOf, label: `Próximos 15 días (totals only: vessel sheet off by ${Math.round(mismatch * 100)}%)`, rows: [], totals };
   return { source: "magyp", as_of: asOf, label: "Próximos 15 días", rows, totals };
+}
+
+/** Σ|vessel tons − published total| ÷ Σ published total, over the port × commodity cells the totals sheet has. */
+export function next15Mismatch(rows: LineupRow[], totals: PortTotal[]) {
+  const fold = (c: string) => (c.startsWith("SUBPROD") ? "SUBPROD" : c);
+  const want = new Map<string, number>(), got = new Map<string, number>();
+  for (const t of totals) if (t.commodity_raw !== "TOTAL") { const k = `${t.port}|${fold(t.commodity_raw)}`; want.set(k, (want.get(k) ?? 0) + t.tons); }
+  for (const r of rows) { const k = `${r.port}|${fold(r.commodity_raw ?? "")}`; if (want.has(k)) got.set(k, (got.get(k) ?? 0) + (r.tons ?? 0)); }
+  const all = [...want.values()].reduce((s, x) => s + x, 0);
+  return all ? [...want].reduce((s, [k, t]) => s + Math.abs((got.get(k) ?? 0) - t), 0) / all : 0;
 }
 
 export function parseWeekly(bytes: Uint8Array): ParsedReport {
