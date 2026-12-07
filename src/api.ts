@@ -1,0 +1,109 @@
+// JSON endpoints behind the web app. Read-only; same queries the MCP tools use.
+import { changesSinceLast, latestReport, listReports } from "./queries.ts";
+import { congestion, weeklyFlows, type FlowKey } from "./history.ts";
+import { GRAN_ROSARIO, riverOrder, terminalInfo } from "./terminals.ts";
+import { latestNote } from "./note.ts";
+
+type Row = Record<string, any>;
+const AGRI = "commodity_group IN ('grain','oilseed_product','other_agri')";
+
+/** Cargo-mix bins of the design system (cargo-* tokens). */
+export const cargoBin = (c: string) =>
+  c === "wheat" ? "wheat" : c === "corn" ? "corn" : c === "soybean_meal" || c === "soy_hulls" ? "soybean_meal" : c === "soybean_oil" ? "soybean_oil" : "other";
+
+/** Shares in whole percent that add up to exactly 100 (largest remainder). */
+export function percentages<T extends { tons: number }>(xs: T[]): (T & { pct: number })[] {
+  const total = xs.reduce((s, x) => s + x.tons, 0);
+  if (!total) return xs.map((x) => ({ ...x, pct: 0 }));
+  const raw = xs.map((x) => (x.tons / total) * 100);
+  const out = raw.map(Math.floor);
+  const order = raw.map((r, i) => [r - Math.floor(r), i] as const).sort((a, b) => b[0] - a[0]);
+  const missing = 100 - out.reduce((s, x) => s + x, 0);
+  for (let k = 0; k < missing; k++) out[order[k][1]]++;
+  return xs.map((x, i) => ({ ...x, pct: out[i] }));
+}
+
+export function cargoMix(rows: Row[]) {
+  const by = new Map<string, number>();
+  for (const r of rows) by.set(cargoBin(r.commodity), (by.get(cargoBin(r.commodity)) ?? 0) + (r.tons ?? 0));
+  const order = ["wheat", "corn", "soybean_meal", "soybean_oil", "other"];
+  return percentages(order.filter((k) => by.get(k)).map((k) => ({ cargo: k, tons: Math.round(by.get(k)!) })));
+}
+
+const portsParam = (url: URL) => (url.searchParams.get("ports") ?? GRAN_ROSARIO.join(",")).split(",").map((p) => p.trim().toUpperCase()).filter(Boolean);
+
+async function today(db: D1Database, url: URL) {
+  const ports = portsParam(url), all = url.searchParams.get("all") === "1";
+  const rep = await latestReport(db, "nabsa");
+  if (!rep) return { ports, report: null };
+  const rows = (await db.prepare(`SELECT port, terminal, terminal_raw, vessel, vessel_key, commodity, commodity_raw, commodity_group, operation, tons, status, eta, eta_ref, etb, etf, destination, charterer
+      FROM lineup_rows WHERE report_id = ? AND port IN (${ports.map(() => "?").join(",")}) ${all ? "" : `AND ${AGRI}`}`).bind(rep.report_id, ...ports).all<Row>()).results;
+  const stat = (s: string) => { const xs = rows.filter((r) => r.status === s); return { vessels: new Set(xs.map((r) => r.vessel_key)).size, tons: Math.round(xs.reduce((a, r) => a + (r.tons ?? 0), 0)) }; };
+  const d: Row = await changesSinceLast(db, "nabsa", undefined, undefined, ports);
+  let changes = null;
+  if (!d.error) {
+    const keep = (p: Row) => all || p.group !== "non_agri";
+    const added = d.added.filter(keep), removed = d.removed.filter(keep), changed = d.changed.filter(keep);
+    const list = [
+      ...removed.map((p: Row) => ({ kind: p.likely === "sailed" ? "sailed" : "dropped", ...pick(p) })),
+      ...changed.filter((c: Row) => c.changes.status && ["arrived", "berthed"].includes(c.changes.status[1])).map((c: Row) => ({ kind: "arrived", ...pick(c), status: c.changes.status })),
+      ...added.map((p: Row) => ({ kind: "new", ...pick(p) })),
+      // A new ETA reference point (Recalada -> port) is progress, not a slip: only same-reference moves count.
+      ...changed.filter((c: Row) => c.changes.eta_shift_days || (c.changes.etb && c.changes.etb[0] && c.changes.etb[1])).map((c: Row) => ({
+        kind: "eta", ...pick(c), field: c.changes.eta_shift_days ? "eta" : "etb", was: (c.changes.eta_shift_days ? c.changes.eta : c.changes.etb)[0], now: (c.changes.eta_shift_days ? c.changes.eta : c.changes.etb)[1],
+        shift_days: c.changes.eta_shift_days?.[1] ?? null, month_typo: !!c.changes.possible_month_typo })),
+      ...changed.filter((c: Row) => c.changes.tons).map((c: Row) => ({ kind: "tonnage", ...pick(c), was: c.changes.tons[0], now: c.changes.tons[1] })),
+    ];
+    const ref_updates = changed.filter((c: Row) => c.changes.eta_ref && !c.changes.eta_shift_days && !c.changes.etb).length;
+    const counts = Object.fromEntries(["sailed", "arrived", "new", "eta", "tonnage", "dropped"].map((k) => [k, list.filter((x) => x.kind === k).length]));
+    changes = { from_report: d.from_report, to_report: d.to_report, counts, ref_updates, list };
+  }
+  const mg = await latestReport(db, "magyp");
+  const magyp = mg ? {
+    as_of: mg.as_of,
+    rows: (await db.prepare(`SELECT port, commodity_raw, tons FROM port_totals WHERE report_id = ? AND kind = 'next_15_days' AND commodity <> 'total' AND port IN (${ports.map(() => "?").join(",")})`)
+      .bind(mg.report_id, ...ports).all<Row>()).results,
+  } : null;
+  return {
+    ports, all, report: { report_id: rep.report_id, as_of: rep.as_of, label: rep.label, fetched_at: rep.fetched_at, source_url: rep.source_url },
+    stats: { berthed: stat("berthed"), arrived: stat("arrived"), expected: stat("expected") },
+    cargo_mix: cargoMix(rows.filter((r) => r.operation === "load")),
+    rows: rows.sort((a, b) => ["berthed", "arrived", "expected", "unknown"].indexOf(a.status) - ["berthed", "arrived", "expected", "unknown"].indexOf(b.status)
+      || riverOrder(a.port, a.terminal) - riverOrder(b.port, b.terminal) || String(a.eta ?? a.etb ?? "").localeCompare(String(b.eta ?? b.etb ?? ""))),
+    changes, magyp,
+  };
+}
+const pick = (p: Row) => ({ vessel: p.vessel, port: p.port, terminal: p.terminal, commodity: p.commodity, tons: p.tons, eta: p.eta, etb: p.etb, destinations: p.destinations, charterer: p.charterer });
+
+/** Terminals along the river with what is at each one now, plus the congestion signals. */
+async function river(db: D1Database, url: URL) {
+  const ports = portsParam(url);
+  const rep = await latestReport(db, "nabsa");
+  if (!rep) return { ports, report: null, terminals: [] };
+  const rows = (await db.prepare(`SELECT port, terminal, vessel, vessel_key, status, commodity, tons FROM lineup_rows WHERE report_id = ? AND operation = 'load' AND ${AGRI}
+      AND port IN (${ports.map(() => "?").join(",")})`).bind(rep.report_id, ...ports).all<Row>()).results;
+  const cg: Row = await congestion(db, { ports });
+  const sig = new Map<string, Row>((cg.rows ?? []).map((r: Row) => [r.terminal, r]));
+  const by = new Map<string, Row[]>();
+  for (const r of rows) { const k = `${r.port}|${r.terminal ?? "?"}`; by.set(k, [...(by.get(k) ?? []), r]); }
+  const terminals = [...by].map(([k, rs]) => {
+    const [port, terminal] = k.split("|");
+    const st = (s: string) => ({ vessels: [...new Set(rs.filter((r) => r.status === s).map((r) => r.vessel))], tons: Math.round(rs.filter((r) => r.status === s).reduce((a, r) => a + (r.tons ?? 0), 0)) });
+    const c = sig.get(`${port} / ${terminal}`);
+    return { ...terminalInfo(port, terminal), terminal, berthed: st("berthed"), arrived: st("arrived"), expected: st("expected"), cargo_mix: cargoMix(rs),
+      days_of_lineup: c?.days_of_lineup ?? null, magyp_loaded_last_week: c?.magyp_loaded_last_week ?? null, waiting_now: c?.waiting_now ?? [], eta_reliability: c?.eta_reliability ?? null };
+  }).sort((a, b) => riverOrder(a.port, a.terminal) - riverOrder(b.port, b.terminal));
+  return { ports, report: { as_of: rep.as_of, label: rep.label }, terminals, notes: cg.notes, coverage: cg.coverage };
+}
+
+export async function handleApi(db: D1Database, url: URL): Promise<Response | null> {
+  const p = url.pathname;
+  const body =
+    p === "/api/today" ? await today(db, url)
+    : p === "/api/river" ? await river(db, url)
+    : p === "/api/week" ? { flows: await weeklyFlows(db, { group_by: (url.searchParams.get("group_by") ?? "terminal") as FlowKey, ports: portsParam(url) }), congestion: await congestion(db, { ports: portsParam(url) }) }
+    : p === "/api/note" ? (await latestNote(db)) ?? { note: null }
+    : p === "/api/reports" ? await listReports(db, url.searchParams.get("source") ?? undefined)
+    : null;
+  return body === null ? null : Response.json(body, { headers: { "cache-control": "no-store" } });
+}

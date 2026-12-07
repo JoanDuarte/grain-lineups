@@ -1,0 +1,123 @@
+// Weekly note: the Worker builds a fact sheet from the data, a model writes the note citing [F#] after every number,
+// and a validator rejects the note if any number is not in the facts it cites. Nothing unverified is stored.
+import { createGateway, generateText, type LanguageModel } from "ai";
+import { latestReport } from "./queries.ts";
+import { congestion, weekStart, weeklyFlows } from "./history.ts";
+import { GRAN_ROSARIO } from "./terminals.ts";
+import { sha256 } from "./core.ts";
+
+type Row = Record<string, any>;
+export interface Fact { id: string; text: string }
+export const DEFAULT_NOTE_MODEL = "anthropic/claude-sonnet-5.5";
+
+const n = (x: number) => Math.round(x).toLocaleString("en-US");
+const dm = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
+const label = (c: string) => c.replace(/_/g, " ");
+
+/** Everything the note may say, as numbered one-line facts. */
+export async function buildFacts(db: D1Database, ports = GRAN_ROSARIO): Promise<{ week_start: string; facts: Fact[] } | null> {
+  const rep = await latestReport(db, "nabsa");
+  if (!rep) return null;
+  const facts: Fact[] = [];
+  const add = (text: string) => facts.push({ id: `F${facts.length + 1}`, text });
+  const where = ports.join(" + ");
+  add(`Latest line-up: NABSA ${rep.label ?? ""} dated ${dm(rep.as_of)}/${rep.as_of.slice(0, 4)}, ports ${where}.`);
+
+  const st = (await db.prepare(`SELECT status, COUNT(DISTINCT vessel_key) AS v, SUM(COALESCE(tons,0)) AS t FROM lineup_rows WHERE report_id = ? AND operation = 'load'
+      AND commodity_group IN ('grain','oilseed_product','other_agri') AND port IN (${ports.map(() => "?").join(",")}) GROUP BY status`).bind(rep.report_id, ...ports).all<Row>()).results;
+  for (const s of st.filter((x) => x.status !== "unknown")) add(`${where}: ${s.v} vessels ${s.status === "berthed" ? "alongside" : s.status}, ${n(s.t)} t of grains and oilseed products.`);
+
+  const f: Row = await weeklyFlows(db, { group_by: "commodity", ports });
+  const wk = f.weeks.at(-1);
+  if (wk) {
+    add(`Week of ${dm(wk)}: ${n(f.totals[wk])} t sailed from ${where} (positions that left the line-up while alongside).`);
+    const prev = f.weeks.at(-2);
+    if (prev) add(`Week of ${dm(prev)}: ${n(f.totals[prev])} t sailed, so the latest week is ${f.totals[prev] ? Math.round(((f.totals[wk] - f.totals[prev]) / f.totals[prev]) * 100) : 0}% vs the previous week.`);
+    else add(`Only one week of history is stored (since ${dm(f.coverage.first_report)}), so there is no week-on-week comparison yet.`);
+    for (const r of f.rows.slice(0, 4)) if (r.latest_week) add(`Week of ${dm(wk)}: ${n(r.latest_week)} t of ${label(r.commodity)} sailed on ${r.vessels_latest_week} vessels.`);
+    for (const key of ["charterer", "destination"] as const) {
+      const g: Row = await weeklyFlows(db, { group_by: key, ports });
+      const top = g.rows.filter((r: Row) => r[key] !== "UNKNOWN").slice(0, 3);
+      if (top.length) add(`Week of ${dm(wk)}, top ${key === "charterer" ? "shippers" : "destinations"} by tonnes sailed: ${top.map((r: Row) => `${r[key]} ${n(r.latest_week)} t`).join("; ")}.`);
+    }
+  }
+
+  const c: Row = await congestion(db, { ports });
+  for (const r of (c.rows ?? []).filter((x: Row) => x.days_of_lineup !== null).slice(0, 3))
+    add(`${r.terminal}: ${n(r.queued_tons_7d)} t queued for the next 7 days against ${n(r.magyp_loaded_last_week)} t loaded last week (MAGyP), about ${r.days_of_lineup} days of line-up.`);
+  const waiting = (c.rows ?? []).flatMap((r: Row) => r.waiting_now.map((w: Row) => ({ ...w, terminal: r.terminal }))).filter((w: Row) => w.days !== null).sort((a: Row, b: Row) => b.days - a.days);
+  if (waiting.length) add(`${waiting.length} vessels are waiting to berth; the longest wait is ${waiting[0].vessel} at ${waiting[0].terminal}, ${waiting[0].days} days since arrival on ${dm(waiting[0].since)}.`);
+
+  const mg = await latestReport(db, "magyp");
+  if (mg) {
+    const t = (await db.prepare(`SELECT port, tons FROM port_totals WHERE report_id = ? AND kind = 'next_15_days' AND commodity = 'total' AND port IN (${ports.map(() => "?").join(",")})`).bind(mg.report_id, ...ports).all<Row>()).results;
+    for (const r of t) add(`MAGyP (${dm(mg.as_of)}): ${n(r.tons)} t to load at ${r.port} in the next 15 days.`);
+  }
+  return { week_start: weekStart(rep.as_of), facts };
+}
+
+const numbers = (s: string) => (s.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((x) => Number(x.replace(/,/g, "")));
+
+/** Every number in the note must appear in a fact cited in the same sentence. Returns the problems found. */
+export function validateNote(body: string, facts: Fact[]): string[] {
+  const byId = new Map(facts.map((f) => [f.id, f]));
+  const problems: string[] = [];
+  // "… 196,000 t. [F2]": a citation right after the full stop belongs to the sentence before it.
+  const parts = body.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
+  const sentences: string[] = [];
+  for (const p of parts) {
+    const lead = p.match(/^(\[F\d+\][\s,;]*)+/)?.[0];
+    if (lead && sentences.length) sentences[sentences.length - 1] += " " + lead.trim();
+    const rest = lead ? p.slice(lead.length).trim() : p;
+    if (rest) sentences.push(rest);
+  }
+  for (const sentence of sentences) {
+    const cited = [...sentence.matchAll(/\[(F\d+)\]/g)].map((m) => m[1]);
+    for (const id of cited) if (!byId.has(id)) problems.push(`unknown citation [${id}]`);
+    const nums = numbers(sentence.replace(/\[F\d+\]/g, ""));
+    if (!nums.length) continue;
+    const allowed = new Set(cited.flatMap((id) => numbers(byId.get(id)?.text ?? "")));
+    for (const x of nums) if (!allowed.has(x)) problems.push(`"${x}" in "${sentence.slice(0, 80)}" is not in the cited facts ${cited.length ? cited.join(",") : "(none cited)"}`);
+  }
+  return problems;
+}
+
+const SYSTEM = `You write the weekly note of a grain freight and operations desk about Argentine Up-River ports.
+Use ONLY the facts given. After every sentence that contains a number, cite the fact(s) it comes from as [F#].
+Copy numbers exactly as written in the facts (same rounding, same thousands separators). Do not compute new numbers.
+If history is short, say so plainly. No forecasts, no prices, no adjectives about markets.
+Format: a one-line headline, then 4 to 6 short bullet points. English. At most 160 words.`;
+
+export async function writeNote(model: LanguageModel, facts: Fact[]) {
+  const sheet = facts.map((f) => `[${f.id}] ${f.text}`).join("\n");
+  let feedback = "";
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const { text } = await generateText({ model, system: SYSTEM, prompt: `Facts:\n${sheet}${feedback}`, temperature: 0 });
+    const problems = validateNote(text, facts);
+    if (!problems.length) return { body: text.trim(), attempts: attempt };
+    feedback = `\n\nYour previous draft was rejected:\n- ${problems.slice(0, 10).join("\n- ")}\nRewrite it so every number is copied from a cited fact.`;
+  }
+  return { error: "the model could not produce a note whose numbers all match the cited facts", feedback };
+}
+
+export async function generateWeeklyNote(db: D1Database, opts: { apiKey?: string; modelId?: string; model?: LanguageModel }) {
+  const built = await buildFacts(db);
+  if (!built) return { error: "no NABSA report" };
+  const modelId = opts.modelId ?? DEFAULT_NOTE_MODEL;
+  const model = opts.model ?? (opts.apiKey ? createGateway({ apiKey: opts.apiKey })(modelId) : null);
+  if (!model) return { error: "AI_GATEWAY_API_KEY is not set" };
+  const factsJson = JSON.stringify(built.facts);
+  const noteId = `${built.week_start}:${(await sha256(new TextEncoder().encode(factsJson))).slice(0, 12)}`;
+  const existing = await db.prepare("SELECT note_id FROM weekly_notes WHERE note_id = ?").bind(noteId).first();
+  if (existing) return { note_id: noteId, status: "unchanged" }; // same facts, same note: no new model call
+  const out = await writeNote(model, built.facts);
+  if ("error" in out) return out;
+  await db.prepare("INSERT INTO weekly_notes (note_id, week_start, model, facts_json, body, created_at) VALUES (?,?,?,?,?,?)")
+    .bind(noteId, built.week_start, opts.model ? "test-model" : modelId, factsJson, out.body, new Date().toISOString()).run();
+  return { note_id: noteId, status: "new", attempts: out.attempts };
+}
+
+export async function latestNote(db: D1Database) {
+  const r = await db.prepare("SELECT * FROM weekly_notes ORDER BY created_at DESC LIMIT 1").first<Row>();
+  return r ? { note_id: r.note_id, week_start: r.week_start, model: r.model, created_at: r.created_at, body: r.body, facts: JSON.parse(r.facts_json) as Fact[] } : null;
+}

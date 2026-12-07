@@ -10,6 +10,8 @@ export interface Env {
   ENABLED_SOURCES: string;
   INGEST_TOKEN?: string;
   MCP_TOKEN?: string;
+  AI_GATEWAY_API_KEY?: string;
+  NOTE_MODEL?: string;
 }
 
 export const ADAPTERS: Record<string, Adapter> = { nabsa, williams, magyp };

@@ -103,18 +103,31 @@ describe("ingest → versions → queries → MCP", () => {
   });
 });
 
-describe("operations page", () => {
-  it("shows today's Gran Rosario line-up and what changed since the previous NABSA report", async () => {
+describe("web app API", () => {
+  it("serves today's Gran Rosario line-up, the changes and a cargo mix computed from the data", async () => {
     await loadAll();
-    const res = await SELF.fetch("http://localhost/");
-    expect(res.headers.get("content-type")).toContain("text/html");
-    const html = await res.text();
-    expect(html).toContain("SAN LORENZO · ROSARIO");
-    expect(html).toMatch(/Sailed[\s\S]*ALPHA SPIRIT/); // alongside on Dec 3, gone on Dec 4
-    expect(html).toMatch(/ETA \/ ETB moved[\s\S]*month typo\?/); // RICHMOND PARK 29/11 -> 29/12
-    expect(html).toContain("RENOVA NORTH"); // canonical terminal names
-    expect(html).toContain("MAGyP: to load in the next 15 days");
-    expect(html).not.toContain("BAHIA BLANCA</td>");
+    const t: any = await (await SELF.fetch("http://localhost/api/today")).json();
+    expect(t.ports).toEqual(["SAN LORENZO", "ROSARIO"]);
+    expect(t.report.as_of).toBe("2026-12-04");
+    expect(t.changes.list.find((c: any) => c.kind === "sailed" && c.vessel === "ALPHA SPIRIT")).toMatchObject({ terminal: "RENOVA NORTH" });
+    expect(t.changes.list.find((c: any) => c.vessel === "RICHMOND PARK")).toMatchObject({ kind: "eta", shift_days: 30, month_typo: true });
+    expect(t.changes.ref_updates).toBeGreaterThan(0); // Recalada -> port updates are counted apart, not as slips
+    expect(t.cargo_mix.reduce((s: number, c: any) => s + c.pct, 0)).toBe(100);
+    const loadTons = t.rows.filter((r: any) => r.operation === "load").reduce((s: number, r: any) => s + (r.tons ?? 0), 0);
+    expect(t.cargo_mix.reduce((s: number, c: any) => s + c.tons, 0)).toBe(Math.round(loadTons));
+    expect(t.rows.every((r: any) => ["SAN LORENZO", "ROSARIO"].includes(r.port))).toBe(true);
+    const bb: any = await (await SELF.fetch("http://localhost/api/today?ports=BAHIA%20BLANCA")).json();
+    expect(bb.rows.every((r: any) => r.port === "BAHIA BLANCA")).toBe(true);
+  });
+
+  it("lists terminals in river order with what is at each and its congestion signals", async () => {
+    await loadAll();
+    const r: any = await (await SELF.fetch("http://localhost/api/river")).json();
+    const names = r.terminals.map((t: any) => t.terminal);
+    expect(names.indexOf("RENOVA NORTH")).toBeLessThan(names.indexOf("TERMINAL 6 TBC")); // Timbúes is upstream of PGSM
+    expect(names.indexOf("TPR UNIT 7")).toBeLessThan(names.indexOf("LDC GENERAL LAGOS")); // Rosario is upstream of Gral. Lagos
+    expect(r.terminals.find((t: any) => t.terminal === "COFCO TIMBUES SOUTH").town).toBe("Timbúes");
+    expect(r.terminals.some((t: any) => t.days_of_lineup !== null)).toBe(true);
   });
 });
 
