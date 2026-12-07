@@ -8,6 +8,8 @@
     "dev:web": "vite --config web/vite.config.ts",
     "build:web": "vite build --config web/vite.config.ts",
     "db:migrate": "wrangler d1 migrations apply grain_lineups --local",
+    "db:pull": "wrangler d1 export grain_lineups --remote -c wrangler.cron.jsonc --no-schema --output .wrangler/remote.sql && wrangler d1 execute grain_lineups --local --file .wrangler/remote.sql",
+    "cron:deploy": "wrangler deploy -c wrangler.cron.jsonc",
     "test": "vitest run",
     "typecheck": "tsc --noEmit && tsc --noEmit -p web",
     "fixtures:fetch": "node scripts/fetch-fixtures.ts",

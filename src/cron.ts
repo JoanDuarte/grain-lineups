@@ -2,9 +2,12 @@
 // no routes, no preview URLs (wrangler.cron.jsonc). It accumulates the history NABSA does not keep online.
 import { type Env, runAdapters } from "./ingest.ts";
 import { generateWeeklyNote } from "./note.ts";
+import { nabsa } from "./adapters/nabsa.ts";
+import { magyp } from "./adapters/magyp.ts";
 
 // Hard-coded on purpose: Williams/ANTARES and BCR must never run on Cloudflare, whatever a var says.
-const SOURCES = ["nabsa", "magyp"];
+// Importing only these two keeps the Williams adapter out of the deployed bundle altogether.
+const SOURCES = [nabsa, magyp];
 
 export default {
   async fetch() {

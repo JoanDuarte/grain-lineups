@@ -3,6 +3,10 @@ import { createServer } from "./mcp.ts";
 import { type Env, runAdapters } from "./ingest.ts";
 import { handleApi } from "./api.ts";
 import { generateWeeklyNote } from "./note.ts";
+import { ADAPTERS } from "./adapters/index.ts";
+
+/** "nabsa,magyp" -> adapters. Unknown ids are ignored (the list comes from a var or a token-protected request). */
+const adapters = (ids: string) => ids.split(",").map((s) => s.trim()).filter((id) => id in ADAPTERS).map((id) => ADAPTERS[id]);
 
 /** Constant-time Bearer check. An unset secret never matches. */
 export function bearer(req: Request, secret: string | undefined) {
@@ -26,8 +30,7 @@ export default {
     // Manual ingestion and note generation (backfill / local dev). Disabled unless INGEST_TOKEN is set.
     if (req.method === "POST" && bearer(req, env.INGEST_TOKEN)) {
       if (url.pathname === "/ingest") {
-        const ids = (url.searchParams.get("sources") ?? env.ENABLED_SOURCES).split(",").map((s) => s.trim()).filter(Boolean);
-        return Response.json(await runAdapters(env, ids));
+        return Response.json(await runAdapters(env, adapters(url.searchParams.get("sources") ?? env.ENABLED_SOURCES)));
       }
       if (url.pathname === "/api/note/generate") return Response.json(await generateWeeklyNote(env.DB, { apiKey: env.AI_GATEWAY_API_KEY, modelId: env.NOTE_MODEL }));
     }
@@ -39,7 +42,6 @@ export default {
     return new Response("grain-lineups: web app at /, JSON at /api/*, MCP at /mcp (Bearer token)\n", { status: 404 });
   },
   async scheduled(_ctrl, env, ctx) {
-    const ids = env.ENABLED_SOURCES.split(",").map((s) => s.trim()).filter(Boolean);
-    ctx.waitUntil(runAdapters(env, ids).then((r) => console.log(JSON.stringify(r))));
+    ctx.waitUntil(runAdapters(env, adapters(env.ENABLED_SOURCES)).then((r) => console.log(JSON.stringify(r))));
   },
 } satisfies ExportedHandler<AppEnv>;

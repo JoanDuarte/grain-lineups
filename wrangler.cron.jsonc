@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // PRIVATE Worker: only the cron runs on Cloudflare. No workers.dev URL, no routes or custom domains, no preview
+  // URLs, and src/cron.ts answers 404 to any request. The web app and the MCP run locally (wrangler.jsonc).
+  "name": "grain-lineups-cron",
+  "main": "src/cron.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  // Weekdays 21:00 UTC (18:00 ART), after NABSA publishes. Fridays also write the weekly note (src/cron.ts).
+  "triggers": { "crons": ["0 21 * * 1-5"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "grain_lineups", "database_id": "REPLACE_WITH_D1_DATABASE_ID", "migrations_dir": "migrations" }
+  ],
+  "r2_buckets": [{ "binding": "RAW", "bucket_name": "grain-lineups-raw" }],
+  "observability": { "enabled": true },
+  "vars": { "ENABLED_SOURCES": "nabsa,magyp" }
+  // Secret: AI_GATEWAY_API_KEY (weekly note). Set with `wrangler secret put AI_GATEWAY_API_KEY -c wrangler.cron.jsonc`.
+}

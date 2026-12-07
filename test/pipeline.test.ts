@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { env } from "cloudflare:workers";
 import { SELF } from "cloudflare:test";
-import { ADAPTERS, runAdapters, store } from "../src/ingest.ts";
+import { runAdapters, store } from "../src/ingest.ts";
+import { ADAPTERS } from "../src/adapters/index.ts";
 import { changesSinceLast, discrepancies, lineupWindow, nabsaVsMagyp, reconcileWithMagyp, searchLineup, totals } from "../src/queries.ts";
 import { derived, fixtureFetch, hasFixture } from "./helpers.ts";
 
@@ -16,7 +17,7 @@ async function loadAll() {
   const res = [];
   for (const d of await derived("nabsa_")) res.push(...(await store(env, ADAPTERS.nabsa, [d.fetched], NOW)));
   for (const d of await derived("williams_")) res.push(...(await store(env, ADAPTERS.williams, [d.fetched], NOW)));
-  res.push(...(await runAdapters(env, ["magyp"], fixtureFetch, NOW)));
+  res.push(...(await runAdapters(env, [ADAPTERS.magyp], fixtureFetch, NOW)));
   return res;
 }
 
@@ -153,7 +154,7 @@ describe("web app API", () => {
 // End to end from the real downloaded files, through the adapters' own fetch code. Skipped without fixtures/raw/.
 describe.skipIf(!hasFixture("nabsa_2026-12-04.pdf"))("adapters on raw files", () => {
   it("produce the same versions as the committed snapshots", async () => {
-    const fromRaw = await runAdapters(env, ["nabsa", "williams"], fixtureFetch, NOW);
+    const fromRaw = await runAdapters(env, [ADAPTERS.nabsa, ADAPTERS.williams], fixtureFetch, NOW);
     expect(fromRaw.filter((r) => "error" in r)).toEqual([]);
     const fromDerived = (await loadAll()).filter((r: any) => r.adapter !== "magyp");
     const ids = (xs: any[]) => new Set(xs.map((r) => r.report_id));

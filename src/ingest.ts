@@ -1,7 +1,4 @@
 import { type Adapter, type FetchFn, type Fetched, normCommodity, normTerminal, sha256, vesselKey } from "./core.ts";
-import { nabsa } from "./adapters/nabsa.ts";
-import { williams } from "./adapters/williams.ts";
-import { magyp } from "./adapters/magyp.ts";
 import { buildEvents } from "./history.ts";
 
 export interface Env {
@@ -13,8 +10,6 @@ export interface Env {
   AI_GATEWAY_API_KEY?: string;
   NOTE_MODEL?: string;
 }
-
-export const ADAPTERS: Record<string, Adapter> = { nabsa, williams, magyp };
 
 export interface IngestResult { adapter: string; report_id: string; as_of: string; rows: number; status: "new" | "duplicate" }
 
@@ -64,11 +59,12 @@ export async function store(env: Env, adapter: Adapter, fetched: Fetched[], now 
   return out;
 }
 
-export async function runAdapters(env: Env, ids: string[], fetchFn: FetchFn = fetch, now = new Date()) {
+/** Runs the given adapters (objects, not ids: callers decide which code is even loaded, see src/cron.ts). */
+export async function runAdapters(env: Env, adapters: Adapter[], fetchFn: FetchFn = fetch, now = new Date()) {
   const results: (IngestResult | { adapter: string; error: string })[] = [];
-  for (const id of ids) {
-    const adapter = ADAPTERS[id];
-    if (!adapter) { results.push({ adapter: id, error: "unknown adapter" }); continue; }
+  const ids = adapters.map((a) => a.id);
+  for (const adapter of adapters) {
+    const id = adapter.id;
     try {
       results.push(...(await store(env, adapter, await adapter.fetch(fetchFn, now), now)));
     } catch (e) {

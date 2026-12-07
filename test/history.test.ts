@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { env } from "cloudflare:workers";
-import { ADAPTERS, runAdapters, store } from "../src/ingest.ts";
+import { runAdapters, store } from "../src/ingest.ts";
+import { ADAPTERS } from "../src/adapters/index.ts";
 import { buildEvents, congestion, weekStart, weeklyFlows } from "../src/history.ts";
 import { derived, fixtureFetch } from "./helpers.ts";
 
@@ -9,7 +10,7 @@ const NOW = new Date("2026-12-04T22:00:00Z");
 async function load(order?: number[]) {
   const ds = await derived("nabsa_");
   for (const i of order ?? ds.map((_, i) => i)) await store(env, ADAPTERS.nabsa, [ds[i].fetched], NOW);
-  await runAdapters(env, ["magyp"], fixtureFetch, NOW);
+  await runAdapters(env, [ADAPTERS.magyp], fixtureFetch, NOW);
   await buildEvents(env.DB);
 }
 const count = async (sql: string) => (await env.DB.prepare(sql).first<{ n: number }>())!.n;

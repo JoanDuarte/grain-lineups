@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { env } from "cloudflare:workers";
 import { MockLanguageModelV4 } from "ai/test";
-import { ADAPTERS, runAdapters, store } from "../src/ingest.ts";
+import { runAdapters, store } from "../src/ingest.ts";
+import { ADAPTERS } from "../src/adapters/index.ts";
 import { buildEvents } from "../src/history.ts";
 import { buildFacts, generateWeeklyNote, latestNote, validateNote } from "../src/note.ts";
 import { derived, fixtureFetch } from "./helpers.ts";
@@ -9,7 +10,7 @@ import { derived, fixtureFetch } from "./helpers.ts";
 const NOW = new Date("2026-12-04T22:00:00Z");
 async function load() {
   for (const d of await derived("nabsa_")) await store(env, ADAPTERS.nabsa, [d.fetched], NOW);
-  await runAdapters(env, ["magyp"], fixtureFetch, NOW);
+  await runAdapters(env, [ADAPTERS.magyp], fixtureFetch, NOW);
   await buildEvents(env.DB);
 }
 const mock = (...texts: string[]) => {
