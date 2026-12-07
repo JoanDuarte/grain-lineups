@@ -9,7 +9,9 @@
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/JoanDuarte/grain-lineups)
 
-[![Gran Rosario: vessels alongside, arrived and expected, and what changed since the previous NABSA report](docs/img/hero.png)](https://grain-lineups.joanduarte.workers.dev)
+[![Demo: the San Lorenzo and Rosario line-up with vessels alongside, arrived and expected, then the What changed tab filtered to the vessels that sailed and the ETAs that moved since the previous NABSA report](docs/grain-lineups-demo.gif)](https://grain-lineups.joanduarte.workers.dev)
+
+▶ [Watch the 1-minute demo](docs/grain-lineups-demo.mp4) (web app, river view, weekly note, and Claude Code querying the live MCP server).
 
 ## Contents
 
