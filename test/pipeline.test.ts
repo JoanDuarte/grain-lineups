@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { env } from "cloudflare:workers";
 import { SELF } from "cloudflare:test";
 import { ADAPTERS, runAdapters, store } from "../src/ingest.ts";
-import { changesSinceLast, discrepancies, reconcileWithMagyp, searchLineup, totals } from "../src/queries.ts";
+import { changesSinceLast, discrepancies, lineupWindow, nabsaVsMagyp, reconcileWithMagyp, searchLineup, totals } from "../src/queries.ts";
 import { derived, fixtureFetch, hasFixture } from "./helpers.ts";
 
 const NOW = new Date("2026-12-04T22:00:00Z");
@@ -78,6 +78,25 @@ describe("ingest → versions → queries → MCP", () => {
     expect(rec.rows.find((r: any) => r.port === "SAN LORENZO" && r.commodity === "wheat").magyp_tons).toBe(1239205);
   });
 
+  it("answers line-up windows with a week-on-week comparison and checks MAGyP vessel by vessel", async () => {
+    await loadAll();
+    const w: any = await lineupWindow(env.DB, { commodity: "soybean meal", days: 7, ports: ["SAN LORENZO", "ROSARIO"], compare_to: "previous_week" });
+    expect(w.report.as_of).toBe("2026-12-04");
+    expect(w.rows.length).toBeGreaterThan(0);
+    for (const r of w.rows) {
+      expect(r.commodity).toBe("soybean_meal");
+      expect(["SAN LORENZO", "ROSARIO"]).toContain(r.port);
+      if (r.status === "expected") expect(r.eta <= "2026-12-11").toBe(true);
+    }
+    expect(w.summary.tons).toBe(Math.round(w.rows.reduce((s: number, r: any) => s + r.tons, 0)));
+    expect(w.previous_week.error).toMatch(/a week before/); // fixtures start 30/11: nothing on or before 27/11
+    const m: any = await nabsaVsMagyp(env.DB, { ports: ["SAN LORENZO", "ROSARIO"] });
+    expect(m.magyp_report.as_of).toBe("2026-12-02");
+    expect(m.nabsa_report.as_of).toBe("2026-12-02");
+    expect(m.counts.matched + m.counts.only_in_magyp).toBe(m.counts.magyp_vessels);
+    expect(m.counts.matched).toBeGreaterThan(0);
+  });
+
   it("serves the tools over MCP (streamable HTTP)", async () => {
     await loadAll();
     const call = async (body: unknown) => {
@@ -95,7 +114,7 @@ describe("ingest → versions → queries → MCP", () => {
     expect(anon.status).toBe(401);
     const list = await call({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
     expect(list.result.tools.map((t: any) => t.name).sort()).toEqual(
-      ["changes_since_last_report", "list_reports", "reconcile_with_magyp", "search_lineup", "source_discrepancies", "totals", "vessel_history"],
+      ["changes_since_last_report", "congestion", "lineup_window", "list_reports", "nabsa_vs_magyp", "reconcile_with_magyp", "search_lineup", "shippers", "source_discrepancies", "totals", "vessel_history", "weekly_flows", "weekly_note"],
     );
     const res = await call({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "vessel_history", arguments: { vessel: "Bochem Mumbai" } } });
     const rows = JSON.parse(res.result.content[0].text);

@@ -251,3 +251,71 @@ export async function reconcileWithMagyp(db: D1Database, as_of?: string) {
     rows: official.map((r) => ({ port: r.port, commodity: r.commodity, magyp_tons: r.tons, nabsa_tons_within_15d: idx.get(`${r.port}|${r.commodity}`) ?? null })),
   };
 }
+
+// ---------- windows and vessel-level cross-checks ----------
+
+const AGRI = "commodity_group IN ('grain','oilseed_product','other_agri')";
+
+async function windowRows(db: D1Database, rep: Row, a: { commodity?: string; ports?: string[]; days: number }) {
+  const where = ["report_id = ?", "operation = 'load'", AGRI, "(status IN ('arrived','berthed') OR (eta IS NOT NULL AND eta <= date(?, '+' || ? || ' days')))"];
+  const binds: unknown[] = [rep.report_id, rep.as_of, a.days];
+  if (a.commodity) { where.push("commodity = ?"); binds.push(commodityCode(a.commodity)); }
+  if (a.ports?.length) { where.push(`port IN (${a.ports.map(() => "?").join(",")})`); binds.push(...a.ports); }
+  return (await db.prepare(`SELECT port, terminal, vessel, vessel_key, commodity, tons, status, eta, eta_ref, etb, destination, charterer FROM lineup_rows
+      WHERE ${where.join(" AND ")} ORDER BY CASE status WHEN 'berthed' THEN 0 WHEN 'arrived' THEN 1 ELSE 2 END, eta`).bind(...binds).all<Row>()).results;
+}
+const summarize = (rows: Row[]) => ({ vessels: new Set(rows.map((r) => r.vessel_key)).size, tons: Math.round(rows.reduce((s, r) => s + (r.tons ?? 0), 0)) });
+
+/** Vessels alongside, at anchorage, or due within `days` of the report date; optionally vs the report a week earlier. */
+export async function lineupWindow(db: D1Database, a: { commodity?: string; ports?: string[]; days?: number; as_of?: string; compare_to?: "previous_week" }) {
+  const days = a.days ?? 7;
+  const rep = await latestReport(db, "nabsa", a.as_of);
+  if (!rep) return { error: "no NABSA report" };
+  const rows = await windowRows(db, rep, { ...a, days });
+  const out: Row = { report: pickReport(rep), window: `alongside + at anchorage + ETA up to ${days} days after ${rep.as_of}`, summary: summarize(rows), rows };
+  if (a.compare_to === "previous_week") {
+    const prev = await latestReport(db, "nabsa", new Date(Date.parse(rep.as_of) - 7 * 864e5).toISOString().slice(0, 10));
+    if (!prev) out.previous_week = { error: "no NABSA report a week before this one is stored yet" };
+    else {
+      const p = summarize(await windowRows(db, prev, { ...a, days }));
+      out.previous_week = { report: pickReport(prev), summary: p, change: { vessels: out.summary.vessels - p.vessels, tons: out.summary.tons - p.tons } };
+    }
+  }
+  return out;
+}
+
+/**
+ * Vessel by vessel: MAGyP's 15-day list vs the NABSA line-up of the closest earlier-or-same day. MAGyP lumps oilseed
+ * products as byproducts and has no ETAs, so positions are matched on vessel + port with products folded the same way.
+ */
+export async function nabsaVsMagyp(db: D1Database, a: { as_of?: string; ports?: string[]; min_tons_diff?: number } = {}) {
+  const mg = await latestReport(db, "magyp", a.as_of);
+  if (!mg) return { error: "no MAGyP report" };
+  const nb = await latestReport(db, "nabsa", mg.as_of) ?? await latestReport(db, "nabsa");
+  if (!nb) return { error: "no NABSA report" };
+  const min = a.min_tons_diff ?? 2000;
+  const portSql = a.ports?.length ? `AND port IN (${a.ports.map(() => "?").join(",")})` : "";
+  const load = async (rep: Row, window: boolean) => (await db.prepare(`SELECT port, vessel_key, MAX(vessel) AS vessel, GROUP_CONCAT(DISTINCT terminal) AS terminal,
+        GROUP_CONCAT(DISTINCT CASE WHEN commodity_group = 'oilseed_product' THEN 'byproducts' ELSE commodity END) AS commodity, SUM(COALESCE(tons,0)) AS tons, MIN(status) AS status, MIN(eta) AS eta
+      FROM lineup_rows WHERE report_id = ? AND operation = 'load' AND ${AGRI} ${portSql}
+      ${window ? "AND (status IN ('arrived','berthed') OR eta IS NULL OR eta <= date(?, '+15 days'))" : ""} GROUP BY port, vessel_key`)
+    .bind(rep.report_id, ...(a.ports ?? []), ...(window ? [mg.as_of] : [])).all<Row>()).results;
+  const [m, n] = await Promise.all([load(mg, false), load(nb, true)]);
+  const ports = new Set(m.map((r) => r.port)); // compare only ports MAGyP covers
+  const idx = new Map(n.filter((r) => ports.has(r.port)).map((r) => [`${r.port}|${r.vessel_key}`, r]));
+  const only_in_magyp: Row[] = [], tons_differ: Row[] = [], terminal_differs: Row[] = [];
+  for (const r of m) {
+    const o = idx.get(`${r.port}|${r.vessel_key}`);
+    if (!o) { only_in_magyp.push({ port: r.port, vessel: r.vessel, terminal: r.terminal, commodity: r.commodity, tons: r.tons }); continue; }
+    idx.delete(`${r.port}|${r.vessel_key}`);
+    if (Math.abs(r.tons - o.tons) >= min) tons_differ.push({ port: r.port, vessel: r.vessel, commodity_magyp: r.commodity, commodity_nabsa: o.commodity, magyp_tons: r.tons, nabsa_tons: o.tons });
+    if (r.terminal && o.terminal && r.terminal !== o.terminal) terminal_differs.push({ port: r.port, vessel: r.vessel, magyp: r.terminal, nabsa: o.terminal });
+  }
+  const only_in_nabsa = [...idx.values()].map((r) => ({ port: r.port, vessel: r.vessel, terminal: r.terminal, commodity: r.commodity, tons: r.tons, status: r.status, eta: r.eta }));
+  return {
+    magyp_report: pickReport(mg), nabsa_report: pickReport(nb),
+    note: "MAGyP compiles its list from agency data, so it is not fully independent of NABSA. NABSA side = loading positions alongside, at anchorage, without ETA or due within 15 days of the MAGyP date; oilseed products folded into 'byproducts' as MAGyP does.",
+    counts: { magyp_vessels: m.length, matched: m.length - only_in_magyp.length, only_in_magyp: only_in_magyp.length, only_in_nabsa: only_in_nabsa.length, tons_differ: tons_differ.length, terminal_differs: terminal_differs.length },
+    only_in_magyp, only_in_nabsa, tons_differ, terminal_differs,
+  };
+}

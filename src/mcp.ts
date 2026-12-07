@@ -1,6 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import * as Q from "./queries.ts";
+import { congestion, weeklyFlows } from "./history.ts";
+import { latestNote } from "./note.ts";
 
 const json = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data, null, 1) }] });
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("YYYY-MM-DD");
@@ -67,6 +69,43 @@ export function createServer(db: D1Database) {
     description: "Per-port, per-commodity tonnage MAGyP says will load in the next 15 days vs the vessel-level NABSA line-up for the same window.",
     inputSchema: z.object({ as_of: date.optional() }),
   }, async ({ as_of }) => json(await Q.reconcileWithMagyp(db, as_of)));
+
+  const ports = z.array(z.string()).optional().describe("Default [\"SAN LORENZO\", \"ROSARIO\"] (Gran Rosario). Others: BAHIA BLANCA, NECOCHEA, …");
+  const up = (p?: string[]) => p?.map((x) => x.toUpperCase());
+
+  server.registerTool("lineup_window", {
+    description: "Which vessels load a commodity in the next N days (e.g. soybean meal, next 7 days): alongside + at anchorage + ETA within N days of the latest NABSA report. compare_to=previous_week adds the same window from the report a week earlier. ETAs refer to different points (eta_ref: recalada = pilot station, roads, port), so an ETA is not a berthing date.",
+    inputSchema: z.object({ commodity: z.string().optional().describe(COMMODITY), days: z.number().int().min(1).max(45).optional().describe("Default 7"), ports, as_of: date.optional(), compare_to: z.enum(["previous_week"]).optional() }),
+  }, async (a) => json(await Q.lineupWindow(db, { ...a, ports: up(a.ports) ?? ["SAN LORENZO", "ROSARIO"] })));
+
+  server.registerTool("weekly_flows", {
+    description: "Tonnes sailed per week (Monday weeks) by terminal, commodity, shipper (charterer), destination or port, with week-on-week change and MAGyP's own 'loaded' figure per week as an independent check. Sailed = a position that left the NABSA line-up while alongside. History only covers the reports stored (see coverage).",
+    inputSchema: z.object({ group_by: z.enum(["terminal", "commodity", "charterer", "destination", "port"]).optional(), ports, commodity: z.string().optional().describe(COMMODITY), weeks: z.number().int().min(1).max(52).optional(), grains_only: z.boolean().optional() }),
+  }, async (a) => json(await weeklyFlows(db, { ...a, ports: up(a.ports) })));
+
+  server.registerTool("congestion", {
+    description: "Congestion per terminal: vessels waiting at anchorage and for how long, days of line-up (tonnes due within 7 days ÷ MAGyP's daily loading pace last week), observed waits arrival→berth, and ETA reliability (mean slip of ETAs per terminal). Use for demurrage risk. Signals need several stored reports; coverage says how many.",
+    inputSchema: z.object({ ports }),
+  }, async ({ ports: p }) => json(await congestion(db, { ports: up(p) })));
+
+  server.registerTool("shippers", {
+    description: "Who is shipping: tonnes sailed per week by shipper (charterer as published by NABSA), plus what each shipper has in the current line-up and to which destinations. Charterer is often blank for some terminals (shown as UNKNOWN).",
+    inputSchema: z.object({ ports, commodity: z.string().optional().describe(COMMODITY) }),
+  }, async (a) => {
+    const p = up(a.ports) ?? ["SAN LORENZO", "ROSARIO"];
+    const queued = await Promise.all(p.map((port) => Q.totals(db, { group_by: "charterer", then_by: "destination", port, commodity: a.commodity, operation: "load" })));
+    return json({ sailed: await weeklyFlows(db, { group_by: "charterer", ports: p, commodity: a.commodity }), in_lineup: p.map((port, i) => ({ port, ...queued[i] })) });
+  });
+
+  server.registerTool("nabsa_vs_magyp", {
+    description: "Vessel-level cross-check: MAGyP's 15-day loading list vs the NABSA line-up. Vessels only one source lists, tonnage differences and terminal disagreements. MAGyP groups meals, oils and hulls as byproducts and compiles from agency data (not fully independent). For port totals use reconcile_with_magyp.",
+    inputSchema: z.object({ as_of: date.optional(), ports, min_tons_diff: z.number().optional().describe("Default 2000 t") }),
+  }, async (a) => json(await Q.nabsaVsMagyp(db, { ...a, ports: up(a.ports) })));
+
+  server.registerTool("weekly_note", {
+    description: "The latest weekly note on Gran Rosario, written by a model from a fact sheet. Every number carries a citation [F#] and was checked against the cited fact before the note was stored; the facts are returned too.",
+    inputSchema: z.object({}),
+  }, async () => json((await latestNote(db)) ?? { note: null, reason: "no note generated yet (written on Fridays by the cron)" }));
 
   return server;
 }
