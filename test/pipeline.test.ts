@@ -44,6 +44,9 @@ describe("ingest → versions → queries → MCP", () => {
     expect(d.changed.find((c: any) => c.vessel === "JAL PRERANA").changes.etf).toEqual([null, "2026-12-05"]);
     expect(d.changed.find((c: any) => c.vessel === "RICHMOND PARK").changes.possible_month_typo).toEqual(["2026-11-29", "2026-12-29"]);
     // ETA REC 04/12 -> ETA 05/12 changes the reference point (pilot station -> port); not reported as a 1-day slip.
+    const gr: any = await changesSinceLast(env.DB, "nabsa", undefined, undefined, ["ROSARIO"]);
+    expect(gr.added.length).toBeGreaterThan(0);
+    expect([...gr.added, ...gr.removed, ...gr.changed].every((p: any) => p.port === "ROSARIO")).toBe(true);
     const mumbai = d.changed.find((c: any) => c.vessel === "BOCHEM MUMBAI").changes;
     expect(mumbai.eta_ref).toEqual(["recalada", "port"]);
     expect(mumbai.eta_shift_days).toBeUndefined();
@@ -80,7 +83,7 @@ describe("ingest → versions → queries → MCP", () => {
     const call = async (body: unknown) => {
       const res = await SELF.fetch("http://localhost/mcp", {
         method: "POST",
-        headers: { host: "localhost", "content-type": "application/json", accept: "application/json, text/event-stream" },
+        headers: { host: "localhost", authorization: "Bearer test-mcp-token", "content-type": "application/json", accept: "application/json, text/event-stream" },
         body: JSON.stringify(body),
       });
       const text = await res.text();
@@ -88,6 +91,8 @@ describe("ingest → versions → queries → MCP", () => {
       const data = text.startsWith("{") ? text : text.split("\n").find((l) => l.startsWith("data:"))!.slice(5);
       return JSON.parse(data);
     };
+    const anon = await SELF.fetch("http://localhost/mcp", { method: "POST", headers: { host: "localhost", "content-type": "application/json" }, body: "{}" });
+    expect(anon.status).toBe(401);
     const list = await call({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
     expect(list.result.tools.map((t: any) => t.name).sort()).toEqual(
       ["changes_since_last_report", "list_reports", "reconcile_with_magyp", "search_lineup", "source_discrepancies", "totals", "vessel_history"],
@@ -95,6 +100,21 @@ describe("ingest → versions → queries → MCP", () => {
     const res = await call({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "vessel_history", arguments: { vessel: "Bochem Mumbai" } } });
     const rows = JSON.parse(res.result.content[0].text);
     expect(new Set(rows.map((r: any) => r.source))).toEqual(new Set(sources));
+  });
+});
+
+describe("operations page", () => {
+  it("shows today's Gran Rosario line-up and what changed since the previous NABSA report", async () => {
+    await loadAll();
+    const res = await SELF.fetch("http://localhost/");
+    expect(res.headers.get("content-type")).toContain("text/html");
+    const html = await res.text();
+    expect(html).toContain("SAN LORENZO · ROSARIO");
+    expect(html).toMatch(/Sailed[\s\S]*ALPHA SPIRIT/); // alongside on Dec 3, gone on Dec 4
+    expect(html).toMatch(/ETA \/ ETB moved[\s\S]*month typo\?/); // RICHMOND PARK 29/11 -> 29/12
+    expect(html).toContain("RENOVA NORTH"); // canonical terminal names
+    expect(html).toContain("MAGyP: to load in the next 15 days");
+    expect(html).not.toContain("BAHIA BLANCA</td>");
   });
 });
 

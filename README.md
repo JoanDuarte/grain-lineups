@@ -1,145 +1,137 @@
 # grain-lineups
 
-Normalised, versioned **vessel line-ups for grain ports**, with a remote **MCP server** that answers the questions an operations or freight desk asks every morning:
+**Which ships are loading grain in Gran Rosario today, what changed since the last report, and where the sources disagree.** One versioned table built from the shipping agencies' daily PDFs and the government's Excel files, served as a web page and as an MCP server you can query from Claude.
 
-- What is loading at San Lorenzo / Bahía Blanca, for which destination, and when?
-- **What changed since the last report?** New vessels, vessels gone, ETA slips, tonnage changes.
-- **Where do two agencies disagree** about the same vessel?
-- How does the vessel-level picture compare with the government's 15-day totals?
+- **For:** grain operations, freight/chartering and trading desks with Argentine origination (Up-River Paraná, Bahía Blanca, Necochea).
+- **Problem:** Argentine line-ups arrive as a daily agency PDF and weekly government spreadsheets. Each desk re-keys them every morning, and finds what changed (sailed, arrived, ETA slipped, tonnage cut) by comparing yesterday's PDF by eye.
+- **What it does:** a Cloudflare Worker fetches the publications on a cron and normalises ports, terminals and commodities. Every publication becomes an immutable version, so "what changed" is a diff between two stored snapshots, not a guess.
 
-It starts with Argentina (Up-River Paraná / Gran Rosario, Bahía Blanca, Necochea) and is built so other ports (Santos, Paranaguá…) are one adapter each.
-It runs entirely on Cloudflare: Workers, Cron Triggers, R2, D1, and an MCP endpoint built with the Agents SDK.
-It does not predict prices. It turns three messy publications into one queryable history.
+![Gran Rosario line-up page: vessels alongside, arrived and expected, and the changes since the previous NABSA report](docs/img/page.png)
 
-## What's in it
+## Try it locally (2 minutes, no Cloudflare account)
 
-| Source | Format | Ingested as | Notes |
+```sh
+npm install
+npm run db:migrate && cp .dev.vars.example .dev.vars
+npm run dev                                   # http://localhost:8787
+curl -X POST -H "authorization: Bearer local-dev-token" localhost:8787/ingest   # fetch today's NABSA + MAGyP (live)
+open http://localhost:8787                    # the page above; ?ports=BAHIA%20BLANCA for another port
+```
+
+MCP: connect a client to `http://localhost:8787/mcp` with header `Authorization: Bearer local-mcp-token`, for example `npx @modelcontextprotocol/inspector`. Then ask:
+
+- *"What changed in Rosario since yesterday? Only vessels that sailed or whose ETA slipped."*
+- *"How much soybean meal is lined up at San Lorenzo for Vietnam, and on which vessels?"*
+- *"Total wheat by destination for Bahía Blanca in the latest report."*
+- *"Does MAGyP's 15-day corn figure for San Lorenzo match the vessel line-up? Which vessels explain the gap?"*
+- *"Show me BOCHEM MUMBAI's history: terminals, cargo, and how its ETA moved."*
+
+Tests: `npm test` (Workers runtime, real published files as fixtures). Deploying: [docs/deploy.md](docs/deploy.md). Demo script: [docs/demo-script.md](docs/demo-script.md).
+
+---
+
+## What you get
+
+**Web page (`/`)**, server-rendered by the same Worker:
+- Today's line-up for Gran Rosario (San Lorenzo + Rosario; Timbúes, PGSM, Arroyo Seco, Gral. Lagos and VGG are filed under those two ports by NABSA). It shows vessels alongside, arrived and expected, with terminal, timing (ETA/ETB/ETF), cargo, tonnes, destination and shipper.
+- Changes since the previous report:
+  - sailed (gone while alongside);
+  - arrived or berthed;
+  - new in the line-up;
+  - ETA/ETB slips in days, with possible month typos flagged;
+  - tonnage changes;
+  - vessels dropped before berthing.
+- MAGyP's 15-day loading programme for the same ports, as an official cross-check.
+- `?ports=BAHIA%20BLANCA`, `?ports=NECOCHEA` or any port list, and `&all=1` to include non-agri cargo.
+
+**MCP server (`/mcp`)**, streamable HTTP with a Bearer token:
+
+| Tool | What it answers |
+|---|---|
+| `changes_since_last_report` | Added/removed vessels (removed while alongside = likely sailed), ETA/ETB/ETF, tonnage, terminal, status and destination changes. Optional `ports` filter, e.g. Gran Rosario |
+| `search_lineup` | Rows from the latest report, filtered by port, commodity, vessel, destination, status and ETA window |
+| `totals` | Tonnes and vessel counts by commodity, destination, port, charterer, terminal or status (two levels) |
+| `reconcile_with_magyp` | MAGyP's 15-day port totals vs the vessel-level line-up |
+| `vessel_history` | A vessel across every stored report (by name, or IMO if registered) |
+| `source_discrepancies` | Two agencies compared per vessel+port+commodity: tonnage, ETA (same reference point), terminal and destination |
+| `list_reports` | Stored versions |
+
+## Sources
+
+| Source | Format | Ingested as | Published here |
 |---|---|---|---|
-| **NABSA** (Agencia Marítima NABSA) | daily PDF, latest + 4 prior editions online | `nabsa`, vessel level | Parsed with pdf.js (`unpdf`) inside workerd, using text positions, so wrapped cells are handled |
-| **ANTARES**, via **Williams Agroservicios** | daily xlsx | `antares`, vessel level | Independent second agency. **Local-only internal cross-check**: never run by the cron, never published, see [docs/sources.md](docs/sources.md) |
-| **MAGyP** (Subsecretaría de Mercados Agropecuarios) | xlsx + HTML | `magyp` (15-day vessel list + port totals), `magyp_weekly` (loaded/announced per terminal) | Government aggregates for reconciliation |
+| **NABSA** (Agencia Marítima NABSA) | daily PDF, latest + 4 prior editions online | `nabsa`, vessel level | Normalised rows with attribution. The PDF itself is never stored or republished |
+| **MAGyP** (Subsecretaría de Mercados Agropecuarios) | xlsx + HTML | `magyp` (15-day vessel list + port totals), `magyp_weekly` (loaded/announced per terminal) | Rows, and the original files in R2, with attribution |
+| ANTARES, via Williams Agroservicios | daily xlsx | `antares` | **No.** Local-only internal cross-check, never scheduled or published |
+| BCR (Bolsa de Comercio de Rosario) | xls | not ingested | Its line-up is "elaborado sobre la base de datos de NABSA" (a duplicate of NABSA) and is "Todos los derechos reservados" |
 
-Findings from building it, kept in the tests:
+Terms, robots and the decisions behind each row: [docs/sources.md](docs/sources.md).
 
-- Williams' workbook has a `NABSA` sheet: it is the **previous business day's NABSA line-up**. The NABSA-PDF parser is checked row by row against it (≥ 99 % identical rows), but it is not ingested, because comparing NABSA with a copy of NABSA would make the discrepancy tool report agreement that isn't there.
-- **ANTARES lags and is re-issued.** Williams puts the same ANTARES sheet into two consecutive dated files (1–2 Dec, 3–4 Dec), and its berthed/arrived vessels match NABSA from about two days earlier. Versions are therefore keyed on content, not file bytes. `source_discrepancies` pairs ANTARES with the NABSA edition whose berthed/arrived set overlaps most (the 3 Dec ANTARES sheet pairs with the 1 Dec NABSA, overlap 0.5), not with the same date.
-- **The two agencies really do disagree.** Comparing that pair per vessel, port and commodity, a material share of the matched positions differ on tonnage (often by a whole parcel), on ETA (even at the same reference point, by several days) or on destination. That is why the discrepancy tool exists. Run it locally to see the details; ANTARES rows are not published (see [docs/sources.md](docs/sources.md)).
-- **ETAs refer to different points.** NABSA mixes `ETA REC` (Recalada pilot station), `ETA … ROADS` and bare `ETA` (port), and ANTARES adds `ETREADY` and `AT FARO`. Each ETA gets an `eta_ref`. A change of reference (BOCHEM MUMBAI `ETA REC 04/12` → `ETA 05/12`) is reported as such, not as a one-day slip.
-- **One-month jumps get flagged.** *RICHMOND PARK* (ETA 29/11 → 29/12) and *GINGA THRESHER* (04/12 → 04/01) moved exactly one month between two NABSA editions. The diff reports the shift and flags `possible_month_typo` so someone checks it. It may also be a real re-schedule.
-- **pdf.js sometimes merges neighbouring cells** ("UNITED KINGDOM ARGENTINA"). The parser places cells by header x position and splits at the column boundary, and a test guards it.
+## What we learned from the data (kept as tests)
+
+- **ETAs refer to different points.** NABSA mixes `ETA REC` (Recalada pilot station), `ETA … ROADS` and bare `ETA` (port), and a second agency adds `ETREADY` and `AT FARO`. Each ETA carries an `eta_ref`. A vessel moving from "ETA Recalada 04/12" to "ETA port 05/12" is progress, not a one-day slip. The page and the diff report it that way.
+- **One-month jumps get flagged.** *RICHMOND PARK* (ETA 29/11 → 29/12) and *GINGA THRESHER* (04/12 → 04/01) moved exactly one month between two NABSA editions. The diff flags `possible_month_typo` so someone checks it.
+- **Terminal names differ by source** ("RENOVA NORTH" / "RENOVA-NORTH", "DREYFUS TIMBUES" / "LDC TIMBUES", "BERTH 6" / "PIER 6 - QQN TERMINAL"). They are mapped to one canonical name per port, and the source's own spelling is kept in `terminal_raw`.
+- **Agencies disagree.** On the same vessels, two independent agencies differ materially on tonnage, ETA and destination. That is what `source_discrepancies` is for. The second agency's rows are not published (see Sources).
+- **The NABSA PDF parser is checked row by row** against an Excel copy of the same line-up (≥ 99 % identical rows). pdf.js sometimes merges neighbouring cells ("UNITED KINGDOM ARGENTINA"), and the parser splits them at the column boundary.
 
 ## Architecture
 
 ```
-            Cron 0 21 * * 1-5 (18:00 ART)              POST /ingest (token, for backfill)
+          Cron 0 21 * * 1-5 (18:00 ART)               POST /ingest (INGEST_TOKEN, backfill)
                          │                                         │
                          ▼                                         ▼
      ┌────────────────────────── runAdapters(env, ids) ───────────────────────────┐
-     │  adapters/nabsa.ts     adapters/williams.ts     adapters/magyp.ts   (+ santos.ts…) │
-     │     fetch → parse → ParsedReport { source, as_of, label, rows[], totals[] }       │
+     │   adapters/nabsa.ts (PDF, pdf.js)    adapters/magyp.ts (xlsx)   (+ santos.ts…) │
+     │      fetch → parse → ParsedReport { source, as_of, label, rows[], totals[] }   │
      └──────────────────────────────────┬──────────────────────────────────────────┘
-                                        │ ingest.ts: sha256 → skip if seen
+                                        │ ingest.ts: content sha256 → skip if seen; canonical terminal
                     ┌───────────────────┴────────────────────┐
                     ▼                                        ▼
-        R2  raw/{channel}/{as_of}/{sha256}.{ext}      D1  reports (1 row = 1 published version,
-        only for sources that allow it (MAGyP);            content + file sha256, url, fetched_at)
-        NABSA/Williams: hash + url + date only             lineup_rows (snapshot per version)
-                                                           port_totals (aggregates)
+        R2  raw/{channel}/{as_of}/{sha256}.{ext}      D1  reports      (1 row = 1 published version)
+        only where redistribution is allowed (MAGyP)       lineup_rows  (immutable snapshot per version)
+                                                           port_totals  (aggregates)
+                                                           vessels      (IMO registry)
                                                              │
                                   queries.ts: search · diff · totals · discrepancies · reconcile
-                                                             │
-                                   /mcp  (createMcpHandler, stateless streamable HTTP)
+                                         │                                        │
+                              /  page.ts (HTML)                         /mcp  (Agents SDK createMcpHandler, Bearer)
 ```
 
-- **Generic core** (`src/core.ts`): the `LineupRow` schema, the `Adapter` interface, and normalisation of ports, commodity codes, vessel keys, `dd/mm` dates with year inference, and Excel dates. Adapters only map their format onto it.
-- **Versioning**: every distinct *content* (sha256 of label + normalised rows + totals) produces a new `report_id = {source}:{as_of}:{sha12}`, and its rows are an immutable snapshot. The original file's sha256, URL and fetch time are kept on the report. Re-running the cron, or re-receiving the same sheet in a new file, stores nothing new. Diffs compare two snapshots, so the history accumulates from the first day.
-- **Diff key**: there is no IMO in these sources, so a *position* is `vessel_key + port + commodity`, with parcels to several destinations summed. A change of terminal is reported as a change, not as a new vessel.
-- **Status** (`expected | arrived | berthed | unknown`) is inferred from which timing cells are filled: `ETA …` means expected, `AT REC/ROADS` means arrived, a bare `ETB` or `ETF` only means berthed. NABSA publishes **ETF** (finish of operations), so it is stored as `etf`, not relabelled as ETS.
-- Tonnage units are normalised per source: the NABSA PDF prints `49.500` for 49,500 t, the Williams NABSA sheet stores `49.5` in kt, and ANTARES/MAGyP store tonnes.
-
-### Schema (D1)
-
-`lineup_rows`: `report_id, seq, country, port, terminal, vessel, vessel_key, imo, commodity, commodity_group, commodity_raw, operation, tons, status, eta, etb, etf, ets, destination, origin, charterer, timing_raw`. See [migrations/0001_init.sql](migrations/0001_init.sql).
-The raw text (`commodity_raw`, `timing_raw`) is kept next to every normalised value.
-
-## MCP tools
-
-| Tool | What it answers |
-|---|---|
-| `search_lineup` | Rows from the latest report of each source, filtered by port, commodity, vessel, destination, status and ETA window |
-| `changes_since_last_report` | Added/removed vessels (removed while alongside means likely sailed), plus ETA/ETB/ETF, tonnage, terminal, status and destination changes |
-| `totals` | Tonnes and vessel counts by commodity, destination, port, charterer, terminal or status (two levels) |
-| `source_discrepancies` | NABSA vs ANTARES, snapshot-aligned, per vessel+port+commodity: tonnage, ETA (same reference) and destination disagreements, and grain positions only one agency lists |
-| `vessel_history` | A vessel across every stored report and source |
-| `reconcile_with_magyp` | MAGyP's 15-day port totals vs the vessel-level NABSA line-up |
-| `list_reports` | Stored versions |
-
-### Example prompts
-
-- *"How much soybean meal is lined up at San Lorenzo for Vietnam, and on which vessels?"*
-- *"What changed in the NABSA line-up since yesterday? Only the vessels whose ETA slipped more than 3 days."*
-- *"Total wheat by destination for Bahía Blanca in the latest report."*
-- *"Which vessels do NABSA and Antares disagree on at San Lorenzo, and by how many tonnes?"*
-- *"Show me BOCHEM MUMBAI's history: ports, cargo, and how its ETA moved."*
-- *"Does MAGyP's 15-day corn figure for San Lorenzo match the vessel line-up? If not, which vessels explain the gap?"*
-
-## Run it locally
-
-Everything runs locally: no Cloudflare account, no deploy.
-
-```sh
-npm install
-npm run db:migrate                     # local D1 (.wrangler/state)
-cp .dev.vars.example .dev.vars         # INGEST_TOKEN for the manual ingest endpoint
-npm run dev                            # wrangler dev --test-scheduled  → http://localhost:8787
-
-# fetch live NABSA + MAGyP now (backfills NABSA's 5 editions online)
-curl -X POST -H "authorization: Bearer local-dev-token" "localhost:8787/ingest?sources=nabsa,magyp"
-# or trigger the cron handler
-curl "localhost:8787/__scheduled?cron=0+21+*+*+1-5"
-
-curl localhost:8787/reports
-```
-
-Connect an MCP client to `http://localhost:8787/mcp` (streamable HTTP), for example `npx @modelcontextprotocol/inspector`, or add it as a remote MCP server in Claude.
-Raw call:
-
-```sh
-curl -s localhost:8787/mcp -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"totals","arguments":{"group_by":"commodity","then_by":"destination","port":"BAHIA BLANCA"}}}'
-```
+- **Generic core** (`src/core.ts`): the `LineupRow` schema, the `Adapter` interface, and normalisation of ports, terminals, commodity codes, vessel keys, and `dd/mm` dates with year inference. Adapters only map their format onto it. A new port (Santos, Paranaguá) is one adapter.
+- **Versioning:** each distinct *content* (sha256 of the normalised rows) gets `report_id = {source}:{as_of}:{sha12}`. The original file's sha256, URL and fetch time are kept even when the file is not. Re-running the cron stores nothing new.
+- **Diff key:** a *position* is `vessel + port + commodity`, with parcels summed. A terminal change is reported as a change, not as a new vessel.
+- **Status** (`expected | arrived | berthed`) is inferred from which timing cells are filled. NABSA publishes ETF (finish of operations), so it is stored as `etf`, not relabelled as ETS.
+- **IMO:** none of these sources publish it. The `vessels` table maps a vessel name to an IMO from a source you are licensed to use, and every query joins it (see `migrations/0002_terminals_vessels.sql`). Matching across reports is still by name.
+- **Schema:** [migrations/](migrations/). The raw text (`commodity_raw`, `terminal_raw`, `timing_raw`) is kept next to every normalised value.
 
 ## Tests
 
 ```sh
 npm test                  # vitest inside workerd via @cloudflare/vitest-plugin
 npm run typecheck
-npm run fixtures:fetch    # optional: download current NABSA/Williams raw files into fixtures/raw/ (git-ignored)
+npm run fixtures:fetch    # optional: download today's raw files into fixtures/raw/ (git-ignored)
 npm run fixtures:derive   # re-parse fixtures/raw/ into fixtures/derived/*.json
 ```
 
-Tests run in the Workers runtime against **real downloaded files**, served from disk through a service binding, so the PDF and xlsx parsers are exercised in workerd itself.
-- `fixtures/magyp/`: original MAGyP files (committed).
-- `fixtures/derived/`: the parsed NABSA snapshots, 30 Nov – 4 Dec 2026 (committed, normalised facts only). Ingest, diff and MCP tests run from these. The ANTARES snapshots (1–4 Dec) are git-ignored and kept local, so in a clean clone the cross-agency tests (`source_discrepancies`) skip.
-- `fixtures/raw/`: original NABSA PDFs and Williams workbooks. They cannot be redistributed, so they are git-ignored. When present, the parser tests also check the PDF against Williams' copy of the same line-up, and check that today's parser reproduces `fixtures/derived/` exactly. Without them those tests skip.
+Tests run in the Workers runtime against real published files, served from disk through a service binding:
+- `fixtures/magyp/`: the original MAGyP files (committed).
+- `fixtures/derived/`: parsed NABSA snapshots, 30 Nov – 4 Dec 2026 (committed, normalised facts only). Ingest, diff, page and MCP tests run from these.
+- `fixtures/raw/`: original NABSA PDFs (not redistributable, so git-ignored). When present, the parser tests re-parse them and must reproduce `fixtures/derived/` exactly.
+- A clean clone runs the suite with the raw-file and second-agency tests skipped.
 
 ## Adding a port (e.g. Santos)
 
-1. Create `src/adapters/santos.ts` exporting an `Adapter` (`id`, `channel`, `redistributeRaw`, and `fetch(fetchFn, now) → { file, reports[] }[]`). Map columns to `LineupRow`, using `normPort`, `parseDayMonth` and `clean` from `core.ts`. Set `country: "BR"`.
-2. Add any new port or commodity spellings to the alias tables in `core.ts`.
-3. Register it in `ADAPTERS` (`src/ingest.ts`) and add it to `ENABLED_SOURCES` once its terms are reviewed in `docs/sources.md`.
+1. Create `src/adapters/santos.ts` exporting an `Adapter` (`id`, `channel`, `redistributeRaw`, `fetch(fetchFn, now)`). Map columns to `LineupRow` with `normPort`, `parseDayMonth` and `clean` from `core.ts`, and set `country: "BR"`.
+2. Add port, terminal and commodity spellings to the alias tables in `core.ts`.
+3. Register it in `ADAPTERS` (`src/ingest.ts`). Add it to `ENABLED_SOURCES` once its terms are reviewed in `docs/sources.md`.
 4. Add a parser test with a real fixture.
 
-The core, the schema and the MCP tools need no change.
+## Limits
 
-## Data terms
+- Matching across reports and sources is by vessel name. The IMO registry starts empty, and you fill it from a licensed source.
+- Terminal aliases cover the ports in the fixtures; unknown names pass through cleaned. A few NABSA berths with no confident mapping keep their own name (e.g. "COFCO INTL. SOUTH BERTH").
+- Status is inferred from timing cells. The page and MCP show the agency's line-up; they do not confirm positions with AIS.
+- Not deployed. See [docs/deploy.md](docs/deploy.md) for the steps.
 
-See [docs/sources.md](docs/sources.md). In short: only normalised facts with attribution are served, original NABSA/Williams files are never republished, and Williams/ANTARES is a local-only cross-check that is never published.
-
-## Not done yet
-
-- Not deployed. `wrangler.jsonc` uses a placeholder D1 id, and the MCP endpoint has no auth (add Cloudflare Access or OAuth before exposing it).
-- Terminal names are not unified across agencies (`RENOVA NORTH` vs `RENOVA-NORTH`, `DREYFUS TIMBUES` vs `LDC TIMBUES`), so terminal mismatches are not reported.
-- Snapshot alignment between agencies is a heuristic (overlap of berthed/arrived vessels within ±5 days), and the chosen pair is returned with its overlap score. `search_lineup` shows the latest of each source side by side without aligning them.
-- No IMO numbers, so matching is by name. Two vessels with the same name would collide.
-- BCR's programme, a daily summary note, and AIS confirmation of arrivals are not included.
+Line-up data: Agencia Marítima NABSA S.A. (nabsa.com.ar); MAGyP – Subsecretaría de Mercados Agropecuarios (magyp.gob.ar). No warranty; check with the agencies before operational use.

@@ -31,12 +31,13 @@ export function createServer(db: D1Database) {
   }, async (a) => json(await Q.searchLineup(db, a)));
 
   server.registerTool("changes_since_last_report", {
-    description: "What changed between two versions of a source's line-up: new vessels, vessels gone (likely sailed if they were alongside), and ETA/ETB/ETF, tonnage, terminal, status or destination changes. Defaults to the latest NABSA report vs the one before it.",
+    description: "What changed between two versions of a source's line-up: new vessels, vessels gone (likely sailed if they were alongside), and ETA/ETB/ETF, tonnage, terminal, status or destination changes. Defaults to the latest NABSA report vs the one before it. 'Gran Rosario' = ports SAN LORENZO and ROSARIO.",
     inputSchema: z.object({
       source: z.string().optional().describe("Default nabsa"),
+      ports: z.array(z.string()).optional().describe("Only these ports, e.g. [\"SAN LORENZO\", \"ROSARIO\"] for Gran Rosario"),
       to_report_id: z.string().optional(), from_report_id: z.string().optional(),
     }),
-  }, async ({ source, to_report_id, from_report_id }) => json(await Q.changesSinceLast(db, source, to_report_id, from_report_id)));
+  }, async ({ source, ports, to_report_id, from_report_id }) => json(await Q.changesSinceLast(db, source, to_report_id, from_report_id, ports?.map((p) => p.toUpperCase()))));
 
   server.registerTool("totals", {
     description: "Tonnage and vessel counts in a line-up grouped by commodity, destination, port, charterer, terminal or status (optionally a second level). Grains and oilseed products only unless grains_only=false.",
@@ -50,7 +51,7 @@ export function createServer(db: D1Database) {
   }, async (a) => json(await Q.totals(db, a)));
 
   server.registerTool("source_discrepancies", {
-    description: "Compare two independent agencies' line-ups for the same vessel+commodity: tonnage, ETA, port and destination disagreements, plus grain vessels only one agency lists at ports both cover. Default nabsa vs antares.",
+    description: "Compare two independent agencies' line-ups for the same vessel+commodity+port: tonnage, ETA, terminal and destination disagreements, plus grain vessels only one agency lists at ports both cover. Default nabsa vs antares.",
     inputSchema: z.object({
       source_a: z.string().optional(), source_b: z.string().optional(), as_of: date.optional(), port: z.string().optional(),
       min_tons_diff: z.number().optional().describe("Default 2000 t"), min_eta_days: z.number().optional().describe("Default 2"),
@@ -59,7 +60,7 @@ export function createServer(db: D1Database) {
 
   server.registerTool("vessel_history", {
     description: "Every appearance of a vessel across all stored reports and sources (ports, terminals, cargo, ETA drift).",
-    inputSchema: z.object({ vessel: z.string() }),
+    inputSchema: z.object({ vessel: z.string().describe("Vessel name, or a 7-digit IMO if it is in the vessels registry") }),
   }, async ({ vessel }) => json(await Q.vesselHistory(db, vessel)));
 
   server.registerTool("reconcile_with_magyp", {

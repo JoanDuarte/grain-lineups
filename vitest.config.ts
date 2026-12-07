@@ -14,6 +14,7 @@ export default defineConfig(async () => ({
       wrangler: { configPath: "./wrangler.jsonc" },
       miniflare: {
         bindings: {
+          MCP_TOKEN: "test-mcp-token",
           TEST_MIGRATIONS: await readD1Migrations("./migrations"),
           FIXTURE_NAMES: FIXTURE_DIRS.filter(existsSync).flatMap((d) => readdirSync(d)),
         },

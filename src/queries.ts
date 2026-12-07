@@ -41,9 +41,10 @@ export async function searchLineup(db: D1Database, a: SearchArgs) {
   if (a.eta_from) { where.push("eta >= ?"); binds.push(a.eta_from); }
   if (a.eta_to) { where.push("eta <= ?"); binds.push(a.eta_to); }
   const rows = (await db
-    .prepare(`SELECT r.source, l.port, l.terminal, l.vessel, l.commodity, l.commodity_raw, l.operation, l.tons, l.status, l.eta, l.etb, l.etf,
+    .prepare(`SELECT r.source, l.port, l.terminal, l.vessel, COALESCE(l.imo, v.imo) AS imo, l.commodity, l.commodity_raw, l.operation, l.tons, l.status, l.eta, l.etb, l.etf,
                      l.destination, l.origin, l.charterer
-              FROM lineup_rows l JOIN reports r USING (report_id) WHERE ${where.map((w) => "l." + w).join(" AND ")}
+              FROM lineup_rows l JOIN reports r USING (report_id) LEFT JOIN vessels v ON v.vessel_key = l.vessel_key
+              WHERE ${where.map((w) => "l." + w).join(" AND ")}
               ORDER BY l.port, l.terminal, l.eta LIMIT ?`)
     .bind(...binds, a.limit ?? 200)
     .all()).results;
@@ -75,8 +76,9 @@ async function positions(db: D1Database, reportId: string): Promise<Map<string, 
 
 const days = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 
-export async function diffReports(db: D1Database, fromId: string, toId: string) {
-  const [a, b] = await Promise.all([positions(db, fromId), positions(db, toId)]);
+export async function diffReports(db: D1Database, fromId: string, toId: string, ports?: string[]) {
+  const inPorts = (m: Map<string, Position>) => (ports?.length ? new Map([...m].filter(([, p]) => ports.includes(p.port))) : m);
+  const [a, b] = (await Promise.all([positions(db, fromId), positions(db, toId)])).map(inPorts);
   const added: Position[] = [], removed: (Position & { likely: string })[] = [], changed: { vessel: string; port: string; commodity: string; changes: Record<string, [unknown, unknown]> }[] = [];
   for (const [k, p] of b) if (!a.has(k)) added.push(p);
   for (const [k, p] of a) {
@@ -107,7 +109,7 @@ export async function diffReports(db: D1Database, fromId: string, toId: string) 
 }
 
 /** Diff the latest report of a source against the one before it (or an explicit pair). */
-export async function changesSinceLast(db: D1Database, source = "nabsa", toId?: string, fromId?: string) {
+export async function changesSinceLast(db: D1Database, source = "nabsa", toId?: string, fromId?: string, ports?: string[]) {
   const to = toId ? await db.prepare("SELECT * FROM reports WHERE report_id = ?").bind(toId).first<Row>() : await latestReport(db, source);
   if (!to) return { error: `no reports for ${source}` };
   const from = fromId
@@ -115,7 +117,7 @@ export async function changesSinceLast(db: D1Database, source = "nabsa", toId?: 
     : await db.prepare("SELECT * FROM reports WHERE source = ? AND (as_of < ? OR (as_of = ? AND fetched_at < ?)) ORDER BY as_of DESC, fetched_at DESC LIMIT 1")
         .bind(to.source, to.as_of, to.as_of, to.fetched_at).first<Row>();
   if (!from) return { error: `only one ${to.source} report stored; nothing to diff yet`, to: pickReport(to) };
-  return { from_report: pickReport(from), to_report: pickReport(to), ...(await diffReports(db, from.report_id, to.report_id)) };
+  return { from_report: pickReport(from), to_report: pickReport(to), ...(await diffReports(db, from.report_id, to.report_id, ports)) };
 }
 
 // ---------- aggregates ----------
@@ -191,6 +193,7 @@ export async function discrepancies(db: D1Database, a: { source_a?: string; sour
     if (x.tons && y.tons && Math.abs(x.tons - y.tons) >= minTons) issues.push({ ...base, field: "tons", [sa]: x.tons, [sb]: y.tons, diff: y.tons - x.tons });
     if (x.eta && y.eta && x.eta_ref === y.eta_ref && Math.abs(days(x.eta, y.eta)) >= minDays)
       issues.push({ ...base, field: "eta", eta_ref: x.eta_ref, [sa]: x.eta, [sb]: y.eta, diff_days: days(x.eta, y.eta) });
+    if (x.terminal && y.terminal && x.terminal !== y.terminal) issues.push({ ...base, field: "terminal", [sa]: x.terminal, [sb]: y.terminal });
     if (x.destinations.length && y.destinations.length && !x.destinations.some((d) => y.destinations.includes(d)))
       issues.push({ ...base, field: "destination", [sa]: x.destinations, [sb]: y.destinations });
   }
@@ -210,17 +213,23 @@ export async function discrepancies(db: D1Database, a: { source_a?: string; sour
     [`only_in_${sb}`]: only(pb, pa),
     notes: [
       `${sa} report chosen as the snapshot closest to ${sb} ${rb.as_of} (overlap of berthed/arrived vessels), not by date.`,
-      "Matched on vessel name + port + canonical commodity; no IMO is published, so name collisions are possible.",
+      "Matched on vessel name + port + canonical commodity; no IMO is published, so name collisions are possible. Terminals are compared on canonical names.",
       "ETAs are compared only when both refer to the same point (pilot station, roads, port, ready).",
     ],
   };
 }
 
+/** `vessel` is a name or a 7-digit IMO (resolved through the vessels registry). */
 export async function vesselHistory(db: D1Database, vessel: string) {
+  const imo = vessel.replace(/^IMO\s*/i, "").trim();
+  const key = /^\d{7}$/.test(imo)
+    ? (await db.prepare("SELECT vessel_key FROM vessels WHERE imo = ?").bind(imo).first<{ vessel_key: string }>())?.vessel_key ?? ""
+    : vesselKey(vessel);
   return (await db
-    .prepare(`SELECT r.source, r.as_of, r.report_id, l.port, l.terminal, l.commodity, l.tons, l.status, l.eta, l.etb, l.etf, l.destination, l.charterer
-              FROM lineup_rows l JOIN reports r USING (report_id) WHERE l.vessel_key = ? ORDER BY r.as_of, r.source, l.seq`)
-    .bind(vesselKey(vessel)).all()).results;
+    .prepare(`SELECT r.source, r.as_of, r.report_id, l.vessel, COALESCE(l.imo, v.imo) AS imo, l.port, l.terminal, l.commodity, l.tons, l.status, l.eta, l.etb, l.etf, l.destination, l.charterer
+              FROM lineup_rows l JOIN reports r USING (report_id) LEFT JOIN vessels v ON v.vessel_key = l.vessel_key
+              WHERE l.vessel_key = ? ORDER BY r.as_of, r.source, l.seq`)
+    .bind(key).all()).results;
 }
 
 /** Vessel-level line-up vs MAGyP's published per-port totals for the next 15 days. */

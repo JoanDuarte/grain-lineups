@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commodityCode, etaRef, normCommodity, normPort, parseDayMonth, vesselKey, excelDate } from "../src/core.ts";
+import { commodityCode, etaRef, normCommodity, normPort, normTerminal, parseDayMonth, vesselKey, excelDate } from "../src/core.ts";
 import { derived } from "./helpers.ts";
 
 describe("normalisation", () => {
@@ -35,6 +35,19 @@ describe("normalisation", () => {
     }
     const mapping = Object.fromEntries([...(await spellings("nabsa_"))].sort().map((r) => [r, normCommodity(r).commodity]));
     expect(mapping).toMatchSnapshot(); // review test/__snapshots__ when a source adds a new spelling
+  });
+
+  it("gives each terminal one canonical name across agencies", () => {
+    const pairs: [string, string, string][] = [
+      ["SAN LORENZO", "RENOVA-NORTH", "RENOVA NORTH"], ["SAN LORENZO", "DREYFUS TIMBUES", "LDC TIMBUES"], ["SAN LORENZO", "LDC TIMBUES", "LDC TIMBUES"],
+      ["SAN LORENZO", "COFCO INTL. PGSM SOUTH BERTH (EX NIDERA SAN MARTIN)", "COFCO PGSM SOUTH"], ["SAN LORENZO", "COFCO INT. PGSM SOUTH", "COFCO PGSM SOUTH"],
+      ["SAN LORENZO", "A.C.A.", "ACA SAN LORENZO"], ["SAN LORENZO", "ACA TIMBUES", "ACA TIMBUES"], ["SAN LORENZO", "TERMINAL 6-PIER TBC", "TERMINAL 6 TBC"],
+      ["ROSARIO", "GRAL.LAGOS", "LDC GENERAL LAGOS"], ["ROSARIO", "DREYFUS TERMINAL GRAL. LAGOS", "LDC GENERAL LAGOS"], ["ROSARIO", "UNIT 7", "TPR UNIT 7"], ["ROSARIO", "DREYFUS VGOIL BERTH GRAL. LAGOS", "LDC GENERAL LAGOS LIQUIDS"],
+      ["NECOCHEA", "PIER 6 - QQN TERMINAL", "BERTH 6"], ["NECOCHEA", "BERTH 6 (QUEQUEN) (TERMINAL QUEQUEN)", "BERTH 6"],
+      ["BAHIA BLANCA", "PIER Nº2", "PIER 2"], ["BAHIA BLANCA", "PIER N°2", "PIER 2"], ["BAHIA BLANCA", "LDC GRAIN TERMINAL PUERTO GALVAN", "LDC GALVAN"],
+      ["CAMPANA", "Tenaris", "TENARIS"],
+    ];
+    for (const [port, raw, want] of pairs) expect(normTerminal(port, raw), raw).toBe(want);
   });
 
   it("tags what an ETA refers to", () => {

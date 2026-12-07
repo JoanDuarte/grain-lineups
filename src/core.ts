@@ -83,6 +83,7 @@ const PORT_ALIASES: Record<string, string> = {
   "B. BLANCA": "BAHIA BLANCA",
   "NECOCHEA / QUEQUEN": "NECOCHEA",
   QUEQUEN: "NECOCHEA",
+  "DEL GUAZU": "PARANA GUAZU",
   "NUEVA PALMIRA(R.O.U.)": "NUEVA PALMIRA",
   "MONTEVIDEO(R.O.U)": "MONTEVIDEO",
   "MONTEVIDEO(R.O.U.)": "MONTEVIDEO",
@@ -93,6 +94,47 @@ export function normPort(raw: string): { port: string; country: string } {
   const p = raw.replace(/\s+/g, " ").trim().toUpperCase();
   const port = PORT_ALIASES[p] ?? p;
   return { port, country: UY_PORTS.has(port) || /R\.O\.U/.test(p) ? "UY" : "AR" };
+}
+
+// Canonical terminal names per port. Agencies spell the same berth differently ("RENOVA NORTH" / "RENOVA-NORTH",
+// "DREYFUS TIMBUES" / "LDC TIMBUES", "BERTH 6" / "PIER 6 - QQN TERMINAL"). First match wins; the raw name is kept.
+// ponytail: hand-made alias list for the ports in the fixtures; unknown names pass through cleaned. Extend per port.
+const TERMINALS: Record<string, [RegExp, string][]> = {
+  "SAN LORENZO": [
+    [/RENOVA.?NORTH/, "RENOVA NORTH"], [/RENOVA.?SOUTH/, "RENOVA SOUTH"],
+    [/^A\.?C\.?A\.? TIMBUES/, "ACA TIMBUES"], [/^A\.?C\.?A\.?$/, "ACA SAN LORENZO"],
+    [/^A\.?G\.?D\.? TIMBUES/, "AGD TIMBUES"], [/^(DREYFUS|LDC) TIMBUES/, "LDC TIMBUES"],
+    [/COFCO.*PGSM.*NORTH/, "COFCO PGSM NORTH"], [/COFCO.*PGSM.*SOUTH/, "COFCO PGSM SOUTH"],
+    [/COFCO.*TIMBUES FL/, "COFCO TIMBUES FLOATING BERTH"], [/COFCO.*TIMBUES/, "COFCO TIMBUES"],
+    [/TERMINAL 6.*NORTH/, "TERMINAL 6 NORTH"], [/TERMINAL 6.*SOUTH/, "TERMINAL 6 SOUTH"], [/TERMINAL 6.*T\.?B\.?C/, "TERMINAL 6 TBC"],
+    [/^NOURYON/, "NOURYON"], [/^ARAUCO/, "ARAUCO"], [/^PAMPA/, "PAMPA"], [/^DEMPA/, "DEMPA"], [/^QUEBRACHO/, "QUEBRACHO"],
+    [/^VICENTIN/, "VICENTIN"], [/^SAN BENITO/, "SAN BENITO"], [/^T\.?F\.?A\.?$/, "TFA"], [/^PROFERTIL/, "PROFERTIL"],
+  ],
+  ROSARIO: [
+    [/PUNTA ALVEAR/, "CARGILL PUNTA ALVEAR"], [/VGG/, "CARGILL VGG"],
+    [/VGOIL|DREYFUS LIQUIDS/, "LDC GENERAL LAGOS LIQUIDS"], [/GRAL\.? ?LAGOS/, "LDC GENERAL LAGOS"],
+    [/ARROYO SECO/, "ADM ARROYO SECO"], [/UNIT (7|VII)/, "TPR UNIT 7"],
+    [/NEW MOLE SOUTH|M\.NVO-S/, "TPR NEW MOLE SOUTH"], [/NEW MOLE NORTH|M\.NVO-N/, "TPR NEW MOLE NORTH"],
+  ],
+  "BAHIA BLANCA": [
+    [/^ADM/, "ADM AGRO"], [/^CARGILL/, "CARGILL"], [/DREYFUS|^LDC/, "LDC GALVAN"],
+    [/BUNGE.*GALV|VITERRA.*GALVAN|^2\/3 PG$/, "BUNGE GALVAN 2/3"], [/BERTH 21|PURPOSE 21/, "TBB BERTH 21"], [/BERTHS? 9|^9 TBB/, "TBB BERTH 9"],
+    [/^PIER N[°º]\s*(\d)/, "PIER $1"],
+  ],
+  NECOCHEA: [
+    [/SITIO 0|^BERTH 1 OPEN|^PIER 1\b/, "BERTH 1 (SITIO 0)"], [/^(BERTH|PIER) 3\b/, "BERTH 3 ACA"], [/^(BERTH|PIER) 4 ?\/ ?5/, "BERTH 4/5"],
+    [/^(BERTH|PIER) 6\b/, "BERTH 6"], [/^(BERTH|PIER) 12\b/, "BERTH 12"],
+  ],
+  RAMALLO: [[/^BUNGE (GRAIN|TERMINAL)/, "BUNGE RAMALLO"]],
+  IBICUY: [[/^CONTINENTAL/, "CONTINENTAL"]],
+  "PARANA GUAZU": [[/GUAZU.*PIER/, "TERMINAL DEL GUAZU"]],
+};
+
+export function normTerminal(port: string, raw: string | null): string | null {
+  const t = clean(raw)?.replace(/\s*\(EX [^)]*\)|\s*\/EX .*$/g, "").replace(/\bTIMBÚES\b/g, "TIMBUES").trim();
+  if (!t) return null;
+  for (const [re, name] of TERMINALS[port] ?? []) if (re.test(t)) return t.replace(new RegExp(`^.*(?:${re.source}).*$`), name);
+  return t;
 }
 
 type Group = "grain" | "oilseed_product" | "other_agri" | "non_agri" | "unknown";

@@ -7,11 +7,15 @@
   // Weekdays 21:00 UTC (18:00 ART), after NABSA/Williams publish. Ingestion is idempotent (sha256).
   "triggers": { "crons": ["0 21 * * 1-5"] },
   "d1_databases": [
-    { "binding": "DB", "database_name": "grain_lineups", "database_id": "local-only", "migrations_dir": "migrations" }
+    // Local dev ignores database_id. Before deploying, replace it with the id printed by
+    // `wrangler d1 create grain_lineups` (docs/deploy.md). Deploy fails while it is this placeholder.
+    { "binding": "DB", "database_name": "grain_lineups", "database_id": "REPLACE_WITH_D1_DATABASE_ID", "migrations_dir": "migrations" }
   ],
   "r2_buckets": [{ "binding": "RAW", "bucket_name": "grain-lineups-raw" }],
   "vars": {
-    // Comma-separated adapters the cron runs. Williams is off until its terms question is settled (docs/sources.md).
+    // Comma-separated adapters the cron runs. Williams/ANTARES is a local-only cross-check: never add it here (docs/sources.md).
     "ENABLED_SOURCES": "nabsa,magyp"
   }
+  // Secrets (not in this file): MCP_TOKEN (required for /mcp), INGEST_TOKEN (optional, enables POST /ingest).
+  // Local: .dev.vars. Production: `wrangler secret put MCP_TOKEN`.
 }

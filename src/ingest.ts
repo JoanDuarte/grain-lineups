@@ -1,4 +1,4 @@
-import { type Adapter, type FetchFn, type Fetched, normCommodity, sha256, vesselKey } from "./core.ts";
+import { type Adapter, type FetchFn, type Fetched, normCommodity, normTerminal, sha256, vesselKey } from "./core.ts";
 import { nabsa } from "./adapters/nabsa.ts";
 import { williams } from "./adapters/williams.ts";
 import { magyp } from "./adapters/magyp.ts";
@@ -8,6 +8,7 @@ export interface Env {
   RAW: R2Bucket;
   ENABLED_SOURCES: string;
   INGEST_TOKEN?: string;
+  MCP_TOKEN?: string;
 }
 
 export const ADAPTERS: Record<string, Adapter> = { nabsa, williams, magyp };
@@ -42,15 +43,15 @@ export async function store(env: Env, adapter: Adapter, fetched: Fetched[], now 
         ...rep.rows.map((r, i) => {
           const c = normCommodity(r.commodity_raw);
           return env.DB.prepare(
-            `INSERT INTO lineup_rows (report_id, seq, country, port, terminal, vessel, vessel_key, imo, commodity, commodity_group, commodity_raw,
+            `INSERT INTO lineup_rows (report_id, seq, country, port, terminal, terminal_raw, vessel, vessel_key, imo, commodity, commodity_group, commodity_raw,
               operation, tons, status, eta, eta_ref, etb, etf, ets, destination, origin, charterer, timing_raw)
-             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-          ).bind(reportId, i, r.country, r.port, r.terminal, r.vessel, vesselKey(r.vessel), r.imo ?? null, c.commodity, c.group, r.commodity_raw,
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+          ).bind(reportId, i, r.country, r.port, normTerminal(r.port, r.terminal), r.terminal, r.vessel, vesselKey(r.vessel), r.imo ?? null, c.commodity, c.group, r.commodity_raw,
             r.operation, r.tons, r.status, r.eta, r.eta_ref ?? null, r.etb, r.etf, r.ets ?? null, r.destination, r.origin, r.charterer, r.timing_raw);
         }),
         ...(rep.totals ?? []).map((t) =>
-          env.DB.prepare("INSERT INTO port_totals (report_id, kind, period, port, terminal, commodity, commodity_raw, tons, vessels) VALUES (?,?,?,?,?,?,?,?,?)")
-            .bind(reportId, t.kind, t.period, t.port, t.terminal, t.commodity_raw === "TOTAL" ? "total" : normCommodity(t.commodity_raw).commodity, t.commodity_raw, t.tons, t.vessels ?? null),
+          env.DB.prepare("INSERT INTO port_totals (report_id, kind, period, port, terminal, terminal_raw, commodity, commodity_raw, tons, vessels) VALUES (?,?,?,?,?,?,?,?,?,?)")
+            .bind(reportId, t.kind, t.period, t.port, normTerminal(t.port, t.terminal), t.terminal, t.commodity_raw === "TOTAL" ? "total" : normCommodity(t.commodity_raw).commodity, t.commodity_raw, t.tons, t.vessels ?? null),
         ),
       ];
       await env.DB.batch(stmts); // one transaction: a report is either fully stored or not at all
