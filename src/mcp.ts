@@ -6,6 +6,9 @@ import { latestNote } from "./note.ts";
 
 const json = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data, null, 1) }] });
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("YYYY-MM-DD");
+// Caps on every free-text input: long LIKE patterns make SQLite fail, and each array item is a D1 bind parameter (100 max per query).
+const str = () => z.string().max(100);
+const list = () => z.array(str()).max(10);
 const SOURCES = "nabsa (daily agency line-up), antares (second agency, via Williams), magyp (government 15-day list)";
 const COMMODITY = "Canonical code or plain name: wheat, corn, soybeans, soybean_meal, soybean_oil, soy_hulls, sunflower_oil, sunflower_meal, barley, malt, sorghum, rapeseed, byproducts…";
 
@@ -14,30 +17,30 @@ export function createServer(db: D1Database) {
 
   server.registerTool("list_reports", {
     description: `Stored report versions (newest first). Each publication of a line-up is an immutable version. Sources: ${SOURCES}.`,
-    inputSchema: z.object({ source: z.string().optional(), limit: z.number().int().max(100).optional() }),
+    inputSchema: z.object({ source: str().optional(), limit: z.number().int().min(1).max(100).optional() }),
   }, async ({ source, limit }) => json(await Q.listReports(db, source, limit)));
 
   server.registerTool("search_lineup", {
     description: "Vessel line-up rows from the latest report of each source (or the latest on/before as_of). Filter by port, commodity, vessel, destination, status (expected|arrived|berthed) and ETA window.",
     inputSchema: z.object({
-      port: z.string().optional().describe("e.g. SAN LORENZO, ROSARIO, BAHIA BLANCA, NECOCHEA"),
-      commodity: z.string().optional().describe(COMMODITY),
-      vessel: z.string().optional(),
-      destination: z.string().optional().describe("Country, e.g. VIETNAM"),
+      port: str().optional().describe("e.g. SAN LORENZO, ROSARIO, BAHIA BLANCA, NECOCHEA"),
+      commodity: str().optional().describe(COMMODITY),
+      vessel: str().optional(),
+      destination: str().optional().describe("Country, e.g. VIETNAM"),
       status: z.enum(["expected", "arrived", "berthed", "unknown"]).optional(),
       eta_from: date.optional(), eta_to: date.optional(),
-      sources: z.array(z.string()).optional().describe("Default: nabsa + antares"),
+      sources: list().optional().describe("Default: nabsa + antares"),
       as_of: date.optional(),
-      limit: z.number().int().max(500).optional(),
+      limit: z.number().int().min(1).max(500).optional(),
     }),
   }, async (a) => json(await Q.searchLineup(db, a)));
 
   server.registerTool("changes_since_last_report", {
     description: "What changed between two versions of a source's line-up: new vessels, vessels gone (likely sailed if they were alongside), and ETA/ETB/ETF, tonnage, terminal, status or destination changes. Defaults to the latest NABSA report vs the one before it. 'Gran Rosario' = ports SAN LORENZO and ROSARIO.",
     inputSchema: z.object({
-      source: z.string().optional().describe("Default nabsa"),
-      ports: z.array(z.string()).optional().describe("Only these ports, e.g. [\"SAN LORENZO\", \"ROSARIO\"] for Gran Rosario"),
-      to_report_id: z.string().optional(), from_report_id: z.string().optional(),
+      source: str().optional().describe("Default nabsa"),
+      ports: list().optional().describe("Only these ports, e.g. [\"SAN LORENZO\", \"ROSARIO\"] for Gran Rosario"),
+      to_report_id: str().optional(), from_report_id: str().optional(),
     }),
   }, async ({ source, ports, to_report_id, from_report_id }) => json(await Q.changesSinceLast(db, source, to_report_id, from_report_id, ports?.map((p) => p.toUpperCase()))));
 
@@ -46,8 +49,8 @@ export function createServer(db: D1Database) {
     inputSchema: z.object({
       group_by: z.enum(["commodity", "destination", "port", "charterer", "terminal", "status"]),
       then_by: z.enum(["commodity", "destination", "port", "charterer", "terminal", "status"]).optional(),
-      source: z.string().optional().describe("Default nabsa"),
-      as_of: date.optional(), port: z.string().optional(), commodity: z.string().optional().describe(COMMODITY),
+      source: str().optional().describe("Default nabsa"),
+      as_of: date.optional(), port: str().optional(), commodity: str().optional().describe(COMMODITY),
       operation: z.enum(["load", "discharge"]).optional(), grains_only: z.boolean().optional(),
     }),
   }, async (a) => json(await Q.totals(db, a)));
@@ -55,14 +58,14 @@ export function createServer(db: D1Database) {
   server.registerTool("source_discrepancies", {
     description: "Compare two independent agencies' line-ups for the same vessel+commodity+port: tonnage, ETA, terminal and destination disagreements, plus grain vessels only one agency lists at ports both cover. Default nabsa vs antares.",
     inputSchema: z.object({
-      source_a: z.string().optional(), source_b: z.string().optional(), as_of: date.optional(), port: z.string().optional(),
-      min_tons_diff: z.number().optional().describe("Default 2000 t"), min_eta_days: z.number().optional().describe("Default 2"),
+      source_a: str().optional(), source_b: str().optional(), as_of: date.optional(), port: str().optional(),
+      min_tons_diff: z.number().min(0).max(1e6).optional().describe("Default 2000 t"), min_eta_days: z.number().min(0).max(365).optional().describe("Default 2"),
     }),
   }, async (a) => json(await Q.discrepancies(db, a)));
 
   server.registerTool("vessel_history", {
     description: "Every appearance of a vessel across all stored reports and sources (ports, terminals, cargo, ETA drift).",
-    inputSchema: z.object({ vessel: z.string().describe("Vessel name, or a 7-digit IMO if it is in the vessels registry") }),
+    inputSchema: z.object({ vessel: str().describe("Vessel name, or a 7-digit IMO if it is in the vessels registry") }),
   }, async ({ vessel }) => json(await Q.vesselHistory(db, vessel)));
 
   server.registerTool("reconcile_with_magyp", {
@@ -70,17 +73,17 @@ export function createServer(db: D1Database) {
     inputSchema: z.object({ as_of: date.optional() }),
   }, async ({ as_of }) => json(await Q.reconcileWithMagyp(db, as_of)));
 
-  const ports = z.array(z.string()).optional().describe("Default [\"SAN LORENZO\", \"ROSARIO\"] (Gran Rosario). Others: BAHIA BLANCA, NECOCHEA, …");
+  const ports = list().optional().describe("Default [\"SAN LORENZO\", \"ROSARIO\"] (Gran Rosario). Others: BAHIA BLANCA, NECOCHEA, …");
   const up = (p?: string[]) => p?.map((x) => x.toUpperCase());
 
   server.registerTool("lineup_window", {
     description: "Which vessels load a commodity in the next N days (e.g. soybean meal, next 7 days): alongside + at anchorage + ETA within N days of the latest NABSA report. compare_to=previous_week adds the same window from the report a week earlier. ETAs refer to different points (eta_ref: recalada = pilot station, roads, port), so an ETA is not a berthing date.",
-    inputSchema: z.object({ commodity: z.string().optional().describe(COMMODITY), days: z.number().int().min(1).max(45).optional().describe("Default 7"), ports, as_of: date.optional(), compare_to: z.enum(["previous_week"]).optional() }),
+    inputSchema: z.object({ commodity: str().optional().describe(COMMODITY), days: z.number().int().min(1).max(45).optional().describe("Default 7"), ports, as_of: date.optional(), compare_to: z.enum(["previous_week"]).optional() }),
   }, async (a) => json(await Q.lineupWindow(db, { ...a, ports: up(a.ports) ?? ["SAN LORENZO", "ROSARIO"] })));
 
   server.registerTool("weekly_flows", {
     description: "Tonnes sailed per week (Monday weeks) by terminal, commodity, shipper (charterer), destination or port, with week-on-week change and MAGyP's own 'loaded' figure per week as an independent check. Sailed = a position that left the NABSA line-up while alongside. History only covers the reports stored (see coverage).",
-    inputSchema: z.object({ group_by: z.enum(["terminal", "commodity", "charterer", "destination", "port"]).optional(), ports, commodity: z.string().optional().describe(COMMODITY), weeks: z.number().int().min(1).max(52).optional(), grains_only: z.boolean().optional() }),
+    inputSchema: z.object({ group_by: z.enum(["terminal", "commodity", "charterer", "destination", "port"]).optional(), ports, commodity: str().optional().describe(COMMODITY), weeks: z.number().int().min(1).max(52).optional(), grains_only: z.boolean().optional() }),
   }, async (a) => json(await weeklyFlows(db, { ...a, ports: up(a.ports) })));
 
   server.registerTool("congestion", {
@@ -90,7 +93,7 @@ export function createServer(db: D1Database) {
 
   server.registerTool("shippers", {
     description: "Who is shipping: tonnes sailed per week by shipper (charterer as published by NABSA), plus what each shipper has in the current line-up and to which destinations. Charterer is often blank for some terminals (shown as UNKNOWN).",
-    inputSchema: z.object({ ports, commodity: z.string().optional().describe(COMMODITY) }),
+    inputSchema: z.object({ ports, commodity: str().optional().describe(COMMODITY) }),
   }, async (a) => {
     const p = up(a.ports) ?? ["SAN LORENZO", "ROSARIO"];
     const queued = await Promise.all(p.map((port) => Q.totals(db, { group_by: "charterer", then_by: "destination", port, commodity: a.commodity, operation: "load" })));
@@ -99,7 +102,7 @@ export function createServer(db: D1Database) {
 
   server.registerTool("nabsa_vs_magyp", {
     description: "Vessel-level cross-check: MAGyP's 15-day loading list vs the NABSA line-up. Vessels only one source lists, tonnage differences and terminal disagreements. MAGyP groups meals, oils and hulls as byproducts and compiles from agency data (not fully independent). For port totals use reconcile_with_magyp.",
-    inputSchema: z.object({ as_of: date.optional(), ports, min_tons_diff: z.number().optional().describe("Default 2000 t") }),
+    inputSchema: z.object({ as_of: date.optional(), ports, min_tons_diff: z.number().min(0).max(1e6).optional().describe("Default 2000 t") }),
   }, async (a) => json(await Q.nabsaVsMagyp(db, { ...a, ports: up(a.ports) })));
 
   server.registerTool("weekly_note", {

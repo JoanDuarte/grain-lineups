@@ -1,6 +1,6 @@
 // JSON endpoints behind the web app. Read-only; same queries the MCP tools use.
 import { changesSinceLast, latestReport, listReports } from "./queries.ts";
-import { congestion, weeklyFlows, type FlowKey } from "./history.ts";
+import { congestion, weeklyFlows, FLOW_KEYS, type FlowKey } from "./history.ts";
 import { GRAN_ROSARIO, riverOrder, terminalInfo } from "./terminals.ts";
 import { latestNote } from "./note.ts";
 
@@ -30,7 +30,10 @@ export function cargoMix(rows: Row[]) {
   return percentages(order.filter((k) => by.get(k)).map((k) => ({ cargo: k, tons: Math.round(by.get(k)!) })));
 }
 
-const portsParam = (url: URL) => (url.searchParams.get("ports") ?? GRAN_ROSARIO.join(",")).split(",").map((p) => p.trim().toUpperCase()).filter(Boolean);
+/** Deduped and capped: each port is a D1 bind parameter (D1 allows 100 per query) and a cache key. */
+export const MAX_PORTS = 10;
+const portsParam = (url: URL) =>
+  [...new Set((url.searchParams.get("ports") ?? GRAN_ROSARIO.join(",")).split(",").map((p) => p.trim().toUpperCase().slice(0, 40)).filter(Boolean))].slice(0, MAX_PORTS);
 
 async function today(db: D1Database, url: URL) {
   const ports = portsParam(url), all = url.searchParams.get("all") === "1";
@@ -96,14 +99,34 @@ async function river(db: D1Database, url: URL) {
   return { ports, report: { as_of: rep.as_of, label: rep.label }, terminals, notes: cg.notes, coverage: cg.coverage };
 }
 
-export async function handleApi(db: D1Database, url: URL): Promise<Response | null> {
+const TTL_MS = 5 * 60_000, MAX_ENTRIES = 200;
+const cache = new Map<string, { at: number; body: string }>();
+
+/**
+ * Every public request is answered from a per-isolate cache for 5 minutes, keyed by the normalised parameters only
+ * (so ?x=random does not bypass it). Data changes once per weekday cron, and a request loop must not turn into D1 reads:
+ * congestion() reads the whole NABSA history. Cache API is not an option: it is a no-op on *.workers.dev.
+ * ponytail: per-isolate memory, a Cloudflare zone + Cache API / rate-limit rule if the site moves to a custom domain.
+ */
+export async function handleApi(db: D1Database, url: URL, now = Date.now()): Promise<Response | null> {
   const p = url.pathname;
+  const groupBy = url.searchParams.get("group_by") ?? "terminal";
+  if (p === "/api/week" && !Object.hasOwn(FLOW_KEYS, groupBy)) return Response.json({ error: `group_by must be one of ${Object.keys(FLOW_KEYS).join(", ")}` }, { status: 400, headers: HEADERS });
+  const source = (url.searchParams.get("source") ?? "").slice(0, 40) || undefined;
+  const key = JSON.stringify([p, portsParam(url), url.searchParams.get("all") === "1", groupBy, source]);
+  const hit = cache.get(key);
+  if (hit && now - hit.at < TTL_MS) return new Response(hit.body, { headers: HEADERS });
   const body =
     p === "/api/today" ? await today(db, url)
     : p === "/api/river" ? await river(db, url)
-    : p === "/api/week" ? { flows: await weeklyFlows(db, { group_by: (url.searchParams.get("group_by") ?? "terminal") as FlowKey, ports: portsParam(url) }), congestion: await congestion(db, { ports: portsParam(url) }) }
+    : p === "/api/week" ? { flows: await weeklyFlows(db, { group_by: groupBy as FlowKey, ports: portsParam(url) }), congestion: await congestion(db, { ports: portsParam(url) }) }
     : p === "/api/note" ? (await latestNote(db)) ?? { note: null }
-    : p === "/api/reports" ? await listReports(db, url.searchParams.get("source") ?? undefined)
+    : p === "/api/reports" ? await listReports(db, source)
     : null;
-  return body === null ? null : Response.json(body, { headers: { "cache-control": "no-store" } });
+  if (body === null) return null;
+  if (cache.size >= MAX_ENTRIES) cache.clear();
+  const text = JSON.stringify(body);
+  cache.set(key, { at: now, body: text });
+  return new Response(text, { headers: HEADERS });
 }
+const HEADERS = { "content-type": "application/json", "cache-control": "public, max-age=60", "x-content-type-options": "nosniff" };

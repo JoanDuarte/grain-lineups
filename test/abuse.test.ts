@@ -1,0 +1,122 @@
+// What a curious or hostile visitor would try. Each test pins a fix from the abuse pass (docs/security.md).
+import { describe, expect, it } from "vitest";
+import { env } from "cloudflare:workers";
+import { SELF } from "cloudflare:test";
+import { bearer, makeApp } from "../src/index.ts";
+import { handleApi, MAX_PORTS } from "../src/api.ts";
+import { searchLineup } from "../src/queries.ts";
+import { store } from "../src/ingest.ts";
+import { ADAPTERS } from "../src/adapters/index.ts";
+import { derived } from "./helpers.ts";
+
+const get = (path: string, init?: RequestInit) => SELF.fetch("http://localhost" + path, init);
+
+async function mcp(args: unknown, name = "search_lineup", token = "test-mcp-token") {
+  const res = await get("/mcp", {
+    method: "POST",
+    headers: { host: "localhost", authorization: `Bearer ${token}`, "content-type": "application/json", accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }),
+  });
+  const text = await res.text();
+  return JSON.parse(text.startsWith("{") ? text : text.split("\n").find((l) => l.startsWith("data:"))!.slice(5));
+}
+
+describe("abuse: public API", () => {
+  it("rejects a group_by that is not a flow key instead of putting it in the SQL (was a 500 with the D1 error)", async () => {
+    for (const g of ["constructor", "__proto__", "toString", "x", "port; DROP TABLE reports"]) {
+      const res = await get(`/api/week?group_by=${encodeURIComponent(g)}`);
+      expect(res.status).toBe(400);
+      expect(await res.text()).not.toMatch(/D1_ERROR|SQLITE|at /);
+    }
+  });
+
+  it("caps ports (150 ports was a 500: too many D1 bind parameters)", async () => {
+    const many = Array.from({ length: 150 }, (_, i) => `P${i}`).join(",");
+    for (const p of ["/api/today", "/api/river", "/api/week"]) {
+      const res = await get(`${p}?ports=${many}`);
+      expect(res.status).toBe(200);
+    }
+    const t: any = await (await get(`/api/today?ports=${many},P0,P0`)).json();
+    expect(t.ports.length).toBe(MAX_PORTS);
+  });
+
+  it("answers unknown /api paths and other methods with JSON 404/405, not the SPA page", async () => {
+    expect((await get("/api/nope")).status).toBe(404);
+    expect((await get("/api/today", { method: "POST" })).status).toBe(405);
+    expect((await get("/api/today", { method: "DELETE" })).status).toBe(405);
+  });
+
+  it("never leaks a stack trace, SQL or a path on an internal error", async () => {
+    const broken = { prepare() { throw new Error("D1_ERROR: no such table: reports at /src/queries.ts:16"); } } as unknown as D1Database;
+    const app = makeApp({});
+    const res = await app.fetch(new Request("http://x/api/today?ports=ZZ"), { ...env, DB: broken } as any, {} as ExecutionContext);
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ error: "internal error" });
+  });
+
+  it("serves repeated requests from cache, whatever junk is in the query string", async () => {
+    let calls = 0;
+    const db = new Proxy(env.DB, { get: (t, k) => (k === "prepare" ? (...a: [string]) => (calls++, t.prepare(...a)) : (t as any)[k]?.bind?.(t) ?? (t as any)[k]) });
+    const t0 = 1_000_000_000;
+    await handleApi(db, new URL("http://x/api/reports?source=cachetest"), t0);
+    const first = calls;
+    expect(first).toBeGreaterThan(0);
+    for (let i = 0; i < 50; i++) await handleApi(db, new URL(`http://x/api/reports?source=cachetest&junk=${i}`), t0 + 1000);
+    expect(calls).toBe(first);
+    await handleApi(db, new URL("http://x/api/reports?source=cachetest"), t0 + 10 * 60_000); // expired
+    expect(calls).toBeGreaterThan(first);
+  });
+
+  it("sends nosniff and a cache lifetime on JSON", async () => {
+    const res = await get("/api/note");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(res.headers.get("cache-control")).toMatch(/max-age=\d+/);
+  });
+});
+
+describe("abuse: tokens", () => {
+  it("keeps /mcp closed without the exact Bearer token", async () => {
+    for (const h of [undefined, "", "Bearer", "Bearer ", "bearer test-mcp-token", "Bearer test-mcp-tokenX", "Bearer test-mcp-toke", "Basic dGVzdA=="]) {
+      const res = await get("/mcp", { method: "POST", headers: h === undefined ? {} : { authorization: h }, body: "{}" });
+      expect(res.status, String(h)).toBe(401);
+    }
+    expect(await bearer(new Request("http://x", { headers: { authorization: "Bearer s" } }), "s")).toBe(true);
+    expect(await bearer(new Request("http://x", { headers: { authorization: "Bearer s" } }), undefined)).toBe(false);
+    expect(await bearer(new Request("http://x", { headers: { authorization: "Bearer " } }), "")).toBe(false);
+  });
+
+  it("has no write or AI path without INGEST_TOKEN (the deployed app has none)", async () => {
+    for (const p of ["/ingest", "/api/note/generate"]) for (const h of [{}, { authorization: "Bearer fake" }, { authorization: "Bearer undefined" }] as Record<string, string>[]) {
+      const res = await get(p, { method: "POST", headers: h });
+      expect(res.status, p).not.toBe(200);
+    }
+  });
+});
+
+describe("abuse: MCP inputs", () => {
+  it("rejects unbounded limits, huge strings and huge port lists before they reach D1", async () => {
+    const bad: [string, unknown][] = [
+      ["search_lineup", { limit: -1 }],
+      ["list_reports", { limit: -1 }],
+      ["search_lineup", { vessel: "X".repeat(100_000) }],
+      ["search_lineup", { sources: Array.from({ length: 300 }, (_, i) => `s${i}`) }],
+      ["lineup_window", { ports: Array.from({ length: 300 }, (_, i) => `P${i}`) }],
+      ["weekly_flows", { ports: Array.from({ length: 300 }, (_, i) => `P${i}`) }],
+      ["congestion", { ports: Array.from({ length: 300 }, (_, i) => `P${i}`) }],
+      ["shippers", { ports: Array.from({ length: 300 }, (_, i) => `P${i}`) }],
+      ["source_discrepancies", { min_tons_diff: -1e308 }],
+    ];
+    for (const [name, args] of bad) {
+      const r = await mcp(args, name);
+      expect(r.result.isError, name).toBe(true);
+      expect(r.result.content[0].text, name).toMatch(/validation/i);
+    }
+  });
+
+  it("treats % and _ in a destination as literal characters", async () => {
+    for (const d of await derived("nabsa_2026-12-04")) await store(env, ADAPTERS.nabsa, [d.fetched]);
+    expect((await searchLineup(env.DB, { destination: "" })).rows.length).toBeGreaterThan(0);
+    expect((await searchLineup(env.DB, { destination: "%" })).rows).toEqual([]);
+    expect((await searchLineup(env.DB, { destination: "_" })).rows).toEqual([]);
+  });
+});

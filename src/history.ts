@@ -53,7 +53,7 @@ async function coverage(db: D1Database, source = "nabsa") {
 
 // ---------- weekly flows ----------
 
-const FLOW_KEYS = { terminal: "port || ' / ' || COALESCE(terminal, '?')", commodity: "commodity", charterer: "COALESCE(charterer, 'UNKNOWN')", destination: "COALESCE(destinations, 'UNKNOWN')", port: "port" } as const;
+export const FLOW_KEYS = { terminal: "port || ' / ' || COALESCE(terminal, '?')", commodity: "commodity", charterer: "COALESCE(charterer, 'UNKNOWN')", destination: "COALESCE(destinations, 'UNKNOWN')", port: "port" } as const;
 export type FlowKey = keyof typeof FLOW_KEYS;
 
 /**

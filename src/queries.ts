@@ -36,7 +36,7 @@ export async function searchLineup(db: D1Database, a: SearchArgs) {
   if (a.port) { where.push("port = ?"); binds.push(a.port.toUpperCase()); }
   if (a.commodity) { where.push("commodity = ?"); binds.push(commodityCode(a.commodity)); }
   if (a.vessel) { where.push("vessel_key LIKE ?"); binds.push(`%${vesselKey(a.vessel)}%`); }
-  if (a.destination) { where.push("destination LIKE ?"); binds.push(`%${a.destination.toUpperCase()}%`); }
+  if (a.destination) { where.push("destination LIKE ? ESCAPE '\\'"); binds.push(`%${a.destination.toUpperCase().replace(/[\\%_]/g, "\\$&")}%`); }
   if (a.status) { where.push("status = ?"); binds.push(a.status); }
   if (a.eta_from) { where.push("eta >= ?"); binds.push(a.eta_from); }
   if (a.eta_to) { where.push("eta <= ?"); binds.push(a.eta_to); }
