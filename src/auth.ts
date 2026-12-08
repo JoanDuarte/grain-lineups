@@ -2,8 +2,8 @@
 // dynamic registration, CIMD, PKCE, tokens: @cloudflare/workers-oauth-provider) and signs people in with the company's
 // OIDC identity provider (Microsoft Entra ID, or any OIDC IdP). The role comes from the IdP's app roles, never from what
 // the client asks for: Lineups.Read reads every query tool, Lineups.Admin also gets ingest and note generation.
-// Local dev: DEV_LOGIN=true replaces the IdP with a "sign in as read/admin" page and accepts MCP_TOKEN as a Bearer
-// token, both only on a loopback host, so neither works on a deployed Worker even if the var were set there.
+// Local dev: DEV_LOGIN=true replaces the IdP with a "sign in as read/admin" page and accepts MCP_TOKEN as an admin Bearer
+// token, both only on a loopback host. Compatibility: with no IdP configured, MCP_TOKEN works on any host as a read token.
 import { AuthorizationError, CimdFetchError, OAuthProvider, authorizationErrorRedirect, type AuthRequest, type ConsentDescription, type OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 
 export type Role = "read" | "admin";
@@ -25,6 +25,10 @@ export interface AuthEnv {
 export const isLoopback = (url: URL) => ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
 /** Dev shortcuts (dev sign-in, static tokens) need the var AND a loopback host. */
 export const devMode = (env: { DEV_LOGIN?: string }, url: URL) => env.DEV_LOGIN === "true" && isLoopback(url);
+
+/** The IdP settings, or null while any of the three is missing (then /mcp falls back to MCP_TOKEN: oauthProvider). */
+export const oidcConfig = (env: AuthEnv) =>
+  env.OIDC_ISSUER && env.OIDC_CLIENT_ID && env.OIDC_CLIENT_SECRET ? { issuer: env.OIDC_ISSUER, clientId: env.OIDC_CLIENT_ID, secret: env.OIDC_CLIENT_SECRET } : null;
 
 export function roleFromClaims(claims: { roles?: unknown }): Role | null {
   const roles = Array.isArray(claims.roles) ? claims.roles : [];
@@ -98,7 +102,7 @@ async function authorizeRoutes(req: Request, env: AuthEnv & { OAUTH_PROVIDER: OA
   const url = new URL(req.url);
   const oauth = env.OAUTH_PROVIDER;
   const dev = devMode(env, url);
-  const oidc = env.OIDC_ISSUER && env.OIDC_CLIENT_ID && env.OIDC_CLIENT_SECRET ? { issuer: env.OIDC_ISSUER, clientId: env.OIDC_CLIENT_ID, secret: env.OIDC_CLIENT_SECRET } : null;
+  const oidc = oidcConfig(env);
   try {
     if (url.pathname === "/authorize") {
       if (!dev && !oidc) return text(503, "sign-in is not configured (set OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET: docs/auth.md)");
@@ -178,9 +182,13 @@ export function oauthProvider<E extends AuthEnv>(origin: string, mcp: ExportedHa
       scopesSupported: SCOPES.admin,
       requiredScopes: SCOPES.read,
       resourceMetadata: { resource: `${origin}/mcp`, authorization_servers: [origin], resource_name: "grain-lineups" },
-      // Local only: the old static Bearer token keeps `curl` and the MCP Inspector one header away.
-      resolveExternalToken: async ({ token, request, env }) =>
-        devMode(env, new URL(request.url)) && token && (await bearer(request, env.MCP_TOKEN)) ? { props: { role: "admin" } satisfies AuthProps, audience: `${origin}/mcp` } : null,
+      // The static Bearer token MCP_TOKEN: admin on localhost with DEV_LOGIN; read (the query tools) on any host while no
+      // IdP is configured, so a deployment keeps today's token until the Entra app exists. Once OIDC is set, only OAuth.
+      resolveExternalToken: async ({ token, request, env }) => {
+        if (!token || !(await bearer(request, env.MCP_TOKEN))) return null;
+        const role: Role | null = devMode(env, new URL(request.url)) ? "admin" : oidcConfig(env) ? null : "read";
+        return role ? { props: { role } satisfies AuthProps, audience: `${origin}/mcp` } : null;
+      },
     });
     providers.set(origin, p);
   }

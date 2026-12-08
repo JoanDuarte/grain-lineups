@@ -31,5 +31,5 @@
     "ENABLED_SOURCES": "nabsa,magyp"
   }
   // Sign-in (docs/auth.md): OIDC_ISSUER, OIDC_CLIENT_ID and the secret OIDC_CLIENT_SECRET, e.g. a Microsoft Entra ID app.
-  // Without them /authorize answers 503 and /mcp stays closed. Local: .dev.vars (DEV_LOGIN, MCP_TOKEN, INGEST_TOKEN work on localhost only).
+  // Without them /authorize answers 503 and /mcp accepts only the MCP_TOKEN secret as a read Bearer token (compatibility mode). Local: .dev.vars (DEV_LOGIN, MCP_TOKEN, INGEST_TOKEN work on localhost only).
 }

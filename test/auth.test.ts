@@ -84,8 +84,12 @@ describe("OAuth: local dev sign-in (DEV_LOGIN, localhost only)", () => {
 
 describe("OAuth: dev shortcuts are off on a real host", () => {
   const HOST = "https://lineups.example.com";
-  it("ignores MCP_TOKEN and refuses sign-in when no IdP is configured, even with DEV_LOGIN set", async () => {
-    expect((await SELF.fetch(`${HOST}/mcp`, { method: "POST", headers: { authorization: "Bearer test-mcp-token" }, body: "{}" })).status).toBe(401);
+  const onHost: Fetch = (req) => { const u = new URL(req.url); return viaSelf(new Request(`${HOST}${u.pathname}${u.search}`, req)); };
+  it("no IdP configured (compatibility mode): MCP_TOKEN is a read token, wrong token 401, no sign-in, no ingest", async () => {
+    const tools = await toolNames(onHost, "test-mcp-token");
+    expect(tools).toContain("search_lineup");
+    expect(tools).not.toContain("run_ingest"); // read, not the localhost admin shortcut
+    expect((await SELF.fetch(`${HOST}/mcp`, { method: "POST", headers: { authorization: "Bearer wrong-token" }, body: "{}" })).status).toBe(401);
     expect((await SELF.fetch(`${HOST}/authorize?response_type=code`)).status).toBe(503);
     expect((await SELF.fetch(`${HOST}/ingest`, { method: "POST", headers: { authorization: "Bearer test-mcp-token" } })).status).not.toBe(200);
   });
@@ -142,6 +146,11 @@ describe("OAuth: company IdP (OIDC, e.g. Microsoft Entra ID)", () => {
     const t = await token(idp.f, back.headers.get("location")!, clientId, verifier);
     expect(t.scope).toBe("lineups:read");
     expect(await toolNames(idp.f, t.access_token)).not.toContain("run_ingest");
+  });
+
+  it("IdP configured: the static MCP_TOKEN no longer opens /mcp, only OAuth does", async () => {
+    const idp = await fakeIdp({ roles: ["Lineups.Read"] });
+    expect((await rpc(idp.f, "test-mcp-token", "tools/list")).status).toBe(401);
   });
 
   it("maps Lineups.Admin to admin", async () => {

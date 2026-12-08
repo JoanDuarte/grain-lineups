@@ -49,7 +49,7 @@ Any other OIDC provider works the same way (Okta, Auth0, Keycloak, Google Worksp
 - signs id_tokens with RS256;
 - puts the role values in a `roles` claim.
 
-Until the three `OIDC_*` values are set, `/authorize` answers `503` and nobody can get a token.
+Until the three `OIDC_*` values are set, `/authorize` answers `503` and nobody can get an OAuth token. Meanwhile `/mcp` keeps accepting the static `MCP_TOKEN` secret as a Bearer token with the read role (the query tools), so a deployment works before the Entra app exists. Once all three are set, `MCP_TOKEN` is ignored outside localhost.
 
 ## Trying it locally
 
@@ -59,11 +59,12 @@ Until the three `OIDC_*` values are set, `/authorize` answers `503` and nobody c
 - `Authorization: Bearer local-mcp-token` is accepted as an admin token, for `curl` and scripts.
 - `POST /ingest` with `INGEST_TOKEN` still runs a manual backfill.
 
-None of the three works on any other host, even if the variables were set in production (`devMode()` in `src/auth.ts` needs a loopback hostname). `test/auth.test.ts` checks this.
+None of the three works as an admin shortcut on any other host, even if the variables were set in production (`devMode()` in `src/auth.ts` needs a loopback hostname). `test/auth.test.ts` checks this.
 
 ## Moving the live Worker from the Bearer token
 
-1. Set the three `OIDC_*` secrets (above). `OAUTH_KV` is created by `npm run deploy` (no id in `wrangler.jsonc`).
-2. Deploy: `npm run deploy`.
-3. Delete the old secret, which is now ignored: `npx wrangler secret delete MCP_TOKEN`.
+The live Worker runs this code in compatibility mode: no `OIDC_*` secrets, so `MCP_TOKEN` still works (read role).
+
+1. Set the three `OIDC_*` secrets (above). From that moment `/mcp` takes only OAuth tokens; no redeploy needed.
+2. Delete the old secret, which is now ignored: `npx wrangler secret delete MCP_TOKEN`.
 4. Clients that used the header connect again without it and sign in.

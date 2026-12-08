@@ -116,7 +116,7 @@ On Fridays a model writes a short note from numbered facts `[F1]…[Fn]` compute
 
 Setup, Entra ID step by step and the security model: [docs/auth.md](docs/auth.md).
 
-> **Live demo vs. this code:** company sign-in (OAuth 2.1 / Entra ID) is in the code and tested locally. The live demo still runs the previous version, where `/mcp` takes a static Bearer token; it switches to company sign-in once the app is registered in Entra.
+> **Live demo:** runs this code without the Entra settings, so `/mcp` takes the static Bearer token (read role). It switches to company sign-in once the app is registered in Entra and the `OIDC_*` secrets are set; no code change.
 
 Then ask:
 - *"What changed in Rosario since yesterday? Only vessels that sailed or whose ETA slipped."*
@@ -193,7 +193,7 @@ All of these are tests (`npm test`, inside the Workers runtime). The parser comp
 - **The PDF parser is checked against an independent copy.** On two editions, our parse of NABSA's PDF matches an Excel copy of the same line-up on **568 of 569 rows** (vessel, cargo, tonnes). The test fails below 99 %.
 - **The weekly note can't invent numbers.** A model writes the note from numbered facts `[F1]…[Fn]`, and a validator rejects it if any number is missing from the fact it cites. It gets one retry with the problems listed; if it fails again, nothing is stored. Tests cover a note that passes, one that is fixed on retry, and one that keeps inventing.
 - **The diff is pinned to real editions.** The NABSA snapshots from 30 Nov to 4 Dec 2026 are committed. Ingest, diff, history, API and MCP tests run on them.
-- **The suite:** 63 tests. 7 of them need the non-redistributable raw files, so they skip on a clean clone and in CI.
+- **The suite:** 64 tests. 7 of them need the non-redistributable raw files, so they skip on a clean clone and in CI.
 
 ## Security
 
@@ -208,6 +208,8 @@ These were found by attacking the live app (abuse pass, 7 Dec 2026). Each fix ha
 | Corrupt NABSA PDF (parses to 9 of 292 rows) | Would have recorded ~280 vessels as sailed | Refused, recorded, and flagged on the page |
 | Request flood | Unlimited | 60/min per IP on `/api`, 30/min on `/mcp` and OAuth (429) |
 | Shared Bearer token on `/mcp` | One static secret for everyone | OAuth 2.1 + company IdP. The id_token is checked (signature, `iss`, `aud`, `exp`, `nonce`). The role comes from the IdP, never from the client |
+
+Compatibility mode: while the `OIDC_*` secrets are unset, `/mcp` accepts the static `MCP_TOKEN` Bearer token (read role) as before; once they are set, only OAuth ([docs/auth.md](docs/auth.md)).
 
 Uncaught errors answer `{"error":"internal error"}`, never a stack trace. The page has a CSP with no inline scripts and no framing. The deployed bundles don't contain the code of sources we may not republish ([docs/sources.md](docs/sources.md)).
 
