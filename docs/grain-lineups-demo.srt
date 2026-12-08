@@ -1,0 +1,59 @@
+1
+00:00:00,180 --> 00:00:04,080
+Friday's line-up for San Lorenzo and Rosario, from the shipping agency NABSA:
+
+2
+00:00:04,080 --> 00:00:09,440
+nineteen ships alongside, six arrived, a hundred and fourteen expected. Four point four million tonnes.
+
+3
+00:00:10,320 --> 00:00:13,680
+Every edition is a stored version, so what changed is a diff.
+
+4
+00:00:13,680 --> 00:00:17,360
+Since Thursday: eleven sailed, twelve new, twelve ETAs moved.
+
+5
+00:00:18,160 --> 00:00:22,400
+Click a number to filter. One-month jumps get flagged as likely typos.
+
+6
+00:00:23,200 --> 00:00:27,200
+On the river, terminals run in order, from Timbúes down to Arroyo Seco.
+
+7
+00:00:29,600 --> 00:00:33,290
+Edition by edition: five sailed, then thirteen, nine and eleven.
+
+8
+00:00:33,290 --> 00:00:36,480
+Nine hundred and eighty thousand tonnes left the line-up that week.
+
+9
+00:00:37,280 --> 00:00:40,970
+Cargill's Villa Gobernador Gálvez terminal: thirteen days of line-up,
+
+10
+00:00:40,970 --> 00:00:43,839
+and Lady Sacha waiting eleven days at anchorage.
+
+11
+00:00:44,720 --> 00:00:49,519
+Every Friday, a weekly note where each number cites a fact, or it isn't stored.
+
+12
+00:00:49,680 --> 00:00:51,040
+And it's an MCP server.
+
+13
+00:00:51,040 --> 00:00:53,920
+Ask Claude what loads soybean meal in the next seven days:
+
+14
+00:00:53,920 --> 00:00:56,960
+twenty-nine vessels, seven hundred thirty-five thousand tonnes.
+
+15
+00:00:59,120 --> 00:01:02,400
+Open source, on Cloudflare. A new port is one adapter.

@@ -1,6 +1,6 @@
 # Demo video script (64 s, narrated)
 
-The README video, `docs/grain-lineups-demo.mp4`: 1920x1080, H.264 + AAC, 64.1 s. Narrated by Joan Duarte (AI voice clone, ElevenLabs `eleven_multilingual_v2`). The scenes are cut to the voice: each scene lasts its voice segment plus a short pause.
+The README video, `docs/grain-lineups-demo.mp4`: 1920x1080, H.264 + AAC, 64.1 s. Narrated by Joan Duarte (AI voice clone, ElevenLabs `eleven_multilingual_v2`). The scenes are cut to the voice: each scene lasts its voice segment plus a short pause. Subtitles are burned in (GitHub shows no separate track): the script's exact words, timed to the voice with a Whisper word-level transcript; the same cues are in `docs/grain-lineups-demo.srt`.
 
 Data: NABSA Circ. 227 (report of Fri 4 Dec 2026), read from the live API on 7 Dec 2026. The edition-by-edition timeline is the app's own diff over the stored reports of 30 Nov – 4 Dec.
 
