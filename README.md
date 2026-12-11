@@ -25,6 +25,7 @@ GRAN ROSARIO LINE-UP · NABSA Circ. 227 · report of Fri 4 Dec 2026 · read from
 
 <a href="#river"><img src="docs/img/parana.svg" alt="Schematic of the Paraná River from Timbúes down to Arroyo Seco, one square per vessel call at a terminal: Timbúes 41 calls, Puerto General San Martín 57, San Lorenzo 27, Rosario 4, Villa Gobernador Gálvez to Alvear 19, General Lagos to Arroyo Seco 11 (a ship loading at two terminals counts twice), coloured by alongside, arrived and expected (NABSA Circ. 227, 4 Dec 2026)" width="100%"></a>
 
+<!-- VIDEO: replace this whole line with the https://github.com/user-attachments/assets/... URL of docs/grain-lineups-demo.mp4, then leave a blank line before the link below (steps in PR #2) -->
 ▶ [Watch the 1-minute demo](docs/grain-lineups-demo.mp4): the day's numbers, a week of changes edition by edition, the river, the weekly note, and Claude asking the live MCP server.<br>
 <sub>Narrated by Joan Duarte (AI voice clone).</sub>
 
@@ -104,6 +105,13 @@ Each of these is kept as a test.
 
 Each NABSA edition is an immutable version (`report_id = {source}:{as_of}:{sha12}`); the diff between two versions answers "what changed", and the real NABSA editions of 30 Nov to 4 Dec 2026 are committed: the ingest, diff, history, API and MCP tests run on them. On Fridays a model writes a weekly note from numbered facts, and a validator rejects it if any number is missing from the fact it cites. The PDF parser matches an independent Excel copy on 568 of 569 rows.
 Pipeline, [Run it](docs/engineering.md#run-it), evaluation, security, [Observability](docs/engineering.md#observability), development and limits: [docs/engineering.md](docs/engineering.md). Sources and what we may republish: [docs/sources.md](docs/sources.md). Deploying: [docs/deploy.md](docs/deploy.md).
+
+## How this was built
+
+Built with Claude Code over 7 to 10 Dec 2026: 39 of the 41 commits before this section are co-authored by Claude. The history is compressed: work was committed in large steps rather than as it happened (most commits land on 7 Dec, minutes apart), and it was rewritten once before the repo went public, to take third-party ANTARES figures out of a test and move authorship to a noreply address. It is left as is.
+- **Joan decided** the open questions Claude raised: deploy the cron as a private Worker so history accumulates daily (NABSA keeps only 5 editions online) and keep BCR's 2009–2026 archive out rather than use it without permission. Joan also approved the design system and mockup the web app follows.
+- **Rejected:** ingesting BCR (built from NABSA's own data, "all rights reserved"), publishing anything from Williams/ANTARES (its terms forbid it; local cross-check only), MAGyP's 15-day vessel sheet when it doesn't add up to its own totals, and price or freight prediction.
+- **Validated** by tests on the real NABSA editions of 30 Nov to 4 Dec, the PDF parser against an independent Excel copy (568 of 569 rows), a validator that rejects any weekly-note number not in its cited fact, and CI (oxlint, typecheck, tests) on every push.
 
 ---
 
