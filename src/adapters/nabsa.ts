@@ -39,7 +39,6 @@ function timing(cells: string[], asOf: string) {
     else if (u.startsWith("AT")) { eta = parseDayMonth(u, asOf); eta_ref = etaRef(u); arrived = true; }
     else { eta = parseDayMonth(u, asOf); eta_ref = etaRef(u); expected = true; }
   }
-  // ponytail: status is inferred from which timing columns are filled; NABSA has no explicit status column.
   const status: Status = expected ? "expected" : arrived ? "arrived" : berthed || etf || etb ? "berthed" : "unknown";
   return { eta, eta_ref, etb, etf, status };
 }
