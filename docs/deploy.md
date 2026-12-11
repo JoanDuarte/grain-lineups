@@ -26,7 +26,7 @@ npx wrangler d1 migrations apply grain_lineups --remote -c wrangler.cron.jsonc
 
 ```sh
 npm test && npm run typecheck
-npm run cron:deploy      # wrangler deploy -c wrangler.cron.jsonc; its "Deployed triggers" list must show only "schedule: 0 21 * * 1-5", no URL
+npm run cron:deploy      # wrangler deploy -c wrangler.cron.jsonc; its "Deployed triggers" list must show only "schedule: 0 21 * * mon-fri", no URL
 npx wrangler deployments list -c wrangler.cron.jsonc
 curl -s -o /dev/null -w "%{http_code}\n" https://grain-lineups-cron.<your-subdomain>.workers.dev   # expect no answer from the Worker (404 / DNS error)
 ```
@@ -46,7 +46,7 @@ Model: `anthropic/claude-sonnet-5.5` by default; override with a `NOTE_MODEL` va
 
 ### 4. First run
 
-The cron runs at 21:00 UTC (18:00 ART), Monday to Friday. Watch it, or check D1 afterwards:
+The cron runs at 21:00 UTC (18:00 ART), Monday to Friday. The schedule names its days (`mon-fri`) because Cloudflare numbers them from 1 = Sunday: `1-5` runs Sunday to Thursday and never on Friday. Watch it, or check D1 afterwards:
 
 ```sh
 npx wrangler tail grain-lineups-cron
@@ -55,6 +55,18 @@ npx wrangler d1 execute grain_lineups --remote -c wrangler.cron.jsonc \
 ```
 
 The first run stores the five NABSA editions online (a backfill) and MAGyP's two files.
+
+### Catch up a missed run
+
+NABSA keeps five editions online, so a missed day can be recovered for about a week. The Worker has no HTTP surface, so run it once on a one-off schedule (UTC, at least 20 minutes ahead: a schedule change can take up to 15 minutes to reach Cloudflare's network), then put the regular schedule back:
+
+```sh
+npx wrangler deploy -c wrangler.cron.jsonc --triggers "30 14 12 12 *" --var NOTE_CRON:"30 14 12 12 *"   # 12 Dec, 14:30 UTC; NOTE_CRON makes that run write the weekly note too
+npx wrangler tail grain-lineups-cron     # wait for the "cron" line (and "note")
+npm run cron:deploy                      # regular schedule again, NOTE_CRON gone
+```
+
+The weekly note covers the week of the latest stored edition, so write a missed Friday note before Monday's edition is ingested.
 
 ### 5. Bring the history to the local app
 

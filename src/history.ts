@@ -128,7 +128,8 @@ export async function congestion(db: D1Database, a: { ports?: string[] } = {}) {
   const arrivedOn = new Map<string, string>(), berthedOn = new Map<string, { d: string; terminal: string }>();
   for (const s of seen) {
     const k = `${s.vessel_key}|${s.port}`;
-    if (s.status === "arrived" && s.eta && (!arrivedOn.has(k) || s.eta < arrivedOn.get(k)!)) arrivedOn.set(k, s.eta);
+    // An arrival date after its own report ("AT REC 20/12" in the edition of 10/12) is a typo in the source: not an arrival.
+    if (s.status === "arrived" && s.eta && s.eta <= s.as_of && (!arrivedOn.has(k) || s.eta < arrivedOn.get(k)!)) arrivedOn.set(k, s.eta);
     if (s.status === "berthed") {
       const d = s.etb && s.etb <= s.as_of ? s.etb : s.as_of; // a bare/past ETB on an alongside row is the berthing date
       if (!berthedOn.has(k) || d < berthedOn.get(k)!.d) berthedOn.set(k, { d, terminal: s.terminal });
@@ -158,7 +159,11 @@ export async function congestion(db: D1Database, a: { ports?: string[] } = {}) {
     return {
       terminal: t,
       alongside: new Set(rs.filter((r) => r.status === "berthed").map((r) => r.vessel_key)).size,
-      waiting_now: waiting.map((r) => ({ vessel: r.vessel, since: r.eta, days: r.eta ? days(r.eta, rep.as_of) : null, tons: r.tons })),
+      // Same typo here: the date is kept and flagged, and no days are counted (they would be negative).
+      waiting_now: waiting.map((r) => {
+        const doubtful = !!r.eta && r.eta > rep.as_of;
+        return { vessel: r.vessel, since: r.eta, days: r.eta && !doubtful ? days(r.eta, rep.as_of) : null, ...(doubtful && { since_doubtful: true }), tons: r.tons };
+      }),
       queued_tons_7d: queuedTons,
       magyp_loaded_last_week: p ? Math.round(p.tons) : null,
       days_of_lineup: perDay ? Math.round((queuedTons / perDay) * 10) / 10 : null,
@@ -176,6 +181,7 @@ export async function congestion(db: D1Database, a: { ports?: string[] } = {}) {
     rows: rows.map((r) => ({ ...r, eta_reliability: slip.get(r.terminal) ?? null })),
     notes: [
       "Waiting = arrived at Recalada/roads, not yet alongside. Days since the arrival date the agency prints (AT …).",
+      "An arrival date after the report date is doubtful (a typo in the source): no days are counted and the date is shown with a question mark (since_doubtful).",
       "days_of_lineup = queued tonnes (arrived + expected within 7 days) / (MAGyP tonnes loaded last week at that terminal / 7). Null when MAGyP has no figure for the terminal.",
       "observed_wait_days needs a vessel seen both arrived and alongside in stored reports; it grows with history.",
       "ETA moves exclude 28+ day jumps (likely month typos).",

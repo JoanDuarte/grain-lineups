@@ -59,7 +59,7 @@ All of these are tests (`npm test`, inside the Workers runtime). The parser comp
 - **The PDF parser is checked against an independent copy.** On two editions, our parse of NABSA's PDF matches an Excel copy of the same line-up on **568 of 569 rows** (vessel, cargo, tonnes). The test fails below 99 %.
 - **The weekly note can't invent numbers.** A model writes the note from numbered facts `[F1]…[Fn]`, and a validator rejects it if any number is missing from the fact it cites. It gets one retry with the problems listed; if it fails again, nothing is stored. Tests cover a note that passes, one that is fixed on retry, and one that keeps inventing.
 - **The diff is pinned to real editions.** The NABSA snapshots from 30 Nov to 4 Dec 2026 are committed. Ingest, diff, history, API and MCP tests run on them.
-- **The suite:** 65 tests. 7 of them need the non-redistributable raw files, so they skip on a clean clone and in CI.
+- **The suite:** 67 tests. 7 of them need the non-redistributable raw files, so they skip on a clean clone and in CI.
 
 ## Weekly note
 
@@ -116,7 +116,7 @@ Example lines:
 ```json
 {"event":"request","req_id":"8f3a…","method":"GET","route":"/api/today","status":200,"ms":34,"outcome":"ok"}
 {"event":"tool","req_id":"9c21…","tool":"lineup_window","ms":41,"outcome":"ok","admin":false}
-{"event":"cron","cron":"0 21 * * 1-5","new":2,"duplicate":5,"rejected":0,"failed":0,"outcome":"ok","ms":8120,"ingest":[…]}
+{"event":"cron","cron":"0 21 * * mon-fri","new":2,"duplicate":5,"rejected":0,"failed":0,"outcome":"ok","ms":8120,"ingest":[…]}
 ```
 
 - **What gets logged.** For each request: the path (never the query string, which carries OAuth codes), the status, the latency, and an outcome (`ok`, `client_error`, `denied`, `rate_limited`, `error`). For each MCP tool call: the tool name, never its arguments. For each cron run: how many reports were new, duplicate, rejected or failed.
@@ -136,7 +136,7 @@ Example lines:
 **What an incident looks like.** This is a replay of the real corrupt-file case, run against the committed 3 and 4 Dec editions. The cron logs:
 
 ```json
-{"event":"cron","cron":"0 21 * * 1-5","new":0,"duplicate":0,"rejected":1,"failed":0,"outcome":"error",
+{"event":"cron","cron":"0 21 * * mon-fri","new":0,"duplicate":0,"rejected":1,"failed":0,"outcome":"error",
  "ingest":[{"adapter":"nabsa","as_of":"2026-12-04","rows":9,"error":"rejected: only 9 rows vs 292 in the previous report"}]}
 ```
 

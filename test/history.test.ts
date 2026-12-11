@@ -57,4 +57,21 @@ describe("history", () => {
     expect(paced.length).toBeGreaterThan(3); // terminal names line up with MAGyP's weekly sheet
     expect(paced.every((r: any) => r.days_of_lineup >= 0 && r.magyp_loaded_last_week > 0)).toBe(true);
   });
+
+  it("flags an arrival date after the report date as doubtful instead of counting negative days", async () => {
+    await load();
+    // The real case: NABSA's edition of 10/12 printed "AT REC 20/12". Here, the 04/12 edition re-issued a day later with that typo.
+    const [{ fetched, report }] = (await derived("nabsa_")).slice(-1);
+    const rows = report.rows.map((r) => (r.vessel === "HANZE GENUA" && r.status === "arrived" ? { ...r, eta: "2026-12-14", timing_raw: "AT REC 14/12" } : r));
+    const stored = await store(env, ADAPTERS.nabsa, [{ ...fetched, reports: [{ ...report, as_of: "2026-12-05", label: "Circ. 228", rows }] }], new Date("2026-12-05T22:00:00Z"));
+    expect(stored).toMatchObject([{ status: "new", as_of: "2026-12-05" }]);
+    const c: any = await congestion(env.DB, { ports: ["SAN LORENZO", "ROSARIO"] });
+    expect(c.report.as_of).toBe("2026-12-05");
+    const waiting = c.rows.flatMap((r: any) => r.waiting_now);
+    expect(waiting.find((w: any) => w.vessel === "HANZE GENUA")).toEqual({ vessel: "HANZE GENUA", since: "2026-12-14", days: null, since_doubtful: true, tons: expect.any(Number) });
+    const lady = waiting.find((w: any) => w.vessel === "LADY SACHA");
+    expect(lady).toMatchObject({ since: "2026-11-23", days: 12 });
+    expect(lady).not.toHaveProperty("since_doubtful");
+    expect(waiting.every((w: any) => w.days === null || w.days >= 0)).toBe(true);
+  });
 });

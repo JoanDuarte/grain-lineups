@@ -5,6 +5,7 @@ declare namespace Cloudflare {
     ENABLED_SOURCES: string;
     TEST_MIGRATIONS: import("cloudflare:test").D1Migration[];
     FIXTURE_NAMES: string[];
+    CRON_TRIGGERS: string[];
     FIXTURES: Fetcher;
     OAUTH_KV: KVNamespace;
     MCP_TOKEN: string;

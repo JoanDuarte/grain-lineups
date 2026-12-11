@@ -18,6 +18,8 @@ export default defineConfig(async () => ({
           DEV_LOGIN: "true",
           TEST_MIGRATIONS: await readD1Migrations("./migrations"),
           FIXTURE_NAMES: FIXTURE_DIRS.filter(existsSync).flatMap((d) => readdirSync(d)),
+          // The deployed schedule, so a test can check it (test/observability.test.ts).
+          CRON_TRIGGERS: JSON.parse(readFileSync("./wrangler.cron.jsonc", "utf8").match(/"crons":\s*(\[[^\]]*\])/)![1]),
         },
         serviceBindings: {
           FIXTURES(req: Request) {
