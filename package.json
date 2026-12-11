@@ -54,7 +54,7 @@
       "OIDC_CLIENT_ID": { "description": "Application (client) ID of the app registration. Redirect URI to register: `https://<your-worker>/callback`." },
       "OIDC_CLIENT_SECRET": { "description": "Client secret of that app registration." },
       "DEV_LOGIN": { "description": "Local development only (works on localhost, ignored on a deployed Worker). Leave `false`." },
-      "MCP_TOKEN": { "description": "Local development only (accepted on localhost, ignored on a deployed Worker). Any value." },
+      "MCP_TOKEN": { "description": "Optional. Read Bearer token for /mcp while the three OIDC_* secrets are unset (compatibility mode); ignored once they are set. Use a long random value (`openssl rand -hex 32`), never a shared one." },
       "INGEST_TOKEN": { "description": "Local development only (accepted on localhost, ignored on a deployed Worker). Any value." }
     }
   },
