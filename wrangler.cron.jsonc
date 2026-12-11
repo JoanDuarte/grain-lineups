@@ -9,7 +9,8 @@
   "workers_dev": false,
   "preview_urls": false,
   // Weekdays 21:00 UTC (18:00 ART), after NABSA publishes. Fridays also write the weekly note (src/cron.ts).
-  "triggers": { "crons": ["0 21 * * 1-5"] },
+  // Day names, never numbers: Cloudflare counts 1 = Sunday, so "1-5" ran Sunday to Thursday and skipped every Friday.
+  "triggers": { "crons": ["0 21 * * mon-fri"] },
   "d1_databases": [
     { "binding": "DB", "database_name": "grain_lineups", "database_id": "16cf5219-870f-45fd-bcc2-10ccbbd7e1bf", "migrations_dir": "migrations" }
   ],

@@ -65,4 +65,9 @@ describe("observability: structured logs", () => {
     expect(cronSummary([{ status: "new" }, { status: "duplicate" }, { status: "duplicate" }])).toEqual({ new: 1, duplicate: 2, rejected: 0, failed: 0, outcome: "ok" });
     expect(cronSummary([{ status: "new" }, { error: "rejected: only 9 rows vs 292 in the previous report" }, { error: "fetch failed: 503" }])).toMatchObject({ rejected: 1, failed: 1, outcome: "error" });
   });
+
+  it("the cron schedule names its weekdays: Cloudflare counts 1 = Sunday, so \"1-5\" skips every Friday", () => {
+    expect(env.CRON_TRIGGERS).toEqual(["0 21 * * mon-fri"]);
+    for (const cron of env.CRON_TRIGGERS) expect(cron.split(/\s+/)[4]).not.toMatch(/\d/);
+  });
 });

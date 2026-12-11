@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { CargoBar } from "@/components/cargo";
-import { api, t } from "@/format";
+import { api, dm, t } from "@/format";
 
 /** Terminals in river order (downstream), grouped by town. A schematic, not a map: no coordinates or km marks. */
 export function River({ ports }: { ports: string }) {
@@ -37,7 +37,7 @@ export function River({ ports }: { ports: string }) {
                   {x.cargo_mix.length > 0 && <CargoBar mix={x.cargo_mix} />}
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                     <span>Days of line-up: <span className="num font-medium text-foreground">{x.days_of_lineup ?? "—"}</span></span>
-                    {x.waiting_now.length > 0 && <span>Waiting: {[...new Map(x.waiting_now.map((w: any) => [w.vessel, w])).values()].map((w: any) => `${w.vessel}${w.days != null ? ` ${w.days} d` : ""}`).join(", ")}</span>}
+                    {x.waiting_now.length > 0 && <span>Waiting: {[...new Map(x.waiting_now.map((w: any) => [w.vessel, w])).values()].map((w: any) => `${w.vessel}${w.days != null ? ` ${w.days} d` : w.since_doubtful ? ` (arrival ${dm(w.since)}?)` : ""}`).join(", ")}</span>}
                   </div>
                 </Card>
               ))}
