@@ -68,6 +68,8 @@ describe("weekly note", () => {
     expect(validateNote("- 512,300 t sailed [F1]. 3 vessels are waiting.", facts)).toEqual(none); // nothing cited after it
     expect(validateNote("- 3 vessels are waiting.\n- 512,300 t sailed. [F1][F2]", facts)).toEqual(none); // another line
     expect(validateNote("- 3 vessels are waiting.\n[F2] - 512,300 t sailed [F1].", facts)).toEqual(none); // a line's leading citation is its own
+    expect(validateNote("- 3 vessels are waiting.\n  [F2]", facts)).toEqual([]); // unless the line holds only citations: they belong to the sentence above
+    expect(validateNote("- 512,300 t sailed. 3 vessels are waiting.\n  [F1][F2]", facts)).toEqual([expect.stringMatching(/"512300" .*none cited/)]); // and cover that sentence only
   });
 
   it("does not end a sentence at an abbreviation's full stop", () => {

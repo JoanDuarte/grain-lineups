@@ -66,9 +66,9 @@ const numbers = (s: string) =>
   });
 
 /**
- * Every number in the note must appear in a fact cited in the same sentence. Citations written after a full stop
- * ("A. B. [F1][F2]") also cover the uncited sentences just before them on that line: a bullet cited once at its end.
- * Returns the problems found.
+ * Every number in the note must appear in a fact cited in the same sentence. Citations written after the end of a
+ * sentence ("A. B. [F1][F2]") also cover the uncited sentences before them on that line, back to the previous cited
+ * sentence: a bullet cited once at its end. Returns the problems found.
  */
 export function validateNote(body: string, facts: Fact[]): string[] {
   const byId = new Map(facts.map((f) => [f.id, f]));
@@ -77,10 +77,12 @@ export function validateNote(body: string, facts: Fact[]): string[] {
   body.split(/\n+/).forEach((text, line) => {
     // The full stop of an abbreviation does not end a sentence ("NABSA Circ. 230", "14% vs. the previous week").
     for (const p of text.split(/(?<=[.!?])(?<!\b(?:Circ|vs|approx)\.)\s+/i).map((s) => s.trim()).filter(Boolean)) {
-      // "… 196,000 t. [F2]": a citation right after the full stop belongs to the sentence before it, on the same line.
-      const prev = sentences.at(-1)?.line === line ? sentences.at(-1) : undefined;
-      const lead = prev && p.match(/^(\[F\d+\][\s,;]*)+/)?.[0];
-      if (prev && lead) { prev.text += " " + lead.trim(); prev.closed = true; }
+      // "… 196,000 t. [F2]": citations right after the full stop belong to the sentence before them. From the line
+      // above only when the line holds nothing else; "[F2] More text" on a new line cites its own sentence.
+      const prev = sentences.at(-1);
+      const group = prev && p.match(/^(\[F\d+\][\s,;]*)+/)?.[0];
+      const lead = group && (prev.line === line || group.length === p.length) ? group : undefined;
+      if (prev && lead) { prev.text += " " + lead.trim(); prev.closed ||= prev.line === line; }
       const rest = lead ? p.slice(lead.length).trim() : p;
       if (rest) sentences.push({ text: rest, line, closed: false, cited: [] });
     }
