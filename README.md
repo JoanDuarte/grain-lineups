@@ -27,7 +27,7 @@ GRAN ROSARIO LINE-UP · NABSA Circ. 227 · report of Fri 4 Dec 2026 · read from
 
 **1-minute demo:** the day's numbers, a week of changes edition by edition, the river, the weekly note, and Claude asking the live MCP server.
 
-VIDEO_ATTACHMENT_URL
+<!-- VIDEO: replace this whole line with the https://github.com/user-attachments/assets/... URL of docs/grain-lineups-demo.mp4 (steps in PR #2) -->
 
 <sub>Narrated by Joan Duarte (AI voice clone). File: [docs/grain-lineups-demo.mp4](docs/grain-lineups-demo.mp4).</sub>
 
