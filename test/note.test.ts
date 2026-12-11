@@ -4,8 +4,9 @@ import { MockLanguageModelV4 } from "ai/test";
 import { runAdapters, store } from "../src/ingest.ts";
 import { ADAPTERS } from "../src/adapters/index.ts";
 import { buildEvents } from "../src/history.ts";
-import { buildFacts, generateWeeklyNote, latestNote, validateNote } from "../src/note.ts";
+import { buildFacts, generateWeeklyNote, latestNote, validateNote, writeNote } from "../src/note.ts";
 import { derived, fixtureFetch } from "./helpers.ts";
+import { CIRC_230 as f } from "./circ230.ts";
 
 const NOW = new Date("2026-12-04T22:00:00Z");
 async function load() {
@@ -57,6 +58,26 @@ describe("weekly note", () => {
     expect(validateNote("Week-on-week 196,000 t [F1].", facts)).toEqual([]); // a hyphen is not a minus
   });
 
+  it("lets the citations that close a bullet vouch for its earlier sentences, on that line only", () => {
+    const facts = [{ id: "F1", text: "Week of 30/11: 512,300 t sailed." }, { id: "F2", text: "3 vessels waiting." }];
+    expect(validateNote("- 512,300 t sailed in the week of 30/11. 3 vessels are waiting. [F1][F2]", facts)).toEqual([]);
+    expect(validateNote("- 512,300 t sailed. 4 vessels are waiting. [F1][F2]", facts)).toEqual([expect.stringMatching(/"4" .* F1,F2/)]); // not in the borrowed facts
+    expect(validateNote("- 512,300 t sailed [F1]. 3 vessels are waiting.", facts)).toEqual([expect.stringMatching(/"3" .*none cited/)]); // nothing cited after it
+    expect(validateNote("- 3 vessels are waiting.\n- 512,300 t sailed [F1][F2].", facts)).toEqual([expect.stringMatching(/"3" .*none cited/)]); // another line
+  });
+
+  it("does not end a sentence at \"Circ.\"", () => {
+    const facts = [{ id: "F1", text: "Latest line-up: NABSA Circ. 230 dated 11/12/2026." }];
+    expect(validateNote("The latest line-up [F1] is NABSA Circ. 230.", facts)).toEqual([]);
+    expect(validateNote("It is NABSA Circ. 230 [F1]. It lists 101 vessels.", facts)).toEqual([expect.stringMatching(/"101" .*none cited/)]); // a real full stop still ends one
+  });
+
+  // The real case (test/circ230.ts): every draft cites two-sentence bullets once, at the end, and all were rejected.
+  it("accepts the drafts the model writes for the Circ. 230 fact sheet", async () => {
+    expect(await writeNote(mock(f.first_draft, f.retry_draft), f.facts)).toEqual({ body: f.first_draft, attempts: 1 });
+    for (const draft of [f.retry_draft, ...f.other_first_drafts]) expect(validateNote(draft, f.facts)).toEqual([]);
+  });
+
   it("stores a note only after it passes validation, retrying once with the problems", async () => {
     await load();
     const facts = (await buildFacts(env.DB))!.facts;
@@ -73,7 +94,7 @@ describe("weekly note", () => {
     await load();
     await env.DB.prepare("DELETE FROM weekly_notes").run(); // storage is shared across the tests of a file
     const r: any = await generateWeeklyNote(env.DB, { model: mock("Exports jumped 40% this week.") });
-    expect(r).toMatchObject({ error: expect.stringMatching(/could not produce/) });
+    expect(r).toMatchObject({ error: expect.stringMatching(/could not produce/), drafts: ["Exports jumped 40% this week.", "Exports jumped 40% this week."] });
     expect(await latestNote(env.DB)).toBeNull();
   });
 });

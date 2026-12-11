@@ -59,11 +59,13 @@ All of these are tests (`npm test`, inside the Workers runtime). The parser comp
 - **The PDF parser is checked against an independent copy.** On two editions, our parse of NABSA's PDF matches an Excel copy of the same line-up on **568 of 569 rows** (vessel, cargo, tonnes). The test fails below 99 %.
 - **The weekly note can't invent numbers.** A model writes the note from numbered facts `[F1]…[Fn]`, and a validator rejects it if any number is missing from the fact it cites. It gets one retry with the problems listed; if it fails again, nothing is stored. Tests cover a note that passes, one that is fixed on retry, and one that keeps inventing.
 - **The diff is pinned to real editions.** The NABSA snapshots from 30 Nov to 4 Dec 2026 are committed. Ingest, diff, history, API and MCP tests run on them.
-- **The suite:** 67 tests. 7 of them need the non-redistributable raw files, so they skip on a clean clone and in CI.
+- **The suite:** 70 tests. 7 of them need the non-redistributable raw files, so they skip on a clean clone and in CI.
 
 ## Weekly note
 
-On Fridays a model writes a short note from numbered facts `[F1]…[Fn]` computed from the data. A validator rejects the note if any number in it is missing from the fact it cites. It gets one retry with the problems listed; if it fails again, nothing is stored.
+On Fridays a model writes a short note from numbered facts `[F1]…[Fn]` computed from the data. A validator rejects the note if any number in it is missing from the fact it cites. It gets one retry with the problems listed; if it fails again, nothing is stored and the cron logs both rejected drafts.
+
+A number must be in a fact cited in its own sentence. A sentence with no citation takes the citations of the next cited sentence in the same bullet, because the model often writes two sentences and cites once at the end. Citations never carry from one bullet to another.
 
 <img src="gif/note.gif" alt="The Weekly note tab: the cursor goes over the citations F5, F13 and F16 and the fact each one points to is outlined, such as 980,065 t sailed in the week of 30/11 and LADY SACHA waiting 11 days at Cargill VGG" width="100%">
 
