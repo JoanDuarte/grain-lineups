@@ -65,26 +65,42 @@ const numbers = (s: string) =>
     return d.length === 3 ? [d.join("/"), d.slice(0, 2).join("/")] : [d.join("/")];
   });
 
-/** Every number in the note must appear in a fact cited in the same sentence. Returns the problems found. */
+/**
+ * Every number in the note must appear in a fact cited in the same sentence. Citations written after the end of a
+ * sentence ("A. B. [F1][F2]") also cover the uncited sentences before them on that line, back to the previous cited
+ * sentence: a bullet cited once at its end. Returns the problems found.
+ */
 export function validateNote(body: string, facts: Fact[]): string[] {
   const byId = new Map(facts.map((f) => [f.id, f]));
   const problems: string[] = [];
-  // "… 196,000 t. [F2]": a citation right after the full stop belongs to the sentence before it.
-  const parts = body.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
-  const sentences: string[] = [];
-  for (const p of parts) {
-    const lead = p.match(/^(\[F\d+\][\s,;]*)+/)?.[0];
-    if (lead && sentences.length) sentences[sentences.length - 1] += " " + lead.trim();
-    const rest = lead ? p.slice(lead.length).trim() : p;
-    if (rest) sentences.push(rest);
+  const sentences: { text: string; line: number; closed: boolean; cited: string[] }[] = [];
+  body.split(/\n+/).forEach((text, line) => {
+    // The full stop of an abbreviation does not end a sentence ("NABSA Circ. 230", "14% vs. the previous week").
+    for (const p of text.split(/(?<=[.!?])(?<!\b(?:Circ|vs|approx)\.)\s+/i).map((s) => s.trim()).filter(Boolean)) {
+      // "… 196,000 t. [F2]": citations right after the full stop belong to the sentence before them. From the line
+      // above only when the line holds nothing else; "[F2] More text" on a new line cites its own sentence.
+      const prev = sentences.at(-1);
+      const group = prev && p.match(/^(\[F\d+\][\s,;]*)+/)?.[0];
+      const lead = group && (prev.line === line || group.length === p.length) ? group : undefined;
+      if (prev && lead) { prev.text += " " + lead.trim(); prev.closed ||= prev.line === line; }
+      const rest = lead ? p.slice(lead.length).trim() : p;
+      if (rest) sentences.push({ text: rest, line, closed: false, cited: [] });
+    }
+  });
+  const own = (text: string) => [...text.matchAll(/\[(F\d+)\]/g)].map((m) => m[1]);
+  let closing: (typeof sentences)[number] | undefined;
+  for (let i = sentences.length - 1; i >= 0; i--) {
+    const s = sentences[i];
+    s.cited = own(s.text);
+    if (s.cited.length) closing = s.closed ? s : undefined;
+    else if (closing?.line === s.line) s.cited = closing.cited;
   }
-  for (const sentence of sentences) {
-    const cited = [...sentence.matchAll(/\[(F\d+)\]/g)].map((m) => m[1]);
-    for (const id of cited) if (!byId.has(id)) problems.push(`unknown citation [${id}]`);
-    const nums = numbers(sentence.replace(/\[F\d+\]/g, ""));
+  for (const { text, cited } of sentences) {
+    for (const id of own(text)) if (!byId.has(id)) problems.push(`unknown citation [${id}]`);
+    const nums = numbers(text.replace(/\[F\d+\]/g, ""));
     if (!nums.length) continue;
     const allowed = new Set(cited.flatMap((id) => numbers(byId.get(id)?.text ?? "")));
-    for (const x of nums) if (!allowed.has(x)) problems.push(`"${x}" in "${sentence.slice(0, 80)}" is not in the cited facts ${cited.length ? cited.join(",") : "(none cited)"}`);
+    for (const x of nums) if (!allowed.has(x)) problems.push(`"${x}" in "${text.slice(0, 80)}" is not in the cited facts ${cited.length ? cited.join(",") : "(none cited)"}`);
   }
   return problems;
 }
@@ -98,13 +114,16 @@ Format: a one-line headline, then 4 to 6 short bullet points. English. At most 1
 export async function writeNote(model: LanguageModel, facts: Fact[]) {
   const sheet = facts.map((f) => `[${f.id}] ${f.text}`).join("\n");
   let feedback = "";
+  const drafts: string[] = [];
   for (let attempt = 1; attempt <= 2; attempt++) {
     const { text } = await generateText({ model, system: SYSTEM, prompt: `Facts:\n${sheet}${feedback}`, temperature: 0 });
     const problems = validateNote(text, facts);
-    if (!problems.length) return { body: text.trim(), attempts: attempt };
+    if (!problems.length) return { body: text.trim(), attempts: attempt, rejected_drafts: drafts };
+    drafts.push(text);
     feedback = `\n\nYour previous draft was rejected:\n- ${problems.slice(0, 10).join("\n- ")}\nRewrite it so every number is copied from a cited fact.`;
   }
-  return { error: "the model could not produce a note whose numbers all match the cited facts", feedback };
+  // The rejected drafts go to the caller (the cron logs them): without them a rejection cannot be explained afterwards.
+  return { error: "the model could not produce a note whose numbers all match the cited facts", feedback, rejected_drafts: drafts };
 }
 
 export async function generateWeeklyNote(db: D1Database, opts: { apiKey?: string; modelId?: string; model?: LanguageModel }) {
@@ -121,7 +140,7 @@ export async function generateWeeklyNote(db: D1Database, opts: { apiKey?: string
   if ("error" in out) return out;
   await db.prepare("INSERT INTO weekly_notes (note_id, week_start, model, facts_json, body, created_at) VALUES (?,?,?,?,?,?)")
     .bind(noteId, built.week_start, opts.model ? "test-model" : modelId, factsJson, out.body, new Date().toISOString()).run();
-  return { note_id: noteId, status: "new", attempts: out.attempts };
+  return { note_id: noteId, status: "new", attempts: out.attempts, rejected_drafts: out.rejected_drafts };
 }
 
 export async function latestNote(db: D1Database) {
