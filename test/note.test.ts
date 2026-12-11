@@ -58,23 +58,29 @@ describe("weekly note", () => {
     expect(validateNote("Week-on-week 196,000 t [F1].", facts)).toEqual([]); // a hyphen is not a minus
   });
 
-  it("lets the citations that close a bullet vouch for its earlier sentences, on that line only", () => {
+  it("lets citations written after a bullet's last full stop vouch for the uncited sentences before them, on that line only", () => {
     const facts = [{ id: "F1", text: "Week of 30/11: 512,300 t sailed." }, { id: "F2", text: "3 vessels waiting." }];
+    const none = [expect.stringMatching(/"3" .*none cited/)];
     expect(validateNote("- 512,300 t sailed in the week of 30/11. 3 vessels are waiting. [F1][F2]", facts)).toEqual([]);
-    expect(validateNote("- 512,300 t sailed. 4 vessels are waiting. [F1][F2]", facts)).toEqual([expect.stringMatching(/"4" .* F1,F2/)]); // not in the borrowed facts
-    expect(validateNote("- 512,300 t sailed [F1]. 3 vessels are waiting.", facts)).toEqual([expect.stringMatching(/"3" .*none cited/)]); // nothing cited after it
-    expect(validateNote("- 3 vessels are waiting.\n- 512,300 t sailed [F1][F2].", facts)).toEqual([expect.stringMatching(/"3" .*none cited/)]); // another line
+    expect(validateNote("- 512,300 t sailed. 4 vessels are waiting. [F1][F2]", facts)).toEqual([expect.stringMatching(/"4" .* F1,F2/)]); // not in those facts
+    expect(validateNote("- 3 vessels are waiting. 512,300 t sailed [F1][F2].", facts)).toEqual(none); // cited inside the next sentence: that sentence only
+    expect(validateNote("- 3 vessels are waiting. No change. 512,300 t sailed [F1]. Done. [F2]", facts)).toEqual(none); // a cited sentence stands in between
+    expect(validateNote("- 512,300 t sailed [F1]. 3 vessels are waiting.", facts)).toEqual(none); // nothing cited after it
+    expect(validateNote("- 3 vessels are waiting.\n- 512,300 t sailed. [F1][F2]", facts)).toEqual(none); // another line
+    expect(validateNote("- 3 vessels are waiting.\n[F2] - 512,300 t sailed [F1].", facts)).toEqual(none); // a line's leading citation is its own
   });
 
-  it("does not end a sentence at \"Circ.\"", () => {
-    const facts = [{ id: "F1", text: "Latest line-up: NABSA Circ. 230 dated 11/12/2026." }];
+  it("does not end a sentence at an abbreviation's full stop", () => {
+    const facts = [{ id: "F1", text: "Latest line-up: NABSA Circ. 230 dated 11/12/2026." }, { id: "F2", text: "The latest week is 14% vs the previous week." }];
     expect(validateNote("The latest line-up [F1] is NABSA Circ. 230.", facts)).toEqual([]);
+    expect(validateNote("THE LATEST LINE-UP [F1] IS NABSA CIRC. 230.", facts)).toEqual([]);
+    expect(validateNote("Sailings were 14% vs. the previous week [F2].", facts)).toEqual([]);
     expect(validateNote("It is NABSA Circ. 230 [F1]. It lists 101 vessels.", facts)).toEqual([expect.stringMatching(/"101" .*none cited/)]); // a real full stop still ends one
   });
 
   // The real case (test/circ230.ts): every draft cites two-sentence bullets once, at the end, and all were rejected.
   it("accepts the drafts the model writes for the Circ. 230 fact sheet", async () => {
-    expect(await writeNote(mock(f.first_draft, f.retry_draft), f.facts)).toEqual({ body: f.first_draft, attempts: 1 });
+    expect(await writeNote(mock(f.first_draft, f.retry_draft), f.facts)).toEqual({ body: f.first_draft, attempts: 1, rejected_drafts: [] });
     for (const draft of [f.retry_draft, ...f.other_first_drafts]) expect(validateNote(draft, f.facts)).toEqual([]);
   });
 
@@ -83,7 +89,7 @@ describe("weekly note", () => {
     const facts = (await buildFacts(env.DB))!.facts;
     const good = `Gran Rosario line-up [F1]\n- ${facts[1].text} [F2]`;
     const r: any = await generateWeeklyNote(env.DB, { model: mock("Exports jumped 40% this week.", good) });
-    expect(r, JSON.stringify(r)).toMatchObject({ status: "new", attempts: 2 });
+    expect(r, JSON.stringify(r)).toMatchObject({ status: "new", attempts: 2, rejected_drafts: ["Exports jumped 40% this week."] });
     const n = (await latestNote(env.DB))!;
     expect(n.body).toBe(good);
     expect(n.facts).toEqual(facts);
@@ -94,7 +100,7 @@ describe("weekly note", () => {
     await load();
     await env.DB.prepare("DELETE FROM weekly_notes").run(); // storage is shared across the tests of a file
     const r: any = await generateWeeklyNote(env.DB, { model: mock("Exports jumped 40% this week.") });
-    expect(r).toMatchObject({ error: expect.stringMatching(/could not produce/), drafts: ["Exports jumped 40% this week.", "Exports jumped 40% this week."] });
+    expect(r).toMatchObject({ error: expect.stringMatching(/could not produce/), rejected_drafts: ["Exports jumped 40% this week.", "Exports jumped 40% this week."] });
     expect(await latestNote(env.DB)).toBeNull();
   });
 });

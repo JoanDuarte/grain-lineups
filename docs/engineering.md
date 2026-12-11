@@ -63,9 +63,9 @@ All of these are tests (`npm test`, inside the Workers runtime). The parser comp
 
 ## Weekly note
 
-On Fridays a model writes a short note from numbered facts `[F1]…[Fn]` computed from the data. A validator rejects the note if any number in it is missing from the fact it cites. It gets one retry with the problems listed; if it fails again, nothing is stored and the cron logs both rejected drafts.
+On Fridays a model writes a short note from numbered facts `[F1]…[Fn]` computed from the data. A validator rejects the note if any number in it is missing from the fact it cites. It gets one retry with the problems listed; if it fails again, nothing is stored. The cron logs every rejected draft.
 
-A number must be in a fact cited in its own sentence. A sentence with no citation takes the citations of the next cited sentence in the same bullet, because the model often writes two sentences and cites once at the end. Citations never carry from one bullet to another.
+A number must be in a fact cited in its own sentence. One exception: citations written after a bullet's full stop (`A. B. [F1][F2]`) also cover the uncited sentences just before them, because the model often writes two sentences and cites once at the end. Citations never carry from one line to another.
 
 <img src="gif/note.gif" alt="The Weekly note tab: the cursor goes over the citations F5, F13 and F16 and the fact each one points to is outlined, such as 980,065 t sailed in the week of 30/11 and LADY SACHA waiting 11 days at Cargill VGG" width="100%">
 

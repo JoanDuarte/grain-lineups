@@ -66,30 +66,32 @@ const numbers = (s: string) =>
   });
 
 /**
- * Every number in the note must appear in a fact cited in the same sentence. A sentence with no citation of its own
- * takes those of the next cited sentence on its line: a two-sentence bullet cited once at its end. Returns the problems found.
+ * Every number in the note must appear in a fact cited in the same sentence. Citations written after a full stop
+ * ("A. B. [F1][F2]") also cover the uncited sentences just before them on that line: a bullet cited once at its end.
+ * Returns the problems found.
  */
 export function validateNote(body: string, facts: Fact[]): string[] {
   const byId = new Map(facts.map((f) => [f.id, f]));
   const problems: string[] = [];
-  const sentences: { text: string; line: number; cited: string[] }[] = [];
+  const sentences: { text: string; line: number; closed: boolean; cited: string[] }[] = [];
   body.split(/\n+/).forEach((text, line) => {
-    // The full stop of "Circ." does not end a sentence ("NABSA Circ. 230").
-    for (const p of text.split(/(?<=[.!?])(?<!\bCirc\.)\s+/).map((s) => s.trim()).filter(Boolean)) {
-      // "… 196,000 t. [F2]": a citation right after the full stop belongs to the sentence before it.
-      const lead = p.match(/^(\[F\d+\][\s,;]*)+/)?.[0];
-      if (lead && sentences.length) sentences[sentences.length - 1].text += " " + lead.trim();
+    // The full stop of an abbreviation does not end a sentence ("NABSA Circ. 230", "14% vs. the previous week").
+    for (const p of text.split(/(?<=[.!?])(?<!\b(?:Circ|vs|approx)\.)\s+/i).map((s) => s.trim()).filter(Boolean)) {
+      // "… 196,000 t. [F2]": a citation right after the full stop belongs to the sentence before it, on the same line.
+      const prev = sentences.at(-1)?.line === line ? sentences.at(-1) : undefined;
+      const lead = prev && p.match(/^(\[F\d+\][\s,;]*)+/)?.[0];
+      if (prev && lead) { prev.text += " " + lead.trim(); prev.closed = true; }
       const rest = lead ? p.slice(lead.length).trim() : p;
-      if (rest) sentences.push({ text: rest, line, cited: [] });
+      if (rest) sentences.push({ text: rest, line, closed: false, cited: [] });
     }
   });
   const own = (text: string) => [...text.matchAll(/\[(F\d+)\]/g)].map((m) => m[1]);
-  let next: (typeof sentences)[number] | undefined;
+  let closing: (typeof sentences)[number] | undefined;
   for (let i = sentences.length - 1; i >= 0; i--) {
     const s = sentences[i];
     s.cited = own(s.text);
-    if (s.cited.length) next = s;
-    else if (next?.line === s.line) s.cited = next.cited;
+    if (s.cited.length) closing = s.closed ? s : undefined;
+    else if (closing?.line === s.line) s.cited = closing.cited;
   }
   for (const { text, cited } of sentences) {
     for (const id of own(text)) if (!byId.has(id)) problems.push(`unknown citation [${id}]`);
@@ -114,12 +116,12 @@ export async function writeNote(model: LanguageModel, facts: Fact[]) {
   for (let attempt = 1; attempt <= 2; attempt++) {
     const { text } = await generateText({ model, system: SYSTEM, prompt: `Facts:\n${sheet}${feedback}`, temperature: 0 });
     const problems = validateNote(text, facts);
-    if (!problems.length) return { body: text.trim(), attempts: attempt };
+    if (!problems.length) return { body: text.trim(), attempts: attempt, rejected_drafts: drafts };
     drafts.push(text);
     feedback = `\n\nYour previous draft was rejected:\n- ${problems.slice(0, 10).join("\n- ")}\nRewrite it so every number is copied from a cited fact.`;
   }
   // The rejected drafts go to the caller (the cron logs them): without them a rejection cannot be explained afterwards.
-  return { error: "the model could not produce a note whose numbers all match the cited facts", feedback, drafts };
+  return { error: "the model could not produce a note whose numbers all match the cited facts", feedback, rejected_drafts: drafts };
 }
 
 export async function generateWeeklyNote(db: D1Database, opts: { apiKey?: string; modelId?: string; model?: LanguageModel }) {
@@ -136,7 +138,7 @@ export async function generateWeeklyNote(db: D1Database, opts: { apiKey?: string
   if ("error" in out) return out;
   await db.prepare("INSERT INTO weekly_notes (note_id, week_start, model, facts_json, body, created_at) VALUES (?,?,?,?,?,?)")
     .bind(noteId, built.week_start, opts.model ? "test-model" : modelId, factsJson, out.body, new Date().toISOString()).run();
-  return { note_id: noteId, status: "new", attempts: out.attempts };
+  return { note_id: noteId, status: "new", attempts: out.attempts, rejected_drafts: out.rejected_drafts };
 }
 
 export async function latestNote(db: D1Database) {
