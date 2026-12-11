@@ -25,7 +25,6 @@ GRAN ROSARIO LINE-UP · NABSA Circ. 227 · report of Fri 4 Dec 2026 · read from
 
 <a href="#river"><img src="docs/img/parana.svg" alt="Schematic of the Paraná River from Timbúes down to Arroyo Seco, one square per vessel call at a terminal: Timbúes 41 calls, Puerto General San Martín 57, San Lorenzo 27, Rosario 4, Villa Gobernador Gálvez to Alvear 19, General Lagos to Arroyo Seco 11 (a ship loading at two terminals counts twice), coloured by alongside, arrived and expected (NABSA Circ. 227, 4 Dec 2026)" width="100%"></a>
 
-<!-- VIDEO: replace this whole line with the https://github.com/user-attachments/assets/... URL of docs/grain-lineups-demo.mp4, then leave a blank line before the link below (steps in PR #2) -->
 ▶ [Watch the 1-minute demo](docs/grain-lineups-demo.mp4): the day's numbers, a week of changes edition by edition, the river, the weekly note, and Claude asking the live MCP server.<br>
 <sub>Narrated by Joan Duarte (AI voice clone).</sub>
 
