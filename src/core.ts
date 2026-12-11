@@ -100,7 +100,6 @@ export function normPort(raw: string): { port: string; country: string } {
 
 // Canonical terminal names per port. Agencies spell the same berth differently ("RENOVA NORTH" / "RENOVA-NORTH",
 // "DREYFUS TIMBUES" / "LDC TIMBUES", "BERTH 6" / "PIER 6 - QQN TERMINAL"). First match wins; the raw name is kept.
-// ponytail: hand-made alias list for the ports in the fixtures; unknown names pass through cleaned. Extend per port.
 const TERMINALS: Record<string, [RegExp, string][]> = {
   "SAN LORENZO": [
     [/RENOVA.?NORTH/, "RENOVA NORTH"], [/RENOVA.?SOUTH/, "RENOVA SOUTH"],

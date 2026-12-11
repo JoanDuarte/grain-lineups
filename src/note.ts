@@ -56,7 +56,14 @@ export async function buildFacts(db: D1Database, ports = GRAN_ROSARIO): Promise<
   return { week_start: weekStart(rep.as_of), facts };
 }
 
-const numbers = (s: string) => (s.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((x) => Number(x.replace(/,/g, "")));
+// A date stays whole ("30/11" does not vouch for 30 or 11; "04/12/2026" also gives "4/12"), and a minus counts
+// unless it is a hyphen after a word or number ("-11%" is not 11; "2026-12" is not -12).
+const numbers = (s: string) =>
+  (s.replace(/\u2212/g, "-").match(/\d+(?:\/\d+)+|(?:(?<!\w)-)?\d[\d,]*(?:\.\d+)?/g) ?? []).flatMap((x) => {
+    if (!x.includes("/")) return [String(Number(x.replace(/,/g, "")))];
+    const d = x.split("/").map(Number);
+    return d.length === 3 ? [d.join("/"), d.slice(0, 2).join("/")] : [d.join("/")];
+  });
 
 /** Every number in the note must appear in a fact cited in the same sentence. Returns the problems found. */
 export function validateNote(body: string, facts: Fact[]): string[] {
@@ -84,7 +91,7 @@ export function validateNote(body: string, facts: Fact[]): string[] {
 
 const SYSTEM = `You write the weekly note of a grain freight and operations desk about Argentine Up-River ports.
 Use ONLY the facts given. After every sentence that contains a number, cite the fact(s) it comes from as [F#].
-Copy numbers exactly as written in the facts (same rounding, same thousands separators). Do not compute new numbers.
+Copy numbers exactly as written in the facts (same rounding, same thousands separators, same sign, dates as dd/mm). Do not compute new numbers.
 If history is short, say so plainly. No forecasts, no prices, no adjectives about markets.
 Format: a one-line headline, then 4 to 6 short bullet points. English. At most 160 words.`;
 

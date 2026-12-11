@@ -44,6 +44,19 @@ describe("weekly note", () => {
     expect(validateNote("See [F9].", facts)).toEqual(["unknown citation [F9]"]);
   });
 
+  it("keeps the sign and dates whole, so a fact's date or a -11% can't vouch for another number", () => {
+    const facts = [
+      { id: "F1", text: "Latest line-up dated 04/12/2026; week of 30/11: 196,000 t sailed." },
+      { id: "F2", text: "So the latest week is -11% vs the previous week." },
+    ];
+    expect(validateNote("Sailings fell -11% [F2]. Week of 30/11: 196,000 t [F1]. Line-up of 04/12 [F1].", facts)).toEqual([]);
+    expect(validateNote("Sailings fell \u221211% [F2].", facts)).toEqual([]); // typographic minus
+    expect(validateNote("Sailings rose 11% [F2].", facts)[0]).toMatch(/"11"/); // sign dropped
+    expect(validateNote("30 vessels are waiting [F1].", facts)[0]).toMatch(/"30"/); // 30 only exists inside 30/11
+    expect(validateNote("2026 was a record [F1].", facts)[0]).toMatch(/"2026"/);
+    expect(validateNote("Week-on-week 196,000 t [F1].", facts)).toEqual([]); // a hyphen is not a minus
+  });
+
   it("stores a note only after it passes validation, retrying once with the problems", async () => {
     await load();
     const facts = (await buildFacts(env.DB))!.facts;

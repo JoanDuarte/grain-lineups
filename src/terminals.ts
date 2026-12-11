@@ -1,6 +1,5 @@
 // Terminal registry: river order and town for the river view. Order is upstream to downstream, following the port
 // table BCR publishes (bcr.com.ar "Buques a la carga"), used here only as a reference for geography, not as data.
-// ponytail: hand-kept for Gran Rosario; unknown terminals are appended per port. No Hidrovía km: no open source verified.
 /** NABSA files Timbúes and PGSM under San Lorenzo, and Arroyo Seco, Gral. Lagos and VGG under Rosario. */
 export const GRAN_ROSARIO = ["SAN LORENZO", "ROSARIO"];
 

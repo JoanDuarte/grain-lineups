@@ -110,7 +110,6 @@ export const clearApiCache = () => cache.clear();
  * Every public request is answered from a per-isolate cache for 5 minutes, keyed by the normalised parameters only
  * (so ?x=random does not bypass it). Data changes once per weekday cron, and a request loop must not turn into D1 reads:
  * congestion() reads the whole NABSA history. Cache API is not an option: it is a no-op on *.workers.dev.
- * ponytail: per-isolate memory, a Cloudflare zone + Cache API / rate-limit rule if the site moves to a custom domain.
  */
 export async function handleApi(db: D1Database, url: URL, now = Date.now()): Promise<Response | null> {
   const p = url.pathname;
