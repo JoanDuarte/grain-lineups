@@ -87,7 +87,7 @@ Connect: claude.ai → Settings → Connectors → Add custom connector, URL `ht
 
 ## Deploy to Cloudflare button
 
-The README button copies the repo to the user's GitHub and deploys the public app (`wrangler.jsonc`) with Workers Builds. It creates the D1 database, R2 bucket and KV namespace in their account, asks for the secrets listed in `.dev.vars.example` (described in `package.json` → `cloudflare.bindings`), and runs `npm run deploy`, which applies the D1 migrations. The copy starts empty: the cron Worker is not part of it, so a `Lineups.Admin` user fills it with the `run_ingest` MCP tool, or deploys `wrangler.cron.jsonc` separately.
+The *Deploy to Cloudflare* button ([engineering.md](engineering.md#run-it)) copies the repo to the user's GitHub and deploys the public app (`wrangler.jsonc`) with Workers Builds. It creates the D1 database, R2 bucket and KV namespace in their account, asks for the secrets listed in `.dev.vars.example` (described in `package.json` → `cloudflare.bindings`), and runs `npm run deploy`, which applies the D1 migrations. The copy starts empty: the cron Worker is not part of it, so a `Lineups.Admin` user fills it with the `run_ingest` MCP tool, or deploys `wrangler.cron.jsonc` separately.
 
 ## CI
 
