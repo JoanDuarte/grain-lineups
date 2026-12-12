@@ -30,6 +30,26 @@ test('denied', () => {
     ['git push --force-with-lease origin main', 'feature'],
     ['git push --force-with-lease', 'main'],
     ['git push --mirror origin', 'feature'],
+    ['git push --mirr origin', 'feature'],
+    ['git push --mi origin', 'feature'],
+    ['git push --al origin', 'feature'],
+    ['git push --all origin', 'feature'],
+    ['git push --bra origin', 'feature'],
+    ['git push --branches origin', 'feature'],
+    ['git commit --no-veri -m x', 'feature'],
+    ['git commit --no-v -m x', 'feature'],
+    ['git push --no-veri origin feature', 'feature'],
+    ['git -c core.hooksPath=/dev/null commit -m x', 'feature'],
+    ['git -c "core.hooksPath=/dev/null" commit -m x', 'feature'],
+    ['git config core.hooksPath /dev/null', 'feature'],
+    ['npx wrangler delete', 'feature'],
+    ['npm run -s deploy', 'feature'],
+    ['npm run --silent cron:deploy', 'feature'],
+    ['npm -s run deploy', 'feature'],
+    ['npm run-script deploy', 'feature'],
+    ['yarn deploy', 'feature'],
+    ['node --run deploy', 'feature'],
+    ['node --run=cron:deploy', 'feature'],
     ['git commit --no-verify -m x', 'feature'],
     ['git push --no-verify origin feature', 'feature'],
     ['git commit -n -m x', 'feature'],
@@ -50,7 +70,7 @@ test('denied', () => {
   ];
   for (const [command, branch] of cases) assert.ok(decide(bash(command), on(branch)), `should deny: ${command} on ${branch}`);
   for (const name of ['mcp__cf__workers_deploy', 'mcp__x__delete_artifact', 'mcp__plugin_y__apply_migration', 'mcp__z__submit_form',
-    'mcp__s__buy', 'mcp__claude_ai_Gmail__send_message', 'mcp__claude_ai_Google_Drive__trash_file'])
+    'mcp__s__buy', 'mcp__claude_ai_Gmail__send_message', 'mcp__claude_ai_Google_Drive__trash_file', 'mcp__plugin_x_y__workers_delete'])
     assert.ok(decide({ tool_name: name, tool_input: {} }), `should deny: ${name}`);
   assert.match(decide(bash('npm run deploy'), on('feature')), /--body-file/, 'deny message carries the hint');
 });
@@ -79,9 +99,17 @@ test('allowed', () => {
     'npx wrangler d1 execute grain_lineups --local --file x.sql',
     'rm -f x && tail -f log',
     'npm run check',
+    'npm run -s check',
+    'node --run check',
+    'git push --atomic origin feature',
+    'git commit --verbose -m x',
+    'git -c user.name=x commit -m x',
+    'npx wrangler deployments list && npx wrangler whoami',
   ];
   for (const command of cases) assert.equal(decide(bash(command), on('feature')), null, `should allow: ${command}`);
   assert.equal(decide({ tool_name: 'mcp__x__list_artifacts', tool_input: {} }), null);
+  // The server name does not count: only the tool part after it.
+  assert.equal(decide({ tool_name: 'mcp__sendgrid_apply__list_lists', tool_input: {} }), null);
   assert.equal(decide({ tool_name: 'Read', tool_input: {} }), null);
 });
 

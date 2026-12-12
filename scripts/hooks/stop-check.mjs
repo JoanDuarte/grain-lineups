@@ -3,14 +3,22 @@
 // First stop with a failure: exit 2, the failing check on stderr, so the agent fixes it.
 // Second stop in a row (stop_hook_active): checked first, before any check runs, so it can never loop.
 import { spawnSync } from 'node:child_process';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 let raw = '';
 for await (const chunk of process.stdin) raw += chunk;
 let input = {};
 try { input = JSON.parse(raw); } catch { /* run the checks anyway */ }
 
+// What failed on the first stop, so the second can name it without running the checks again.
+const memo = join(tmpdir(), `grain-lineups-stop-${String(input.session_id ?? 'unknown').replace(/\W/g, '')}`);
 if (input.stop_hook_active) {
-  process.stdout.write(JSON.stringify({ systemMessage: 'Stop hook: lint or typecheck failed on the last stop (the agent was told which). Ending without running them again; tell the user.' }));
+  let failed = '';
+  try { failed = readFileSync(memo, 'utf8'); rmSync(memo); } catch { /* none recorded */ }
+  const what = failed ? `${failed} failed on the last stop` : 'another Stop hook blocked the last stop, or this one could not record which check failed';
+  process.stdout.write(JSON.stringify({ systemMessage: `Stop hook: ${what}. Ending without running the checks again; tell the user.` }));
   process.exit(0);
 }
 
@@ -24,5 +32,6 @@ for (const name of ['lint', 'typecheck']) {
   }
 }
 if (failures.length === 0) process.exit(0);
+writeFileSync(memo, failures.map((f) => f.split(' fails:')[0]).join(' and '));
 process.stderr.write(`Fix these before you finish (scripts/hooks/stop-check.mjs):\n\n${failures.join('\n\n')}\n`);
 process.exit(2);

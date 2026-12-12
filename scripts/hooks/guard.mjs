@@ -8,6 +8,10 @@ const MAIN = /^(?:main|master)$/;
 const MCP_DENY = /deploy|delete|apply|submit|buy|send|trash/i;
 // git's global options, which come before the subcommand: -C dir, -c k=v, --git-dir x, -p, --no-pager...
 const GIT = String.raw`(?:^|[\s/])git((?:\s+(?:-[Cc]\s+\S+|--(?:git-dir|work-tree|namespace|exec-path|config-env)(?:=\S+|\s+\S+)|-[a-zA-Z]+|--[\w-]+(?:=\S+)?))*)\s+`;
+// git accepts any unambiguous prefix of a long option: `--no-veri`, `--al`, `--mirr`, `--bra`.
+const prefixOf = (full, min) => (t) => t.length >= min && full.startsWith(t);
+const SKIPS_HOOKS = prefixOf('--no-verify', 6);
+const PUSHES_ALL = [prefixOf('--all', 4), prefixOf('--mirror', 3), prefixOf('--branches', 3)];
 const HINT = ' If you only mention this text (a commit message, a PR body, a search), pass it through a file: `git commit -F`, `gh pr create --body-file`.';
 
 // Split a shell line into simple commands; drop quotes, leading env assignments and `sudo`.
@@ -26,7 +30,7 @@ function checkPush(args, branch) {
   const forced = refspecs.some((r) => r.startsWith('+')) ||
     flags.some((f) => f === '--force' || /^-[a-zA-Z]*f/.test(f));
   if (forced) return 'No force push from an agent (--force-with-lease is allowed on a non-main branch).';
-  if (flags.some((f) => f === '--all' || f === '--mirror')) return 'No `git push --all/--mirror`: it pushes main.';
+  if (flags.some((f) => PUSHES_ALL.some((is) => is(f)))) return 'No `git push --all/--mirror/--branches`: it pushes main.';
   const targets = refspecs.length ? refspecs.map((r) => r.replace(/^\+/, '').split(':').pop().replace(/^refs\/heads\//, ''))
     : [branch];
   if (targets.some((t) => MAIN.test(t) || (t === 'HEAD' && MAIN.test(branch)))) {
@@ -36,7 +40,9 @@ function checkPush(args, branch) {
 }
 
 function rule(command, cwd, branchOf) {
-  if (/(?:^|[\s"'])--no-verify\b/.test(command)) return 'Do not skip git hooks (--no-verify).';
+  if (command.replace(/["'`=]/g, ' ').split(/\s+/).some(SKIPS_HOOKS)) return 'Do not skip git hooks (--no-verify).';
+  // `git -c core.hooksPath=...` or `git config core.hooksPath ...` points git at other hooks (or none).
+  if (/\bcore\.hookspath\b/i.test(command)) return 'Do not skip git hooks (core.hooksPath).';
   let dir = cwd;
   for (const seg of segments(command)) {
     // Follow `cd <dir>` so a later push is judged in the repo it runs in.
@@ -44,13 +50,14 @@ function rule(command, cwd, branchOf) {
     if (cd) dir = resolve(dir, cd[1].replace(/^~(?=\/|$)/, process.env.HOME ?? '~'));
     // `git commit -n` is the short form of the flag above (on push, -n means dry run).
     if (new RegExp(`${GIT}(?:.*\\s)?commit\\s+(?:.*\\s)?-[a-zA-Z]*n[a-zA-Z]*(?:\\s|$)`).test(seg)) return 'Do not skip git hooks (git commit -n).';
-    if (/(?:^|[\s/])wrangler(?:@\S*)?\s+(?:.*\s)?(?:deploy|publish|secret)\b/.test(seg)) {
-      return 'Production: `wrangler deploy/publish/secret` needs a person\'s yes, every time.';
+    if (/(?:^|[\s/])wrangler(?:@\S*)?\s+(?:.*\s)?(?:deploy|publish|secret|delete)\b/.test(seg)) {
+      return 'Production: `wrangler deploy/publish/secret/delete` needs a person\'s yes, every time.';
     }
     if (/(?:^|[\s/])wrangler(?:@\S*)?\s+(?:.*\s)?d1\s+(?:migrations\s+apply|execute)\b(?=.*\s--remote\b)/.test(seg)) {
       return 'Production: `wrangler d1 ... --remote` writes the production database and needs a person\'s yes, every time.';
     }
-    if (/(?:^|[\s/])(?:npm|pnpm|yarn)\s+(?:run(?:-script)?\s+)?(?:deploy|cron:deploy)\b/.test(seg)) {
+    if (/(?:^|[\s/])(?:(?:npm|pnpm|yarn)(?:\s+-\S+)*(?:\s+(?:run|run-script|rum|urn))?|node(?:\s+-\S+)*\s+--run(?==))(?:\s+-\S+)*[\s=]+(?:deploy|cron:deploy)\b/.test(seg) ||
+        /(?:^|[\s/])node(?:\s+-\S+)*\s+--run\s+(?:-\S+\s+)*(?:deploy|cron:deploy)\b/.test(seg)) {
       return 'Production: `npm run deploy` / `cron:deploy` runs wrangler deploy and needs a person\'s yes, every time.';
     }
     const push = seg.match(new RegExp(`${GIT}push\\b(.*)$`));
@@ -67,7 +74,7 @@ function rule(command, cwd, branchOf) {
 export function decide(input, branchOf = currentBranch) {
   const tool = input.tool_name ?? '';
   if (tool.startsWith('mcp__')) {
-    return MCP_DENY.test(tool) ? `MCP tool ${tool} can deploy, delete, apply, submit, buy, send or trash: that needs a person's yes.` : null;
+    return MCP_DENY.test(tool.split('__').slice(2).join('__')) ? `MCP tool ${tool} can deploy, delete, apply, submit, buy, send or trash: that needs a person's yes.` : null;
   }
   if (tool !== 'Bash') return null;
   const reason = rule(input.tool_input?.command ?? '', input.cwd || process.cwd(), branchOf);
