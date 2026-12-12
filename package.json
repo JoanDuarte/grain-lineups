@@ -14,6 +14,7 @@
     "test": "npm run build:web && vitest run",
     "typecheck": "tsc --noEmit && tsc --noEmit -p web",
     "lint": "oxlint --deny-warnings",
+    "check": "npm run lint && npm run typecheck && npm test && node --test scripts/hooks/guard.check.mjs",
     "fixtures:fetch": "node scripts/fetch-fixtures.ts",
     "fixtures:derive": "node scripts/derive-fixtures.ts"
   },
