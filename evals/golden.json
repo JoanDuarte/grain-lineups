@@ -190,7 +190,8 @@
    "hand_check": false,
    "tags": [
     "first_edition",
-    "one_week_of_history"
+    "one_week_of_history",
+    "no_vessels_waiting"
    ],
    "expected": {
     "arrived": {
@@ -760,7 +761,8 @@
    "smoke": false,
    "hand_check": false,
    "tags": [
-    "one_week_of_history"
+    "one_week_of_history",
+    "no_vessels_waiting"
    ],
    "expected": {
     "arrived": {
@@ -1549,7 +1551,8 @@
    "smoke": false,
    "hand_check": false,
    "tags": [
-    "one_week_of_history"
+    "one_week_of_history",
+    "no_vessels_waiting"
    ],
    "expected": {
     "arrived": {
@@ -2548,7 +2551,8 @@
    "smoke": false,
    "hand_check": false,
    "tags": [
-    "one_week_of_history"
+    "one_week_of_history",
+    "no_vessels_waiting"
    ],
    "expected": {
     "arrived": {
@@ -3776,7 +3780,8 @@
    "smoke": false,
    "hand_check": true,
    "tags": [
-    "one_week_of_history"
+    "one_week_of_history",
+    "no_vessels_waiting"
    ],
    "expected": {
     "arrived": {
@@ -4973,7 +4978,8 @@
    "smoke": false,
    "hand_check": false,
    "tags": [
-    "after_holidays"
+    "after_holidays",
+    "no_vessels_waiting"
    ],
    "expected": {
     "arrived": {
@@ -6105,7 +6111,7 @@
    "smoke": true,
    "hand_check": false,
    "tags": [
-    "typical"
+    "no_vessels_waiting"
    ],
    "expected": {
     "arrived": {
@@ -7455,7 +7461,7 @@
    "smoke": false,
    "hand_check": false,
    "tags": [
-    "typical"
+    "no_vessels_waiting"
    ],
    "expected": {
     "arrived": {

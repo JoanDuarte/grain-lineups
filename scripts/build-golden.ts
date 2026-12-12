@@ -96,7 +96,7 @@ function expected(n: number, ports: string[]) {
     !out.sailed_previous_week && "one_week_of_history",
     missedWeekdays > 0 && "after_holidays",
     out.sailed_week?.tons === 0 && "no_sailings_this_week",
-    arrived.vessels + alongside.vessels + exp.vessels < 30 && "few_vessels",
+    arrived.vessels === 0 && "no_vessels_waiting",
     (arrived.rows > arrived.vessels || alongside.rows > alongside.vessels) && "vessel_with_two_cargoes",
     [...terminalsOf.values()].some((t) => t.size > 1) && "vessel_at_two_terminals",
     waitingRows.some((r) => r.eta && r.eta > ed.as_of) && "arrival_date_after_report",

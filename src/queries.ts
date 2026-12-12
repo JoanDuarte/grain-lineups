@@ -56,7 +56,7 @@ const pickReport = (r: Row) => ({ report_id: r.report_id, source: r.source, as_o
 // ---------- versions / diffs ----------
 
 /** A "position" = one vessel loading one commodity at one port. Parcels to several destinations are summed. */
-export type Position = { key: string; vessel: string; vessel_key: string; port: string; commodity: string; group: string; terminal: string | null; charterer: string | null; tons: number; status: string; eta: string | null; eta_ref: string | null; etb: string | null; etf: string | null; destinations: string[] };
+export type Position = { key: string; vessel: string; vessel_key: string; port: string; commodity: string; group: string; terminal: string | null; charterer: string | null; operation: string | null; tons: number; status: string; eta: string | null; eta_ref: string | null; etb: string | null; etf: string | null; destinations: string[] };
 
 async function positions(db: D1Database, reportId: string): Promise<Map<string, Position>> {
   const rows = (await db.prepare("SELECT * FROM lineup_rows WHERE report_id = ? ORDER BY seq").bind(reportId).all()).results as Row[];
@@ -69,7 +69,7 @@ async function positions(db: D1Database, reportId: string): Promise<Map<string, 
       if (r.destination && !p.destinations.includes(r.destination)) p.destinations.push(r.destination);
       p.charterer ??= r.charterer;
     } else {
-      m.set(key, { key, vessel: r.vessel, vessel_key: r.vessel_key, port: r.port, commodity: r.commodity, group: r.commodity_group, terminal: r.terminal, charterer: r.charterer, tons: r.tons ?? 0, status: r.status, eta: r.eta, eta_ref: r.eta_ref, etb: r.etb, etf: r.etf, destinations: r.destination ? [r.destination] : [] });
+      m.set(key, { key, vessel: r.vessel, vessel_key: r.vessel_key, port: r.port, commodity: r.commodity, group: r.commodity_group, terminal: r.terminal, charterer: r.charterer, operation: r.operation, tons: r.tons ?? 0, status: r.status, eta: r.eta, eta_ref: r.eta_ref, etb: r.etb, etf: r.etf, destinations: r.destination ? [r.destination] : [] });
     }
   }
   return m;
@@ -86,7 +86,8 @@ export async function diffReports(db: D1Database, fromId: string, toId: string, 
     const q = b.get(k);
     if (!q) {
       // NABSA drops a vessel once it sails; one that was alongside/finishing is most likely gone.
-      removed.push({ ...p, likely: p.status === "berthed" ? "sailed" : "dropped_or_moved" });
+      // A vessel that was discharging left too, but its cargo came in: it is not tonnes sailed.
+      removed.push({ ...p, likely: p.status === "berthed" && p.operation !== "discharge" ? "sailed" : "dropped_or_moved" });
       continue;
     }
     const ch: Record<string, [unknown, unknown]> = {};
