@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// PreToolUse(Bash|mcp__.*): local commands that reach production. wrangler is logged in on the machine, so these
+// PreToolUse(Bash|mcp__.*): local commands that reach production, and merging a PR. wrangler is logged in on the machine, so these
 // would deploy, and they have too many spellings for a deny rule. Denies with exit 2 and the reason on stderr.
 // Reads the hook JSON on stdin. Unreadable input is denied too.
 
@@ -28,8 +28,12 @@ function rule(raw) {
   // A command split over lines with a trailing backslash is one command; a leading backslash skips aliases.
   const command = raw.replace(/\\\r?\n/g, ' ').replace(/(^|[\s;&|(])\\(?=[a-zA-Z])/g, '$1');
   for (const seg of segments(command)) {
-    if (/(?:^|[\s/])wrangler(?:@\S*)?\s+(?:.*\s)?(?:deploy|publish|secret|delete)\b/.test(seg)) {
-      return 'Production: `wrangler deploy/publish/secret/delete` needs a person\'s yes, every time.';
+    if (/(?:^|[\s/])wrangler(?:@\S*)?\s+(?:.*\s)?(?:deploy|publish|secret|delete|rollback)\b/.test(seg)) {
+      return 'Production: `wrangler deploy/publish/secret/delete/rollback` needs a person\'s yes, every time.';
+    }
+    // These act on Cloudflare whatever the flags: D1 time travel, R2 buckets, KV namespaces.
+    if (/(?:^|[\s/])wrangler(?:@\S*)?\s+(?:.*\s)?(?:d1\s+time-travel|r2\s+bucket|kv(?::|\s+)namespace)\s+(?:.*\s)?(?:restore|create|update|set|add|remove|rename|put|enable|disable)\b/.test(seg)) {
+      return 'Production: this wrangler command changes a production database, bucket or namespace and needs a person\'s yes, every time.';
     }
     if (/(?:^|[\s/])wrangler(?:@\S*)?\s+(?:.*\s)?d1\s+(?:migrations\s+apply|execute)\b(?=.*\s--remote\b)/.test(seg)) {
       return 'Production: `wrangler d1 ... --remote` writes the production database and needs a person\'s yes, every time.';
@@ -41,6 +45,12 @@ function rule(raw) {
         /(?:^|[\s/])(?:npm|pnpm|yarn|bun)\s(?:.*\s)?(?:run|run-script|rum|urn)\s+(?:.*\s)?(?:deploy|cron:deploy)(?:\s|$)/.test(seg) ||
         /(?:^|[\s/])node(?:\s+-\S+)*\s+--run\s+(?:-\S+\s+)*(?:deploy|cron:deploy)\b/.test(seg)) {
       return 'Production: `npm run deploy` / `cron:deploy` runs wrangler deploy and needs a person\'s yes, every time.';
+    }
+    // Merging: `gh pr merge`, or the API (REST pulls/<n>/merge, GraphQL mergePullRequest / enablePullRequestAutoMerge).
+    if (/(?:^|[\s/])gh\s+(?:-\S+\s+\S+\s+)*pr\s+merge\b/.test(seg) ||
+        /(?:^|[\s/])gh\s+(?:.*\s)?api\b.*(?:pulls\/[^/\s]+\/merge\b|mergePullRequest|enablePullRequestAutoMerge)/i.test(seg) ||
+        /(?:^|[\s/])curl\b.*api\.github\.com\/repos\/.*\/pulls\/[^/\s]+\/merge\b/.test(seg)) {
+      return 'Agents never merge: a person merges in GitHub.';
     }
   }
   return null;

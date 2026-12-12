@@ -3,6 +3,14 @@
   "permissions": {
     "deny": [
       "Bash(gh pr merge:*)",
+      "Bash(gh api *pulls/*/merge*)",
+      "Bash(gh api *mergePullRequest*)",
+      "Edit(**/scripts/hooks/**)",
+      "Write(**/scripts/hooks/**)",
+      "Edit(**/.claude/settings.json)",
+      "Write(**/.claude/settings.json)",
+      "Edit(**/.claude/settings.local.json)",
+      "Write(**/.claude/settings.local.json)",
       "Bash(npm run deploy:*)",
       "Bash(npm run cron:deploy:*)",
       "Bash(wrangler deploy:*)",

@@ -36,6 +36,25 @@ test('denied', () => {
     'npm --prefix . run deploy',
     'npx wrangler kv key put k v --binding SESSIONS --remote',
     'npx wrangler r2 object put grain-lineups-raw/x --file x --remote',
+    'npx wrangler rollback',
+    'npx wrangler rollback 1a2b3c -c wrangler.cron.jsonc',
+    'npx wrangler d1 time-travel restore grain_lineups --timestamp 2026-12-01T00:00:00Z',
+    'npx wrangler r2 bucket create grain-lineups-raw',
+    'npx wrangler r2 bucket lifecycle add grain-lineups-raw',
+    'npx wrangler kv namespace rename OAUTH_KV x',
+    'npx wrangler kv namespace create OAUTH_KV',
+    'gh pr merge 11 --squash',
+    'gh pr merge',
+    'cd sub && gh pr merge 11',
+    'gh -R JoanDuarte/grain-lineups pr merge 11',
+    // Any call to the merge endpoint, whatever the method spelling (-X PUT, --method=PUT, fields that imply a write).
+    'gh api -X PUT repos/JoanDuarte/grain-lineups/pulls/11/merge',
+    'gh api --method=PUT /repos/JoanDuarte/grain-lineups/pulls/11/merge -f merge_method=squash',
+    'gh api repos/{owner}/{repo}/pulls/11/merge -X PUT',
+    'gh api repos/JoanDuarte/grain-lineups/pulls/11/merge',
+    'gh api graphql -f query="mutation { mergePullRequest(input: {pullRequestId: \\"x\\"}) { clientMutationId } }"',
+    'gh api graphql -f query=@q.graphql -F x=enablePullRequestAutoMerge',
+    'curl -X PUT -H "Authorization: token $T" https://api.github.com/repos/JoanDuarte/grain-lineups/pulls/11/merge',
   ];
   for (const command of cases) assert.ok(decide(bash(command)), `should deny: ${command}`);
   for (const name of ['mcp__plugin_cloudflare_cloudflare__execute', 'mcp__plugin_cloudflare_cloudflare__d1_database_query',
@@ -62,6 +81,13 @@ test('allowed', () => {
     'bun run check',
     'npm --prefix . run check',
     'npm run check -- --reporter deployment',
+    'npx wrangler d1 time-travel info grain_lineups',
+    'npx wrangler r2 bucket list',
+    'npx wrangler kv namespace list',
+    'gh pr view 11 --json mergeable,mergeStateStatus',
+    'gh pr list --state merged',
+    'gh pr create --title "Fix the merge of cargo rows" --body-file body.md',
+    'gh api repos/JoanDuarte/grain-lineups/pulls/11',
   ];
   for (const command of cases) assert.equal(decide(bash(command)), null, `should allow: ${command}`);
   // Only the Cloudflare server reaches this repo's production; other MCP tools pass.
