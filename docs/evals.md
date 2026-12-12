@@ -49,13 +49,13 @@ The script reaches the models through headless Claude Code (`claude -p`), so it 
 ```sh
 node scripts/build-golden.ts                  # recompute evals/golden.json from the circulars
 npx vitest run test/eval.test.ts              # the code half: fact sheets against the expected answers, and the graders
-node scripts/eval.ts smoke                    # 5 cases with production's model; exit 1 under 4 correct
-node scripts/eval.ts run --models claude-haiku-5-5,claude-sonnet-5-5,claude-opus-5-5 --reps 2   # every case; resumes where it stopped
-node scripts/eval.ts calibrate                # the judge on the notes with a known answer
+EVAL_MAX_CALLS=15 node scripts/eval.ts smoke    # 5 cases with production's model; exit 1 under 4 correct
+EVAL_MAX_CALLS=300 node scripts/eval.ts run --models claude-haiku-5-5,claude-sonnet-5-5,claude-opus-5-5 --reps 2   # every case; resumes where it stopped
+EVAL_MAX_CALLS=30 node scripts/eval.ts calibrate   # the judge on the notes with a known answer
 node scripts/eval.ts report                   # the table below, from evals/results/runs.jsonl
 ```
 
-A full run of one model is 48 notes and about 100 calls. Set `EVAL_LEDGER` (a file) and `EVAL_MAX_CALLS` to cap the calls of a job. Every note written, with its checks, the judge's explanation and the tokens, is kept in [`evals/results/runs.jsonl`](../evals/results/runs.jsonl).
+`run`, `smoke` and `calibrate` refuse to start without `EVAL_MAX_CALLS`, a positive whole number: every run spends the subscription, so agree the cap before it starts. A full run of one model is 48 notes and about 100 calls; a smoke run at most 15. With `EVAL_LEDGER` (a file) the cap spans several commands; without it, one. `report` calls no model and needs no cap. Every note written, with its checks, the judge's explanation and the tokens, is kept in [`evals/results/runs.jsonl`](../evals/results/runs.jsonl).
 
 ## Results
 
@@ -90,7 +90,7 @@ The smoke eval was tried both ways with production's model: with the prompt as i
 [`.github/workflows/eval.yml`](../.github/workflows/eval.yml) runs two checks on every pull request.
 
 - **`eval (code)`** runs the code half and checks that `evals/golden.json` is what the script computes. It calls no model. It is a required check on `main`.
-- **`eval (model smoke)`** runs `node scripts/eval.ts smoke` unless the pull request only touches the docs or the page: 5 cases, one of each kind (first edition, a mid-week edition, after the holidays, the southern ports with nothing waiting, the latest edition). It fails under 4 correct notes and comments the failing cases on the pull request. It needs the repository secret `CLAUDE_CODE_OAUTH_TOKEN`; without it the job says so in a comment and passes. Pull requests from forks get no secrets, so there it never runs.
+- **`eval (model smoke)`** runs `node scripts/eval.ts smoke` with `EVAL_MAX_CALLS=15` unless the pull request only touches the docs or the page: 5 cases, one of each kind (first edition, a mid-week edition, after the holidays, the southern ports with nothing waiting, the latest edition). It fails under 4 correct notes and comments the failing cases on the pull request. It needs the repository secret `CLAUDE_CODE_OAUTH_TOKEN`; without it the job says so in a comment and passes. Pull requests from forks get no secrets, so there it never runs.
 
 Until that secret is loaded, a pull request that breaks only the prompt merges green: the code check does not read the prompt. The model check has run on a laptop with the same script, not yet in CI.
 

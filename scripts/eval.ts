@@ -8,7 +8,8 @@
 //   node scripts/eval.ts calibrate                                                  the judge on notes whose answer is known
 //   node scripts/eval.ts report                                                     the table of models, from the stored runs
 //
-// EVAL_MAX_CALLS and EVAL_LEDGER (a file with one line per call made) cap the calls of a job that spans several commands.
+// EVAL_MAX_CALLS is required by run, smoke and calibrate: the most calls the job may make. With EVAL_LEDGER (a file
+// with one line per call made) the cap spans several commands; without it, this one.
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -41,12 +42,21 @@ interface Call extends Tokens { model: string; stop_reason: string }
 /** The job must stop: its call cap is reached, or the account's usage limit is (every further call would be refused). */
 class Stop extends Error {}
 
-function claude(args: string[], stdin: string): Promise<any> {
-  const ledger = process.env.EVAL_LEDGER, max = Number(process.env.EVAL_MAX_CALLS ?? Infinity);
-  if (ledger) {
-    if (lines(ledger).length >= max) throw new Stop(`call cap reached: ${max} calls in ${ledger}`);
-    appendFileSync(ledger, JSON.stringify({ at: new Date().toISOString(), model: args[args.indexOf("--model") + 1] }) + "\n");
+/** The calls a job may make. Required: every run spends the subscription, so its cap is agreed before it starts. */
+export function callCap(raw = process.env.EVAL_MAX_CALLS): number {
+  const n = Number(raw);
+  if (!raw?.trim() || !Number.isInteger(n) || n <= 0) {
+    throw new Error(`EVAL_MAX_CALLS must be a positive whole number (got ${JSON.stringify(raw ?? null)}). Agree a call cap before the run, e.g. EVAL_MAX_CALLS=15 node scripts/eval.ts smoke (docs/evals.md).`);
   }
+  return n;
+}
+
+let made = 0; // calls made by this process, when no EVAL_LEDGER counts them across commands
+function claude(args: string[], stdin: string): Promise<any> {
+  const ledger = process.env.EVAL_LEDGER, max = callCap();
+  if ((ledger ? lines(ledger).length : made) >= max) throw new Stop(`call cap reached: ${max} calls${ledger ? ` in ${ledger}` : ""}`);
+  made++;
+  if (ledger) appendFileSync(ledger, JSON.stringify({ at: new Date().toISOString(), model: args[args.indexOf("--model") + 1] }) + "\n");
   return new Promise((resolve, reject) => {
     // A neutral folder: no project instructions reach the model.
     const p = spawn("claude", args, { cwd: tmpdir(), timeout: 600_000 });
@@ -167,6 +177,8 @@ async function main() {
   const cases: Case[] = json("evals/cases.json").filter((c: Case) => !v.cases || v.cases.split(",").includes(c.id)), golden: { id: string; smoke: boolean; expected: Expected }[] = json("evals/golden.json").cases;
   const expected = (id: string) => golden.find((g) => g.id === id)!.expected;
   mkdirSync(dirname(v.out), { recursive: true });
+  // Every command but `report` calls the model: no cap, no start.
+  if (cmd === "run" || cmd === "smoke" || cmd === "calibrate") callCap();
 
   if (cmd === "run") {
     const key = (r: { case: string; model: string; rep: number; prompt: string; facts: string }) => [r.case, r.model, r.rep, r.prompt, r.facts].join("|");

@@ -74,6 +74,8 @@ jobs:
         continue-on-error: true
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # 5 notes, each at most two writer calls and one judge call.
+          EVAL_MAX_CALLS: 15
         run: node scripts/eval.ts smoke --summary smoke.md
       - name: Comment the result on the pull request
         if: steps.scope.outputs.run
