@@ -6,3 +6,5 @@ Commands: `npm run lint` · `npm run typecheck` · `npm test` · all of them plu
 - If the weekly note fails the number check, fix the prompt or the facts, never loosen the validator to make it pass.
 
 Production (Cloudflare deploy, secrets, the weekly cron) needs a person's yes, every time.
+
+Agents never merge. A person merges in GitHub.
