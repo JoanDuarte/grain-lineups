@@ -6,6 +6,16 @@ import { resolve } from 'node:path';
 
 const MAIN = /^(?:main|master)$/;
 const MCP_DENY = /deploy|delete|apply|submit|buy|send|trash/i;
+// Cloudflare's MCP server (mcp__plugin_cloudflare_cloudflare__*, or mcp__cloudflare__*) can write production through
+// tools whose names avoid those words (execute, d1_database_query, worker_put...). There only reads are allowed.
+const CLOUDFLARE_SERVER = /cloudflare/i;
+const READ_WORDS = new Set(['list', 'get', 'search', 'read', 'describe']);
+const WRITE_WORDS = /^(?:put|post|patch|update|create|add|set|write|upload|edit|execute|exec|run|delete|remove|purge|deploy|apply|migrate|rollback|send|trash|submit|buy)$/;
+function cloudflareReads(tool) {
+  const words = tool.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const reads = words.some((w) => READ_WORDS.has(w)) || (words.includes('docs') && words.includes('query'));
+  return reads && !words.some((w) => WRITE_WORDS.test(w));
+}
 // git's global options, which come before the subcommand: -C dir, -c k=v, --git-dir x, -p, --no-pager...
 const GIT = String.raw`(?:^|[\s/])git((?:\s+(?:-[Cc]\s+\S+|--(?:git-dir|work-tree|namespace|exec-path|config-env)(?:=\S+|\s+\S+)|-[a-zA-Z]+|--[\w-]+(?:=\S+)?))*)\s+`;
 // git accepts any unambiguous prefix of a long option: `--no-veri`, `--al`, `--mirr`, `--bra`.
@@ -31,15 +41,17 @@ function checkPush(args, branch) {
     flags.some((f) => f === '--force' || /^-[a-zA-Z]*f/.test(f));
   if (forced) return 'No force push from an agent (--force-with-lease is allowed on a non-main branch).';
   if (flags.some((f) => PUSHES_ALL.some((is) => is(f)))) return 'No `git push --all/--mirror/--branches`: it pushes main.';
-  const targets = refspecs.length ? refspecs.map((r) => r.replace(/^\+/, '').split(':').pop().replace(/^refs\/heads\//, ''))
+  const targets = refspecs.length ? refspecs.map((r) => r.replace(/^\+/, '').split(':').pop().replace(/^(?:refs\/)?heads\//, ''))
     : [branch];
-  if (targets.some((t) => MAIN.test(t) || (t === 'HEAD' && MAIN.test(branch)))) {
+  if (targets.some((t) => MAIN.test(t) || ((t === 'HEAD' || t === '@') && MAIN.test(branch)))) {
     return 'Never push to main/master: open a pull request from a branch.';
   }
   return null;
 }
 
-function rule(command, cwd, branchOf) {
+function rule(raw, cwd, branchOf) {
+  // A command split over lines with a trailing backslash is one command; `\git` runs git without aliases.
+  const command = raw.replace(/\\\r?\n/g, ' ').replace(/(^|[\s;&|(])\\(?=[a-zA-Z])/g, '$1');
   if (command.replace(/["'`=]/g, ' ').split(/\s+/).some(SKIPS_HOOKS)) return 'Do not skip git hooks (--no-verify).';
   // `git -c core.hooksPath=...` or `git config core.hooksPath ...` points git at other hooks (or none).
   if (/\bcore\.hookspath\b/i.test(command)) return 'Do not skip git hooks (core.hooksPath).';
@@ -56,7 +68,11 @@ function rule(command, cwd, branchOf) {
     if (/(?:^|[\s/])wrangler(?:@\S*)?\s+(?:.*\s)?d1\s+(?:migrations\s+apply|execute)\b(?=.*\s--remote\b)/.test(seg)) {
       return 'Production: `wrangler d1 ... --remote` writes the production database and needs a person\'s yes, every time.';
     }
-    if (/(?:^|[\s/])(?:(?:npm|pnpm|yarn)(?:\s+-\S+)*(?:\s+(?:run|run-script|rum|urn))?|node(?:\s+-\S+)*\s+--run(?==))(?:\s+-\S+)*[\s=]+(?:deploy|cron:deploy)\b/.test(seg) ||
+    if (/(?:^|[\s/])wrangler(?:@\S*)?\s+(?:.*\s)?(?:kv(?::\w+)?|r2)\s(?=.*\s--remote\b)/.test(seg)) {
+      return 'Production: `wrangler kv/r2 ... --remote` touches production storage and needs a person\'s yes, every time.';
+    }
+    if (/(?:^|[\s/])(?:(?:npm|pnpm|yarn|bun)(?:\s+-\S+)*(?:\s+(?:run|run-script|rum|urn))?|node(?:\s+-\S+)*\s+--run(?==))(?:\s+-\S+)*[\s=]+(?:deploy|cron:deploy)\b/.test(seg) ||
+        /(?:^|[\s/])(?:npm|pnpm|yarn|bun)\s(?:.*\s)?(?:run|run-script|rum|urn)\s+(?:.*\s)?(?:deploy|cron:deploy)(?:\s|$)/.test(seg) ||
         /(?:^|[\s/])node(?:\s+-\S+)*\s+--run\s+(?:-\S+\s+)*(?:deploy|cron:deploy)\b/.test(seg)) {
       return 'Production: `npm run deploy` / `cron:deploy` runs wrangler deploy and needs a person\'s yes, every time.';
     }
@@ -74,7 +90,12 @@ function rule(command, cwd, branchOf) {
 export function decide(input, branchOf = currentBranch) {
   const tool = input.tool_name ?? '';
   if (tool.startsWith('mcp__')) {
-    return MCP_DENY.test(tool.split('__').slice(2).join('__')) ? `MCP tool ${tool} can deploy, delete, apply, submit, buy, send or trash: that needs a person's yes.` : null;
+    const [, server = '', ...rest] = tool.split('__');
+    const name = rest.join('__');
+    if (CLOUDFLARE_SERVER.test(server)) {
+      return cloudflareReads(name) ? null : `Cloudflare MCP tool ${tool} is not a read (list, get, search, read, describe, docs): writes to Cloudflare need a person's yes.`;
+    }
+    return MCP_DENY.test(name) ? `MCP tool ${tool} can deploy, delete, apply, submit, buy, send or trash: that needs a person's yes.` : null;
   }
   if (tool !== 'Bash') return null;
   const reason = rule(input.tool_input?.command ?? '', input.cwd || process.cwd(), branchOf);

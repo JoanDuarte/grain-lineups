@@ -67,10 +67,24 @@ test('denied', () => {
     ['env X=1 npm run deploy', 'feature'],
     ['npm test && npx wrangler deploy', 'feature'],
     ['bash -c "git push origin main"', 'feature'],
+    ['git push \\\n  origin main', 'feature'],
+    ['git push \\\n  --force origin feature-x', 'feature'],
+    ['npx wrangler \\\n  deploy', 'feature'],
+    ['git push origin @', 'main'],
+    ['git push origin HEAD:heads/main', 'feature'],
+    ['git push origin HEAD:refs/heads/main', 'feature'],
+    ['\\git push origin main', 'feature'],
+    ['bun run deploy', 'feature'],
+    ['npm --prefix . run deploy', 'feature'],
+    ['npx wrangler kv key put k v --binding SESSIONS --remote', 'feature'],
+    ['npx wrangler r2 object put grain-lineups-raw/x --file x --remote', 'feature'],
   ];
   for (const [command, branch] of cases) assert.ok(decide(bash(command), on(branch)), `should deny: ${command} on ${branch}`);
   for (const name of ['mcp__cf__workers_deploy', 'mcp__x__delete_artifact', 'mcp__plugin_y__apply_migration', 'mcp__z__submit_form',
-    'mcp__s__buy', 'mcp__claude_ai_Gmail__send_message', 'mcp__claude_ai_Google_Drive__trash_file', 'mcp__plugin_x_y__workers_delete'])
+    'mcp__s__buy', 'mcp__claude_ai_Gmail__send_message', 'mcp__claude_ai_Google_Drive__trash_file', 'mcp__plugin_x_y__workers_delete',
+    'mcp__plugin_cloudflare_cloudflare__execute', 'mcp__plugin_cloudflare_cloudflare__d1_database_query',
+    'mcp__plugin_cloudflare_cloudflare__kv_namespace_update', 'mcp__plugin_cloudflare_cloudflare__worker_put',
+    'mcp__plugin_cloudflare_cloudflare__secret_put', 'mcp__cloudflare__workers_get_and_update'])
     assert.ok(decide({ tool_name: name, tool_input: {} }), `should deny: ${name}`);
   assert.match(decide(bash('npm run deploy'), on('feature')), /--body-file/, 'deny message carries the hint');
 });
@@ -105,9 +119,18 @@ test('allowed', () => {
     'git commit --verbose -m x',
     'git -c user.name=x commit -m x',
     'npx wrangler deployments list && npx wrangler whoami',
+    'git push \\\n  origin feature',
+    'npx wrangler kv key list --binding SESSIONS --local',
+    'bun run check',
+    'npm --prefix . run check',
+    'npm run check -- --reporter deployment',
   ];
   for (const command of cases) assert.equal(decide(bash(command), on('feature')), null, `should allow: ${command}`);
   assert.equal(decide({ tool_name: 'mcp__x__list_artifacts', tool_input: {} }), null);
+  // Cloudflare: reads only.
+  for (const name of ['search', 'list_workers', 'workers_list', 'kv_namespace_get', 'r2_bucket_get', 'd1_databases_list',
+    'search_cloudflare_documentation', 'docs_query', 'describe_worker', 'read_logs'])
+    assert.equal(decide({ tool_name: `mcp__plugin_cloudflare_cloudflare__${name}`, tool_input: {} }), null, `should allow: ${name}`);
   // The server name does not count: only the tool part after it.
   assert.equal(decide({ tool_name: 'mcp__sendgrid_apply__list_lists', tool_input: {} }), null);
   assert.equal(decide({ tool_name: 'Read', tool_input: {} }), null);
