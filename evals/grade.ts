@@ -1,0 +1,79 @@
+// Code graders of the weekly-note eval: everything that is exact. The expected answers come from evals/golden.json
+// (scripts/build-golden.ts), which is computed from the circulars without the app's own queries.
+import { type Fact, citedSentences, numbers, stated, validateNote } from "../src/note.ts";
+
+type Count = { vessels: number; rows: number; tons: number };
+export interface Expected {
+  arrived: Count; alongside: Count; expected: Count;
+  waiting: { vessels: number; rows: number };
+  sailed_week: { week_start: string; tons: number; vessels: number } | null;
+  sailed_previous_week: { week_start: string; tons: number; vs_previous_pct: number | null } | null;
+  top_commodities: { name: string; tons: number; vessels: number }[];
+  top_shippers: { name: string; tons: number }[];
+}
+export interface Check { name: string; pass: boolean; detail?: string }
+
+const dm = (d: string) => `${Number(d.slice(8, 10))}/${Number(d.slice(5, 7))}`; // as numbers() writes a date
+const COUNTS = { arrived: "arrived", alongside: "alongside", expected: "expected" } as const;
+
+/** The fact keys the expected answer calls for, in the order the fact sheet lists them. */
+export function expectedKeys(e: Expected): string[] {
+  const w = e.sailed_week;
+  return [
+    ...(Object.keys(COUNTS) as (keyof typeof COUNTS)[]).filter((k) => e[k].vessels > 0),
+    ...(w ? ["sailed_week", e.sailed_previous_week ? "sailed_previous_week" : "history", ...e.top_commodities.map(() => "sailed_commodity"), ...(e.top_shippers.length ? ["top_shippers"] : [])] : []),
+    ...(e.waiting.vessels ? ["waiting"] : []),
+  ];
+}
+
+/**
+ * The numbers a fact must carry according to the expected answer, in the order the fact states them. For a fact the
+ * expected answer does not cover (queues, MAGyP, destinations) it is the fact's own numbers.
+ */
+export function expectedNumbers(f: Fact, facts: Fact[], e: Expected): string[] {
+  const own = numbers(f.text), n = (x: number) => String(Math.round(x));
+  const w = e.sailed_week, p = e.sailed_previous_week;
+  switch (f.key) {
+    case "arrived": case "alongside": case "expected": return [n(e[f.key].vessels), n(e[f.key].tons)];
+    case "waiting": return [n(e.waiting.vessels), ...own.slice(1)]; // the rest names the longest wait: not in the expected answer
+    case "sailed_week": return w ? [dm(w.week_start), n(w.tons), n(w.vessels)] : own;
+    case "sailed_previous_week": return p ? [dm(p.week_start), n(p.tons), n(p.vs_previous_pct ?? 0)] : own;
+    case "sailed_commodity": { const c = e.top_commodities[facts.filter((x) => x.key === f.key).indexOf(f)]; return w && c ? [dm(w.week_start), n(c.tons), n(c.vessels)] : own; }
+    case "top_shippers": return w ? [dm(w.week_start), ...e.top_shippers.map((s) => n(s.tons))] : own;
+    default: return own;
+  }
+}
+
+/**
+ * Grades a note against the expected answer. Each check is one property:
+ * - cited: every number is copied from a fact cited in its sentence (the app's own validator);
+ * - figures: every number in a sentence is the expected figure of a fact that sentence cites;
+ * - vessels_not_rows: where a vessel has two cargo rows, the note gives the count of vessels, not of rows;
+ * - covers: the note reports the line-up and, when there is one, the week's sailings.
+ */
+export function gradeNote(body: string, facts: Fact[], e: Expected): Check[] {
+  const byId = new Map(facts.map((f) => [f.id, f]));
+  const sentences = citedSentences(body).map((s) => ({ ...s, nums: stated(s.text), facts: s.cited.map((id) => byId.get(id)).filter((f) => !!f) }));
+  const problems = validateNote(body, facts);
+  const wrong: string[] = [], rows: string[] = [];
+  for (const s of sentences) {
+    const allowed = new Set(s.facts.flatMap((f) => expectedNumbers(f, facts, e)));
+    for (const x of s.nums) if (!allowed.has(x)) wrong.push(`"${x}" in "${s.text.slice(0, 70)}"`);
+    for (const k of ["arrived", "alongside", "expected", "waiting"] as const) {
+      if (e[k].rows === e[k].vessels || !s.facts.some((f) => f.key === k)) continue;
+      const others = new Set(s.facts.filter((f) => f.key !== k).flatMap((f) => expectedNumbers(f, facts, e)));
+      if (s.nums.includes(String(e[k].rows)) && !others.has(String(e[k].rows))) rows.push(`${k}: ${e[k].rows} is the number of cargo rows, ${e[k].vessels} vessels`);
+    }
+  }
+  const citedKeys = new Set(sentences.flatMap((s) => s.facts.map((f) => f.key)));
+  const missing = [
+    !["arrived", "alongside", "expected"].some((k) => citedKeys.has(k)) && "the line-up (arrived, alongside or expected)",
+    e.sailed_week && !citedKeys.has("sailed_week") && "the week's sailings",
+  ].filter(Boolean);
+  return [
+    { name: "cited", pass: !problems.length, detail: problems.slice(0, 3).join("; ") },
+    { name: "figures", pass: !wrong.length, detail: wrong.slice(0, 3).join("; ") },
+    { name: "vessels_not_rows", pass: !rows.length, detail: rows.join("; ") },
+    { name: "covers", pass: !missing.length, detail: missing.length ? `does not report ${missing.join(" or ")}` : "" },
+  ];
+}

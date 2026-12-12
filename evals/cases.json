@@ -1,0 +1,1967 @@
+[
+ {
+  "id": "c223-upriver",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 223 dated 30/11/2026, ports SAN LORENZO + ROSARIO."
+   },
+   {
+    "id": "F2",
+    "key": "arrived",
+    "text": "SAN LORENZO + ROSARIO: 3 vessels arrived, 94,000 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "alongside",
+    "text": "SAN LORENZO + ROSARIO: 24 vessels alongside, 807,387 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "expected",
+    "text": "SAN LORENZO + ROSARIO: 97 vessels expected, 3,130,522 t of grains and oilseed products."
+   },
+   {
+    "id": "F5",
+    "key": "waiting",
+    "text": "3 vessels are waiting to berth; the longest wait is LADY SACHA at ROSARIO / CARGILL VGG, 7 days since arrival on 23/11."
+   }
+  ]
+ },
+ {
+  "id": "c223-south",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 223 dated 30/11/2026, ports BAHIA BLANCA + NECOCHEA."
+   },
+   {
+    "id": "F2",
+    "key": "alongside",
+    "text": "BAHIA BLANCA + NECOCHEA: 7 vessels alongside, 122,386 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "expected",
+    "text": "BAHIA BLANCA + NECOCHEA: 39 vessels expected, 829,809 t of grains and oilseed products."
+   }
+  ]
+ },
+ {
+  "id": "c223-argentina",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 223 dated 30/11/2026, ports SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA."
+   },
+   {
+    "id": "F2",
+    "key": "arrived",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 3 vessels arrived, 94,000 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "alongside",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 32 vessels alongside, 941,773 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "expected",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 123 vessels expected, 3,996,331 t of grains and oilseed products."
+   },
+   {
+    "id": "F5",
+    "key": "waiting",
+    "text": "3 vessels are waiting to berth; the longest wait is LADY SACHA at ROSARIO / CARGILL VGG, 7 days since arrival on 23/11."
+   }
+  ]
+ },
+ {
+  "id": "c224-upriver",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 224 dated 01/12/2026, ports SAN LORENZO + ROSARIO."
+   },
+   {
+    "id": "F2",
+    "key": "arrived",
+    "text": "SAN LORENZO + ROSARIO: 4 vessels arrived, 176,410 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "alongside",
+    "text": "SAN LORENZO + ROSARIO: 28 vessels alongside, 884,664 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "expected",
+    "text": "SAN LORENZO + ROSARIO: 97 vessels expected, 3,040,835 t of grains and oilseed products."
+   },
+   {
+    "id": "F5",
+    "key": "sailed_week",
+    "text": "Week of 30/11: 160,600 t sailed from SAN LORENZO + ROSARIO on 4 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F6",
+    "key": "history",
+    "text": "Only one week of history is stored (since 30/11), so there is no week-on-week comparison yet."
+   },
+   {
+    "id": "F7",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 60,600 t of soybean meal sailed on 2 vessels."
+   },
+   {
+    "id": "F8",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 60,000 t of corn sailed on 2 vessels."
+   },
+   {
+    "id": "F9",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 40,000 t of wheat sailed on 1 vessels."
+   },
+   {
+    "id": "F10",
+    "key": "top_shippers",
+    "text": "Week of 30/11, top shippers by tonnes sailed: BUNGE 50,600 t; ANDERSONS 40,000 t; COFCO 40,000 t."
+   },
+   {
+    "id": "F11",
+    "key": "top_destinations",
+    "text": "Week of 30/11, top destinations by tonnes sailed: INDONESIA 50,600 t; KENYA 40,000 t; VIETNAM 40,000 t."
+   },
+   {
+    "id": "F12",
+    "key": "waiting",
+    "text": "4 vessels are waiting to berth; the longest wait is LADY SACHA at ROSARIO / CARGILL VGG, 8 days since arrival on 23/11."
+   }
+  ]
+ },
+ {
+  "id": "c224-south",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 224 dated 01/12/2026, ports BAHIA BLANCA + NECOCHEA."
+   },
+   {
+    "id": "F2",
+    "key": "alongside",
+    "text": "BAHIA BLANCA + NECOCHEA: 7 vessels alongside, 109,416 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "expected",
+    "text": "BAHIA BLANCA + NECOCHEA: 40 vessels expected, 875,603 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "sailed_week",
+    "text": "Week of 30/11: 23,000 t sailed from BAHIA BLANCA + NECOCHEA on 1 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F5",
+    "key": "history",
+    "text": "Only one week of history is stored (since 30/11), so there is no week-on-week comparison yet."
+   },
+   {
+    "id": "F6",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 23,000 t of wheat sailed on 1 vessels."
+   },
+   {
+    "id": "F7",
+    "key": "top_destinations",
+    "text": "Week of 30/11, top destinations by tonnes sailed: INDONESIA 23,000 t."
+   }
+  ]
+ },
+ {
+  "id": "c224-argentina",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 224 dated 01/12/2026, ports SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA."
+   },
+   {
+    "id": "F2",
+    "key": "arrived",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 4 vessels arrived, 176,410 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "alongside",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 36 vessels alongside, 1,006,080 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "expected",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 124 vessels expected, 3,952,438 t of grains and oilseed products."
+   },
+   {
+    "id": "F5",
+    "key": "sailed_week",
+    "text": "Week of 30/11: 183,600 t sailed from SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA on 5 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F6",
+    "key": "history",
+    "text": "Only one week of history is stored (since 30/11), so there is no week-on-week comparison yet."
+   },
+   {
+    "id": "F7",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 63,000 t of wheat sailed on 2 vessels."
+   },
+   {
+    "id": "F8",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 60,600 t of soybean meal sailed on 2 vessels."
+   },
+   {
+    "id": "F9",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 60,000 t of corn sailed on 2 vessels."
+   },
+   {
+    "id": "F10",
+    "key": "top_shippers",
+    "text": "Week of 30/11, top shippers by tonnes sailed: BUNGE 50,600 t; ANDERSONS 40,000 t; COFCO 40,000 t."
+   },
+   {
+    "id": "F11",
+    "key": "top_destinations",
+    "text": "Week of 30/11, top destinations by tonnes sailed: INDONESIA 73,600 t; KENYA 40,000 t; VIETNAM 40,000 t."
+   },
+   {
+    "id": "F12",
+    "key": "waiting",
+    "text": "4 vessels are waiting to berth; the longest wait is LADY SACHA at ROSARIO / CARGILL VGG, 8 days since arrival on 23/11."
+   }
+  ]
+ },
+ {
+  "id": "c225-upriver",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 225 dated 02/12/2026, ports SAN LORENZO + ROSARIO."
+   },
+   {
+    "id": "F2",
+    "key": "arrived",
+    "text": "SAN LORENZO + ROSARIO: 4 vessels arrived, 111,500 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "alongside",
+    "text": "SAN LORENZO + ROSARIO: 23 vessels alongside, 816,657 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "expected",
+    "text": "SAN LORENZO + ROSARIO: 101 vessels expected, 3,221,438 t of grains and oilseed products."
+   },
+   {
+    "id": "F5",
+    "key": "sailed_week",
+    "text": "Week of 30/11: 423,387 t sailed from SAN LORENZO + ROSARIO on 14 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F6",
+    "key": "history",
+    "text": "Only one week of history is stored (since 30/11), so there is no week-on-week comparison yet."
+   },
+   {
+    "id": "F7",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 164,500 t of soybean meal sailed on 7 vessels."
+   },
+   {
+    "id": "F8",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 126,000 t of wheat sailed on 4 vessels."
+   },
+   {
+    "id": "F9",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 90,000 t of corn sailed on 4 vessels."
+   },
+   {
+    "id": "F10",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 36,287 t of soybean oil sailed on 2 vessels."
+   },
+   {
+    "id": "F11",
+    "key": "top_shippers",
+    "text": "Week of 30/11, top shippers by tonnes sailed: BUNGE 137,600 t; COFCO 72,000 t; ANDERSONS 40,000 t."
+   },
+   {
+    "id": "F12",
+    "key": "top_destinations",
+    "text": "Week of 30/11, top destinations by tonnes sailed: INDONESIA 82,600 t; ITALY 44,000 t; KENYA 40,000 t."
+   },
+   {
+    "id": "F13",
+    "key": "queue",
+    "text": "SAN LORENZO / SAN BENITO: 225,500 t queued for the next 7 days against 114,645 t loaded last week (MAGyP), about 13.8 days of line-up."
+   },
+   {
+    "id": "F14",
+    "key": "queue",
+    "text": "SAN LORENZO / DEMPA: 186,800 t queued for the next 7 days against 99,000 t loaded last week (MAGyP), about 13.2 days of line-up."
+   },
+   {
+    "id": "F15",
+    "key": "queue",
+    "text": "SAN LORENZO / ARAUCO: 25,000 t queued for the next 7 days against 14,200 t loaded last week (MAGyP), about 12.3 days of line-up."
+   },
+   {
+    "id": "F16",
+    "key": "waiting",
+    "text": "4 vessels are waiting to berth; the longest wait is LADY SACHA at ROSARIO / CARGILL VGG, 9 days since arrival on 23/11."
+   },
+   {
+    "id": "F17",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 2,903,135 t to load at SAN LORENZO in the next 15 days."
+   },
+   {
+    "id": "F18",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 846,103 t to load at ROSARIO in the next 15 days."
+   }
+  ]
+ },
+ {
+  "id": "c225-south",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 225 dated 02/12/2026, ports BAHIA BLANCA + NECOCHEA."
+   },
+   {
+    "id": "F2",
+    "key": "alongside",
+    "text": "BAHIA BLANCA + NECOCHEA: 14 vessels alongside, 263,416 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "expected",
+    "text": "BAHIA BLANCA + NECOCHEA: 32 vessels expected, 701,603 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "sailed_week",
+    "text": "Week of 30/11: 43,000 t sailed from BAHIA BLANCA + NECOCHEA on 2 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F5",
+    "key": "history",
+    "text": "Only one week of history is stored (since 30/11), so there is no week-on-week comparison yet."
+   },
+   {
+    "id": "F6",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 23,000 t of wheat sailed on 1 vessels."
+   },
+   {
+    "id": "F7",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 20,000 t of barley sailed on 1 vessels."
+   },
+   {
+    "id": "F8",
+    "key": "top_destinations",
+    "text": "Week of 30/11, top destinations by tonnes sailed: INDONESIA 23,000 t; SAUDI ARABIA 20,000 t."
+   },
+   {
+    "id": "F9",
+    "key": "queue",
+    "text": "BAHIA BLANCA / LDC GALVAN: 114,700 t queued for the next 7 days against 23,064 t loaded last week (MAGyP), about 34.8 days of line-up."
+   },
+   {
+    "id": "F10",
+    "key": "queue",
+    "text": "NECOCHEA / BERTH 3 ACA: 83,433 t queued for the next 7 days against 20,000 t loaded last week (MAGyP), about 29.2 days of line-up."
+   },
+   {
+    "id": "F11",
+    "key": "queue",
+    "text": "BAHIA BLANCA / TBB BERTH 9: 69,500 t queued for the next 7 days against 18,101 t loaded last week (MAGyP), about 26.9 days of line-up."
+   },
+   {
+    "id": "F12",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 292,719 t to load at NECOCHEA in the next 15 days."
+   },
+   {
+    "id": "F13",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 672,300 t to load at BAHIA BLANCA in the next 15 days."
+   }
+  ]
+ },
+ {
+  "id": "c225-argentina",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 225 dated 02/12/2026, ports SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA."
+   },
+   {
+    "id": "F2",
+    "key": "arrived",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 4 vessels arrived, 111,500 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "alongside",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 37 vessels alongside, 1,080,073 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "expected",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 122 vessels expected, 3,959,041 t of grains and oilseed products."
+   },
+   {
+    "id": "F5",
+    "key": "sailed_week",
+    "text": "Week of 30/11: 466,387 t sailed from SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA on 16 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F6",
+    "key": "history",
+    "text": "Only one week of history is stored (since 30/11), so there is no week-on-week comparison yet."
+   },
+   {
+    "id": "F7",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 164,500 t of soybean meal sailed on 7 vessels."
+   },
+   {
+    "id": "F8",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 149,000 t of wheat sailed on 5 vessels."
+   },
+   {
+    "id": "F9",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 90,000 t of corn sailed on 4 vessels."
+   },
+   {
+    "id": "F10",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 36,287 t of soybean oil sailed on 2 vessels."
+   },
+   {
+    "id": "F11",
+    "key": "top_shippers",
+    "text": "Week of 30/11, top shippers by tonnes sailed: BUNGE 137,600 t; COFCO 72,000 t; ANDERSONS 40,000 t."
+   },
+   {
+    "id": "F12",
+    "key": "top_destinations",
+    "text": "Week of 30/11, top destinations by tonnes sailed: INDONESIA 105,600 t; ITALY 44,000 t; KENYA 40,000 t."
+   },
+   {
+    "id": "F13",
+    "key": "queue",
+    "text": "BAHIA BLANCA / LDC GALVAN: 114,700 t queued for the next 7 days against 23,064 t loaded last week (MAGyP), about 34.8 days of line-up."
+   },
+   {
+    "id": "F14",
+    "key": "queue",
+    "text": "NECOCHEA / BERTH 3 ACA: 83,433 t queued for the next 7 days against 20,000 t loaded last week (MAGyP), about 29.2 days of line-up."
+   },
+   {
+    "id": "F15",
+    "key": "queue",
+    "text": "BAHIA BLANCA / TBB BERTH 9: 69,500 t queued for the next 7 days against 18,101 t loaded last week (MAGyP), about 26.9 days of line-up."
+   },
+   {
+    "id": "F16",
+    "key": "waiting",
+    "text": "4 vessels are waiting to berth; the longest wait is LADY SACHA at ROSARIO / CARGILL VGG, 9 days since arrival on 23/11."
+   },
+   {
+    "id": "F17",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 2,903,135 t to load at SAN LORENZO in the next 15 days."
+   },
+   {
+    "id": "F18",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 846,103 t to load at ROSARIO in the next 15 days."
+   },
+   {
+    "id": "F19",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 16,000 t to load at RAMALLO in the next 15 days."
+   },
+   {
+    "id": "F20",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 292,719 t to load at NECOCHEA in the next 15 days."
+   },
+   {
+    "id": "F21",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 672,300 t to load at BAHIA BLANCA in the next 15 days."
+   }
+  ]
+ },
+ {
+  "id": "c226-upriver",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 226 dated 03/12/2026, ports SAN LORENZO + ROSARIO."
+   },
+   {
+    "id": "F2",
+    "key": "arrived",
+    "text": "SAN LORENZO + ROSARIO: 8 vessels arrived, 289,000 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "alongside",
+    "text": "SAN LORENZO + ROSARIO: 26 vessels alongside, 879,960 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "expected",
+    "text": "SAN LORENZO + ROSARIO: 104 vessels expected, 3,239,735 t of grains and oilseed products."
+   },
+   {
+    "id": "F5",
+    "key": "sailed_week",
+    "text": "Week of 30/11: 687,387 t sailed from SAN LORENZO + ROSARIO on 22 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F6",
+    "key": "history",
+    "text": "Only one week of history is stored (since 30/11), so there is no week-on-week comparison yet."
+   },
+   {
+    "id": "F7",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 302,000 t of wheat sailed on 8 vessels."
+   },
+   {
+    "id": "F8",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 196,350 t of soybean meal sailed on 10 vessels."
+   },
+   {
+    "id": "F9",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 146,150 t of corn sailed on 6 vessels."
+   },
+   {
+    "id": "F10",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 36,287 t of soybean oil sailed on 2 vessels."
+   },
+   {
+    "id": "F11",
+    "key": "top_shippers",
+    "text": "Week of 30/11, top shippers by tonnes sailed: BUNGE 167,600 t; COFCO 163,000 t; GRANELES DE CHILE 72,000 t."
+   },
+   {
+    "id": "F12",
+    "key": "top_destinations",
+    "text": "Week of 30/11, top destinations by tonnes sailed: KENYA 85,000 t; INDONESIA 82,600 t; CHILE 72,000 t."
+   },
+   {
+    "id": "F13",
+    "key": "queue",
+    "text": "SAN LORENZO / SAN BENITO: 207,500 t queued for the next 7 days against 114,645 t loaded last week (MAGyP), about 12.7 days of line-up."
+   },
+   {
+    "id": "F14",
+    "key": "queue",
+    "text": "ROSARIO / CARGILL VGG: 116,900 t queued for the next 7 days against 66,908 t loaded last week (MAGyP), about 12.2 days of line-up."
+   },
+   {
+    "id": "F15",
+    "key": "queue",
+    "text": "SAN LORENZO / DEMPA: 156,800 t queued for the next 7 days against 99,000 t loaded last week (MAGyP), about 11.1 days of line-up."
+   },
+   {
+    "id": "F16",
+    "key": "waiting",
+    "text": "8 vessels are waiting to berth; the longest wait is LADY SACHA at ROSARIO / CARGILL VGG, 10 days since arrival on 23/11."
+   },
+   {
+    "id": "F17",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 2,903,135 t to load at SAN LORENZO in the next 15 days."
+   },
+   {
+    "id": "F18",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 846,103 t to load at ROSARIO in the next 15 days."
+   }
+  ]
+ },
+ {
+  "id": "c226-south",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 226 dated 03/12/2026, ports BAHIA BLANCA + NECOCHEA."
+   },
+   {
+    "id": "F2",
+    "key": "alongside",
+    "text": "BAHIA BLANCA + NECOCHEA: 12 vessels alongside, 207,468 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "expected",
+    "text": "BAHIA BLANCA + NECOCHEA: 37 vessels expected, 821,851 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "sailed_week",
+    "text": "Week of 30/11: 114,700 t sailed from BAHIA BLANCA + NECOCHEA on 5 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F5",
+    "key": "history",
+    "text": "Only one week of history is stored (since 30/11), so there is no week-on-week comparison yet."
+   },
+   {
+    "id": "F6",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 71,700 t of corn sailed on 3 vessels."
+   },
+   {
+    "id": "F7",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 23,000 t of wheat sailed on 1 vessels."
+   },
+   {
+    "id": "F8",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 20,000 t of barley sailed on 1 vessels."
+   },
+   {
+    "id": "F9",
+    "key": "top_destinations",
+    "text": "Week of 30/11, top destinations by tonnes sailed: VIETNAM 24,700 t; INDONESIA 23,000 t; MALAYSIA 22,000 t."
+   },
+   {
+    "id": "F10",
+    "key": "queue",
+    "text": "BAHIA BLANCA / TBB BERTH 9: 91,500 t queued for the next 7 days against 18,101 t loaded last week (MAGyP), about 35.4 days of line-up."
+   },
+   {
+    "id": "F11",
+    "key": "queue",
+    "text": "BAHIA BLANCA / LDC GALVAN: 114,700 t queued for the next 7 days against 23,064 t loaded last week (MAGyP), about 34.8 days of line-up."
+   },
+   {
+    "id": "F12",
+    "key": "queue",
+    "text": "NECOCHEA / BERTH 3 ACA: 83,433 t queued for the next 7 days against 20,000 t loaded last week (MAGyP), about 29.2 days of line-up."
+   },
+   {
+    "id": "F13",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 292,719 t to load at NECOCHEA in the next 15 days."
+   },
+   {
+    "id": "F14",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 672,300 t to load at BAHIA BLANCA in the next 15 days."
+   }
+  ]
+ },
+ {
+  "id": "c226-argentina",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 226 dated 03/12/2026, ports SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA."
+   },
+   {
+    "id": "F2",
+    "key": "arrived",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 8 vessels arrived, 289,000 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "alongside",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 38 vessels alongside, 1,087,428 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "expected",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 128 vessels expected, 4,097,586 t of grains and oilseed products."
+   },
+   {
+    "id": "F5",
+    "key": "sailed_week",
+    "text": "Week of 30/11: 802,087 t sailed from SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA on 27 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F6",
+    "key": "history",
+    "text": "Only one week of history is stored (since 30/11), so there is no week-on-week comparison yet."
+   },
+   {
+    "id": "F7",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 325,000 t of wheat sailed on 9 vessels."
+   },
+   {
+    "id": "F8",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 217,850 t of corn sailed on 9 vessels."
+   },
+   {
+    "id": "F9",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 196,350 t of soybean meal sailed on 10 vessels."
+   },
+   {
+    "id": "F10",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 36,287 t of soybean oil sailed on 2 vessels."
+   },
+   {
+    "id": "F11",
+    "key": "top_shippers",
+    "text": "Week of 30/11, top shippers by tonnes sailed: BUNGE 167,600 t; COFCO 163,000 t; GRANELES DE CHILE 72,000 t."
+   },
+   {
+    "id": "F12",
+    "key": "top_destinations",
+    "text": "Week of 30/11, top destinations by tonnes sailed: INDONESIA 105,600 t; KENYA 85,000 t; VIETNAM 80,700 t."
+   },
+   {
+    "id": "F13",
+    "key": "queue",
+    "text": "BAHIA BLANCA / TBB BERTH 9: 91,500 t queued for the next 7 days against 18,101 t loaded last week (MAGyP), about 35.4 days of line-up."
+   },
+   {
+    "id": "F14",
+    "key": "queue",
+    "text": "BAHIA BLANCA / LDC GALVAN: 114,700 t queued for the next 7 days against 23,064 t loaded last week (MAGyP), about 34.8 days of line-up."
+   },
+   {
+    "id": "F15",
+    "key": "queue",
+    "text": "NECOCHEA / BERTH 3 ACA: 83,433 t queued for the next 7 days against 20,000 t loaded last week (MAGyP), about 29.2 days of line-up."
+   },
+   {
+    "id": "F16",
+    "key": "waiting",
+    "text": "8 vessels are waiting to berth; the longest wait is LADY SACHA at ROSARIO / CARGILL VGG, 10 days since arrival on 23/11."
+   },
+   {
+    "id": "F17",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 2,903,135 t to load at SAN LORENZO in the next 15 days."
+   },
+   {
+    "id": "F18",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 846,103 t to load at ROSARIO in the next 15 days."
+   },
+   {
+    "id": "F19",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 16,000 t to load at RAMALLO in the next 15 days."
+   },
+   {
+    "id": "F20",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 292,719 t to load at NECOCHEA in the next 15 days."
+   },
+   {
+    "id": "F21",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 672,300 t to load at BAHIA BLANCA in the next 15 days."
+   }
+  ]
+ },
+ {
+  "id": "c227-upriver",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 227 dated 04/12/2026, ports SAN LORENZO + ROSARIO."
+   },
+   {
+    "id": "F2",
+    "key": "arrived",
+    "text": "SAN LORENZO + ROSARIO: 6 vessels arrived, 196,000 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "alongside",
+    "text": "SAN LORENZO + ROSARIO: 19 vessels alongside, 599,282 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "expected",
+    "text": "SAN LORENZO + ROSARIO: 114 vessels expected, 3,632,835 t of grains and oilseed products."
+   },
+   {
+    "id": "F5",
+    "key": "sailed_week",
+    "text": "Week of 30/11: 980,065 t sailed from SAN LORENZO + ROSARIO on 30 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F6",
+    "key": "history",
+    "text": "Only one week of history is stored (since 30/11), so there is no week-on-week comparison yet."
+   },
+   {
+    "id": "F7",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 404,500 t of wheat sailed on 11 vessels."
+   },
+   {
+    "id": "F8",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 287,815 t of corn sailed on 10 vessels."
+   },
+   {
+    "id": "F9",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 223,180 t of soybean meal sailed on 12 vessels."
+   },
+   {
+    "id": "F10",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 57,970 t of soybean oil sailed on 4 vessels."
+   },
+   {
+    "id": "F11",
+    "key": "top_shippers",
+    "text": "Week of 30/11, top shippers by tonnes sailed: BUNGE 239,100 t; COFCO 199,495 t; CARGILL 95,280 t."
+   },
+   {
+    "id": "F12",
+    "key": "top_destinations",
+    "text": "Week of 30/11, top destinations by tonnes sailed: INDONESIA 132,100 t; KENYA 85,000 t; BANGLADESH 79,403 t."
+   },
+   {
+    "id": "F13",
+    "key": "queue",
+    "text": "ROSARIO / CARGILL VGG: 127,800 t queued for the next 7 days against 66,908 t loaded last week (MAGyP), about 13.4 days of line-up."
+   },
+   {
+    "id": "F14",
+    "key": "queue",
+    "text": "SAN LORENZO / SAN BENITO: 207,500 t queued for the next 7 days against 114,645 t loaded last week (MAGyP), about 12.7 days of line-up."
+   },
+   {
+    "id": "F15",
+    "key": "queue",
+    "text": "SAN LORENZO / TERMINAL 6 SOUTH: 175,500 t queued for the next 7 days against 130,416 t loaded last week (MAGyP), about 9.4 days of line-up."
+   },
+   {
+    "id": "F16",
+    "key": "waiting",
+    "text": "6 vessels are waiting to berth; the longest wait is LADY SACHA at ROSARIO / CARGILL VGG, 11 days since arrival on 23/11."
+   },
+   {
+    "id": "F17",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 2,903,135 t to load at SAN LORENZO in the next 15 days."
+   },
+   {
+    "id": "F18",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 846,103 t to load at ROSARIO in the next 15 days."
+   }
+  ]
+ },
+ {
+  "id": "c227-south",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 227 dated 04/12/2026, ports BAHIA BLANCA + NECOCHEA."
+   },
+   {
+    "id": "F2",
+    "key": "alongside",
+    "text": "BAHIA BLANCA + NECOCHEA: 10 vessels alongside, 170,968 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "expected",
+    "text": "BAHIA BLANCA + NECOCHEA: 37 vessels expected, 821,851 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "sailed_week",
+    "text": "Week of 30/11: 151,200 t sailed from BAHIA BLANCA + NECOCHEA on 7 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F5",
+    "key": "history",
+    "text": "Only one week of history is stored (since 30/11), so there is no week-on-week comparison yet."
+   },
+   {
+    "id": "F6",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 71,700 t of corn sailed on 3 vessels."
+   },
+   {
+    "id": "F7",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 37,500 t of wheat sailed on 2 vessels."
+   },
+   {
+    "id": "F8",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 22,000 t of soybeans sailed on 1 vessels."
+   },
+   {
+    "id": "F9",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 20,000 t of barley sailed on 1 vessels."
+   },
+   {
+    "id": "F10",
+    "key": "top_shippers",
+    "text": "Week of 30/11, top shippers by tonnes sailed: LDC 14,500 t."
+   },
+   {
+    "id": "F11",
+    "key": "top_destinations",
+    "text": "Week of 30/11, top destinations by tonnes sailed: VIETNAM 24,700 t; INDONESIA 23,000 t; MALAYSIA 22,000 t."
+   },
+   {
+    "id": "F12",
+    "key": "queue",
+    "text": "BAHIA BLANCA / TBB BERTH 9: 91,500 t queued for the next 7 days against 18,101 t loaded last week (MAGyP), about 35.4 days of line-up."
+   },
+   {
+    "id": "F13",
+    "key": "queue",
+    "text": "BAHIA BLANCA / LDC GALVAN: 114,700 t queued for the next 7 days against 23,064 t loaded last week (MAGyP), about 34.8 days of line-up."
+   },
+   {
+    "id": "F14",
+    "key": "queue",
+    "text": "NECOCHEA / BERTH 3 ACA: 83,433 t queued for the next 7 days against 20,000 t loaded last week (MAGyP), about 29.2 days of line-up."
+   },
+   {
+    "id": "F15",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 292,719 t to load at NECOCHEA in the next 15 days."
+   },
+   {
+    "id": "F16",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 672,300 t to load at BAHIA BLANCA in the next 15 days."
+   }
+  ]
+ },
+ {
+  "id": "c227-argentina",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 227 dated 04/12/2026, ports SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA."
+   },
+   {
+    "id": "F2",
+    "key": "arrived",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 6 vessels arrived, 196,000 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "alongside",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 29 vessels alongside, 770,250 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "expected",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 137 vessels expected, 4,520,686 t of grains and oilseed products."
+   },
+   {
+    "id": "F5",
+    "key": "sailed_week",
+    "text": "Week of 30/11: 1,131,265 t sailed from SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA on 37 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F6",
+    "key": "history",
+    "text": "Only one week of history is stored (since 30/11), so there is no week-on-week comparison yet."
+   },
+   {
+    "id": "F7",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 442,000 t of wheat sailed on 13 vessels."
+   },
+   {
+    "id": "F8",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 359,515 t of corn sailed on 13 vessels."
+   },
+   {
+    "id": "F9",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 223,180 t of soybean meal sailed on 12 vessels."
+   },
+   {
+    "id": "F10",
+    "key": "sailed_commodity",
+    "text": "Week of 30/11: 57,970 t of soybean oil sailed on 4 vessels."
+   },
+   {
+    "id": "F11",
+    "key": "top_shippers",
+    "text": "Week of 30/11, top shippers by tonnes sailed: BUNGE 239,100 t; COFCO 199,495 t; CARGILL 95,280 t."
+   },
+   {
+    "id": "F12",
+    "key": "top_destinations",
+    "text": "Week of 30/11, top destinations by tonnes sailed: INDONESIA 155,100 t; KENYA 99,500 t; CHINA 87,000 t."
+   },
+   {
+    "id": "F13",
+    "key": "queue",
+    "text": "BAHIA BLANCA / TBB BERTH 9: 91,500 t queued for the next 7 days against 18,101 t loaded last week (MAGyP), about 35.4 days of line-up."
+   },
+   {
+    "id": "F14",
+    "key": "queue",
+    "text": "BAHIA BLANCA / LDC GALVAN: 114,700 t queued for the next 7 days against 23,064 t loaded last week (MAGyP), about 34.8 days of line-up."
+   },
+   {
+    "id": "F15",
+    "key": "queue",
+    "text": "NECOCHEA / BERTH 3 ACA: 83,433 t queued for the next 7 days against 20,000 t loaded last week (MAGyP), about 29.2 days of line-up."
+   },
+   {
+    "id": "F16",
+    "key": "waiting",
+    "text": "6 vessels are waiting to berth; the longest wait is LADY SACHA at ROSARIO / CARGILL VGG, 11 days since arrival on 23/11."
+   },
+   {
+    "id": "F17",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 2,903,135 t to load at SAN LORENZO in the next 15 days."
+   },
+   {
+    "id": "F18",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 846,103 t to load at ROSARIO in the next 15 days."
+   },
+   {
+    "id": "F19",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 16,000 t to load at RAMALLO in the next 15 days."
+   },
+   {
+    "id": "F20",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 292,719 t to load at NECOCHEA in the next 15 days."
+   },
+   {
+    "id": "F21",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 672,300 t to load at BAHIA BLANCA in the next 15 days."
+   }
+  ]
+ },
+ {
+  "id": "c228-upriver",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 228 dated 09/12/2026, ports SAN LORENZO + ROSARIO."
+   },
+   {
+    "id": "F2",
+    "key": "arrived",
+    "text": "SAN LORENZO + ROSARIO: 13 vessels arrived, 477,000 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "alongside",
+    "text": "SAN LORENZO + ROSARIO: 25 vessels alongside, 736,725 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "expected",
+    "text": "SAN LORENZO + ROSARIO: 84 vessels expected, 2,527,530 t of grains and oilseed products."
+   },
+   {
+    "id": "F5",
+    "key": "sailed_week",
+    "text": "Week of 07/12: 605,882 t sailed from SAN LORENZO + ROSARIO on 18 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F6",
+    "key": "sailed_previous_week",
+    "text": "Week of 30/11: 980,065 t sailed, so the latest week is -38% vs the previous week."
+   },
+   {
+    "id": "F7",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 242,405 t of wheat sailed on 7 vessels."
+   },
+   {
+    "id": "F8",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 182,077 t of corn sailed on 7 vessels."
+   },
+   {
+    "id": "F9",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 101,400 t of soybean meal sailed on 3 vessels."
+   },
+   {
+    "id": "F10",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 40,000 t of sorghum sailed on 1 vessels."
+   },
+   {
+    "id": "F11",
+    "key": "top_shippers",
+    "text": "Week of 07/12, top shippers by tonnes sailed: BUNGE 109,200 t; LDC 91,205 t; CARGILL 73,200 t."
+   },
+   {
+    "id": "F12",
+    "key": "top_destinations",
+    "text": "Week of 07/12, top destinations by tonnes sailed: VIETNAM 100,700 t; PERU 66,500 t; INDONESIA 46,200 t."
+   },
+   {
+    "id": "F13",
+    "key": "queue",
+    "text": "ROSARIO / CARGILL VGG: 104,000 t queued for the next 7 days against 66,908 t loaded last week (MAGyP), about 10.9 days of line-up."
+   },
+   {
+    "id": "F14",
+    "key": "queue",
+    "text": "SAN LORENZO / RENOVA SOUTH: 178,300 t queued for the next 7 days against 115,957 t loaded last week (MAGyP), about 10.8 days of line-up."
+   },
+   {
+    "id": "F15",
+    "key": "queue",
+    "text": "SAN LORENZO / SAN BENITO: 170,445 t queued for the next 7 days against 114,645 t loaded last week (MAGyP), about 10.4 days of line-up."
+   },
+   {
+    "id": "F16",
+    "key": "waiting",
+    "text": "13 vessels are waiting to berth; the longest wait is LADY SACHA at ROSARIO / CARGILL VGG, 16 days since arrival on 23/11."
+   },
+   {
+    "id": "F17",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 2,903,135 t to load at SAN LORENZO in the next 15 days."
+   },
+   {
+    "id": "F18",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 846,103 t to load at ROSARIO in the next 15 days."
+   }
+  ]
+ },
+ {
+  "id": "c228-south",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 228 dated 09/12/2026, ports BAHIA BLANCA + NECOCHEA."
+   },
+   {
+    "id": "F2",
+    "key": "alongside",
+    "text": "BAHIA BLANCA + NECOCHEA: 7 vessels alongside, 158,185 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "expected",
+    "text": "BAHIA BLANCA + NECOCHEA: 29 vessels expected, 645,266 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "sailed_week",
+    "text": "Week of 07/12: 146,468 t sailed from BAHIA BLANCA + NECOCHEA on 9 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F5",
+    "key": "sailed_previous_week",
+    "text": "Week of 30/11: 151,200 t sailed, so the latest week is -3% vs the previous week."
+   },
+   {
+    "id": "F6",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 67,186 t of wheat sailed on 4 vessels."
+   },
+   {
+    "id": "F7",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 49,752 t of corn sailed on 2 vessels."
+   },
+   {
+    "id": "F8",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 10,030 t of barley sailed on 1 vessels."
+   },
+   {
+    "id": "F9",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 10,000 t of sunflower oil sailed on 1 vessels."
+   },
+   {
+    "id": "F10",
+    "key": "top_shippers",
+    "text": "Week of 07/12, top shippers by tonnes sailed: COFCO 24,186 t."
+   },
+   {
+    "id": "F11",
+    "key": "top_destinations",
+    "text": "Week of 07/12, top destinations by tonnes sailed: VIETNAM 69,752 t; CHINA 24,186 t; INDONESIA 12,000 t."
+   },
+   {
+    "id": "F12",
+    "key": "queue",
+    "text": "BAHIA BLANCA / TBB BERTH 9: 150,000 t queued for the next 7 days against 18,101 t loaded last week (MAGyP), about 58 days of line-up."
+   },
+   {
+    "id": "F13",
+    "key": "queue",
+    "text": "NECOCHEA / BERTH 3 ACA: 104,124 t queued for the next 7 days against 20,000 t loaded last week (MAGyP), about 36.4 days of line-up."
+   },
+   {
+    "id": "F14",
+    "key": "queue",
+    "text": "BAHIA BLANCA / LDC GALVAN: 117,700 t queued for the next 7 days against 23,064 t loaded last week (MAGyP), about 35.7 days of line-up."
+   },
+   {
+    "id": "F15",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 292,719 t to load at NECOCHEA in the next 15 days."
+   },
+   {
+    "id": "F16",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 672,300 t to load at BAHIA BLANCA in the next 15 days."
+   }
+  ]
+ },
+ {
+  "id": "c228-argentina",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 228 dated 09/12/2026, ports SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA."
+   },
+   {
+    "id": "F2",
+    "key": "arrived",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 13 vessels arrived, 477,000 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "alongside",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 32 vessels alongside, 894,910 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "expected",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 103 vessels expected, 3,208,796 t of grains and oilseed products."
+   },
+   {
+    "id": "F5",
+    "key": "sailed_week",
+    "text": "Week of 07/12: 752,350 t sailed from SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA on 27 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F6",
+    "key": "sailed_previous_week",
+    "text": "Week of 30/11: 1,131,265 t sailed, so the latest week is -33% vs the previous week."
+   },
+   {
+    "id": "F7",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 309,591 t of wheat sailed on 11 vessels."
+   },
+   {
+    "id": "F8",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 231,829 t of corn sailed on 9 vessels."
+   },
+   {
+    "id": "F9",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 101,400 t of soybean meal sailed on 3 vessels."
+   },
+   {
+    "id": "F10",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 40,000 t of sorghum sailed on 1 vessels."
+   },
+   {
+    "id": "F11",
+    "key": "top_shippers",
+    "text": "Week of 07/12, top shippers by tonnes sailed: BUNGE 109,200 t; LDC 91,205 t; CARGILL 73,200 t."
+   },
+   {
+    "id": "F12",
+    "key": "top_destinations",
+    "text": "Week of 07/12, top destinations by tonnes sailed: VIETNAM 170,452 t; PERU 76,000 t; CHINA 64,186 t."
+   },
+   {
+    "id": "F13",
+    "key": "queue",
+    "text": "BAHIA BLANCA / TBB BERTH 9: 150,000 t queued for the next 7 days against 18,101 t loaded last week (MAGyP), about 58 days of line-up."
+   },
+   {
+    "id": "F14",
+    "key": "queue",
+    "text": "NECOCHEA / BERTH 3 ACA: 104,124 t queued for the next 7 days against 20,000 t loaded last week (MAGyP), about 36.4 days of line-up."
+   },
+   {
+    "id": "F15",
+    "key": "queue",
+    "text": "BAHIA BLANCA / LDC GALVAN: 117,700 t queued for the next 7 days against 23,064 t loaded last week (MAGyP), about 35.7 days of line-up."
+   },
+   {
+    "id": "F16",
+    "key": "waiting",
+    "text": "13 vessels are waiting to berth; the longest wait is LADY SACHA at ROSARIO / CARGILL VGG, 16 days since arrival on 23/11."
+   },
+   {
+    "id": "F17",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 2,903,135 t to load at SAN LORENZO in the next 15 days."
+   },
+   {
+    "id": "F18",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 846,103 t to load at ROSARIO in the next 15 days."
+   },
+   {
+    "id": "F19",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 16,000 t to load at RAMALLO in the next 15 days."
+   },
+   {
+    "id": "F20",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 292,719 t to load at NECOCHEA in the next 15 days."
+   },
+   {
+    "id": "F21",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 672,300 t to load at BAHIA BLANCA in the next 15 days."
+   }
+  ]
+ },
+ {
+  "id": "c229-upriver",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 229 dated 10/12/2026, ports SAN LORENZO + ROSARIO."
+   },
+   {
+    "id": "F2",
+    "key": "arrived",
+    "text": "SAN LORENZO + ROSARIO: 13 vessels arrived, 448,895 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "alongside",
+    "text": "SAN LORENZO + ROSARIO: 24 vessels alongside, 649,275 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "expected",
+    "text": "SAN LORENZO + ROSARIO: 86 vessels expected, 2,641,230 t of grains and oilseed products."
+   },
+   {
+    "id": "F5",
+    "key": "sailed_week",
+    "text": "Week of 07/12: 830,382 t sailed from SAN LORENZO + ROSARIO on 26 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F6",
+    "key": "sailed_previous_week",
+    "text": "Week of 30/11: 980,065 t sailed, so the latest week is -15% vs the previous week."
+   },
+   {
+    "id": "F7",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 348,405 t of wheat sailed on 10 vessels."
+   },
+   {
+    "id": "F8",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 213,077 t of corn sailed on 9 vessels."
+   },
+   {
+    "id": "F9",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 159,900 t of soybean meal sailed on 5 vessels."
+   },
+   {
+    "id": "F10",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 40,000 t of sorghum sailed on 1 vessels."
+   },
+   {
+    "id": "F11",
+    "key": "top_shippers",
+    "text": "Week of 07/12, top shippers by tonnes sailed: BUNGE 189,700 t; CARGILL 119,200 t; LDC 109,205 t."
+   },
+   {
+    "id": "F12",
+    "key": "top_destinations",
+    "text": "Week of 07/12, top destinations by tonnes sailed: VIETNAM 148,200 t; INDONESIA 125,200 t; BRAZIL 100,000 t."
+   },
+   {
+    "id": "F13",
+    "key": "queue",
+    "text": "ROSARIO / TPR UNIT 7: 130,000 t queued for the next 7 days against 76,340 t loaded last week (MAGyP), about 11.9 days of line-up."
+   },
+   {
+    "id": "F14",
+    "key": "queue",
+    "text": "SAN LORENZO / SAN BENITO: 186,445 t queued for the next 7 days against 114,645 t loaded last week (MAGyP), about 11.4 days of line-up."
+   },
+   {
+    "id": "F15",
+    "key": "queue",
+    "text": "ROSARIO / CARGILL VGG: 104,000 t queued for the next 7 days against 66,908 t loaded last week (MAGyP), about 10.9 days of line-up."
+   },
+   {
+    "id": "F16",
+    "key": "waiting",
+    "text": "13 vessels are waiting to berth; the longest wait is LADY SACHA at ROSARIO / CARGILL VGG, 17 days since arrival on 23/11."
+   },
+   {
+    "id": "F17",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 2,903,135 t to load at SAN LORENZO in the next 15 days."
+   },
+   {
+    "id": "F18",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 846,103 t to load at ROSARIO in the next 15 days."
+   }
+  ]
+ },
+ {
+  "id": "c229-south",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 229 dated 10/12/2026, ports BAHIA BLANCA + NECOCHEA."
+   },
+   {
+    "id": "F2",
+    "key": "alongside",
+    "text": "BAHIA BLANCA + NECOCHEA: 10 vessels alongside, 225,618 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "expected",
+    "text": "BAHIA BLANCA + NECOCHEA: 31 vessels expected, 677,233 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "sailed_week",
+    "text": "Week of 07/12: 166,468 t sailed from BAHIA BLANCA + NECOCHEA on 10 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F5",
+    "key": "sailed_previous_week",
+    "text": "Week of 30/11: 151,200 t sailed, so the latest week is 10% vs the previous week."
+   },
+   {
+    "id": "F6",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 69,752 t of corn sailed on 3 vessels."
+   },
+   {
+    "id": "F7",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 67,186 t of wheat sailed on 4 vessels."
+   },
+   {
+    "id": "F8",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 10,030 t of barley sailed on 1 vessels."
+   },
+   {
+    "id": "F9",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 10,000 t of sunflower oil sailed on 1 vessels."
+   },
+   {
+    "id": "F10",
+    "key": "top_shippers",
+    "text": "Week of 07/12, top shippers by tonnes sailed: COFCO 24,186 t."
+   },
+   {
+    "id": "F11",
+    "key": "top_destinations",
+    "text": "Week of 07/12, top destinations by tonnes sailed: VIETNAM 69,752 t; BANGLADESH 31,000 t; CHINA 24,186 t."
+   },
+   {
+    "id": "F12",
+    "key": "queue",
+    "text": "BAHIA BLANCA / TBB BERTH 9: 165,000 t queued for the next 7 days against 18,101 t loaded last week (MAGyP), about 63.8 days of line-up."
+   },
+   {
+    "id": "F13",
+    "key": "queue",
+    "text": "BAHIA BLANCA / LDC GALVAN: 127,600 t queued for the next 7 days against 23,064 t loaded last week (MAGyP), about 38.7 days of line-up."
+   },
+   {
+    "id": "F14",
+    "key": "queue",
+    "text": "NECOCHEA / BERTH 3 ACA: 77,691 t queued for the next 7 days against 20,000 t loaded last week (MAGyP), about 27.2 days of line-up."
+   },
+   {
+    "id": "F15",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 292,719 t to load at NECOCHEA in the next 15 days."
+   },
+   {
+    "id": "F16",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 672,300 t to load at BAHIA BLANCA in the next 15 days."
+   }
+  ]
+ },
+ {
+  "id": "c229-argentina",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 229 dated 10/12/2026, ports SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA."
+   },
+   {
+    "id": "F2",
+    "key": "arrived",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 13 vessels arrived, 448,895 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "alongside",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 34 vessels alongside, 874,893 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "expected",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 105 vessels expected, 3,354,463 t of grains and oilseed products."
+   },
+   {
+    "id": "F5",
+    "key": "sailed_week",
+    "text": "Week of 07/12: 996,850 t sailed from SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA on 36 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F6",
+    "key": "sailed_previous_week",
+    "text": "Week of 30/11: 1,131,265 t sailed, so the latest week is -12% vs the previous week."
+   },
+   {
+    "id": "F7",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 415,591 t of wheat sailed on 14 vessels."
+   },
+   {
+    "id": "F8",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 282,829 t of corn sailed on 12 vessels."
+   },
+   {
+    "id": "F9",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 159,900 t of soybean meal sailed on 5 vessels."
+   },
+   {
+    "id": "F10",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 40,000 t of sorghum sailed on 1 vessels."
+   },
+   {
+    "id": "F11",
+    "key": "top_shippers",
+    "text": "Week of 07/12, top shippers by tonnes sailed: BUNGE 189,700 t; CARGILL 119,200 t; LDC 109,205 t."
+   },
+   {
+    "id": "F12",
+    "key": "top_destinations",
+    "text": "Week of 07/12, top destinations by tonnes sailed: VIETNAM 217,952 t; INDONESIA 137,200 t; BRAZIL 110,030 t."
+   },
+   {
+    "id": "F13",
+    "key": "queue",
+    "text": "BAHIA BLANCA / TBB BERTH 9: 165,000 t queued for the next 7 days against 18,101 t loaded last week (MAGyP), about 63.8 days of line-up."
+   },
+   {
+    "id": "F14",
+    "key": "queue",
+    "text": "BAHIA BLANCA / LDC GALVAN: 127,600 t queued for the next 7 days against 23,064 t loaded last week (MAGyP), about 38.7 days of line-up."
+   },
+   {
+    "id": "F15",
+    "key": "queue",
+    "text": "NECOCHEA / BERTH 3 ACA: 77,691 t queued for the next 7 days against 20,000 t loaded last week (MAGyP), about 27.2 days of line-up."
+   },
+   {
+    "id": "F16",
+    "key": "waiting",
+    "text": "13 vessels are waiting to berth; the longest wait is LADY SACHA at ROSARIO / CARGILL VGG, 17 days since arrival on 23/11."
+   },
+   {
+    "id": "F17",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 2,903,135 t to load at SAN LORENZO in the next 15 days."
+   },
+   {
+    "id": "F18",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 846,103 t to load at ROSARIO in the next 15 days."
+   },
+   {
+    "id": "F19",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 16,000 t to load at RAMALLO in the next 15 days."
+   },
+   {
+    "id": "F20",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 292,719 t to load at NECOCHEA in the next 15 days."
+   },
+   {
+    "id": "F21",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 672,300 t to load at BAHIA BLANCA in the next 15 days."
+   }
+  ]
+ },
+ {
+  "id": "c230-upriver",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 230 dated 11/12/2026, ports SAN LORENZO + ROSARIO."
+   },
+   {
+    "id": "F2",
+    "key": "arrived",
+    "text": "SAN LORENZO + ROSARIO: 9 vessels arrived, 331,000 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "alongside",
+    "text": "SAN LORENZO + ROSARIO: 21 vessels alongside, 571,950 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "expected",
+    "text": "SAN LORENZO + ROSARIO: 101 vessels expected, 3,217,575 t of grains and oilseed products."
+   },
+   {
+    "id": "F5",
+    "key": "sailed_week",
+    "text": "Week of 07/12: 1,118,657 t sailed from SAN LORENZO + ROSARIO on 36 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F6",
+    "key": "sailed_previous_week",
+    "text": "Week of 30/11: 980,065 t sailed, so the latest week is 14% vs the previous week."
+   },
+   {
+    "id": "F7",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 423,405 t of wheat sailed on 12 vessels."
+   },
+   {
+    "id": "F8",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 281,077 t of corn sailed on 12 vessels."
+   },
+   {
+    "id": "F9",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 225,675 t of soybean meal sailed on 9 vessels."
+   },
+   {
+    "id": "F10",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 65,500 t of soybean oil sailed on 4 vessels."
+   },
+   {
+    "id": "F11",
+    "key": "top_shippers",
+    "text": "Week of 07/12, top shippers by tonnes sailed: BUNGE 264,700 t; LDC 143,505 t; CARGILL 119,200 t."
+   },
+   {
+    "id": "F12",
+    "key": "top_destinations",
+    "text": "Week of 07/12, top destinations by tonnes sailed: INDONESIA 170,200 t; VIETNAM 148,200 t; BRAZIL 130,000 t."
+   },
+   {
+    "id": "F13",
+    "key": "queue",
+    "text": "ROSARIO / CARGILL VGG: 129,100 t queued for the next 7 days against 66,908 t loaded last week (MAGyP), about 13.5 days of line-up."
+   },
+   {
+    "id": "F14",
+    "key": "queue",
+    "text": "SAN LORENZO / SAN BENITO: 176,445 t queued for the next 7 days against 114,645 t loaded last week (MAGyP), about 10.8 days of line-up."
+   },
+   {
+    "id": "F15",
+    "key": "queue",
+    "text": "ROSARIO / TPR UNIT 7: 115,000 t queued for the next 7 days against 76,340 t loaded last week (MAGyP), about 10.5 days of line-up."
+   },
+   {
+    "id": "F16",
+    "key": "waiting",
+    "text": "9 vessels are waiting to berth; the longest wait is LADY SACHA at ROSARIO / CARGILL VGG, 18 days since arrival on 23/11."
+   },
+   {
+    "id": "F17",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 2,903,135 t to load at SAN LORENZO in the next 15 days."
+   },
+   {
+    "id": "F18",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 846,103 t to load at ROSARIO in the next 15 days."
+   }
+  ]
+ },
+ {
+  "id": "c230-south",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 230 dated 11/12/2026, ports BAHIA BLANCA + NECOCHEA."
+   },
+   {
+    "id": "F2",
+    "key": "alongside",
+    "text": "BAHIA BLANCA + NECOCHEA: 7 vessels alongside, 154,285 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "expected",
+    "text": "BAHIA BLANCA + NECOCHEA: 32 vessels expected, 720,033 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "sailed_week",
+    "text": "Week of 07/12: 248,801 t sailed from BAHIA BLANCA + NECOCHEA on 14 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F5",
+    "key": "sailed_previous_week",
+    "text": "Week of 30/11: 151,200 t sailed, so the latest week is 65% vs the previous week."
+   },
+   {
+    "id": "F6",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 120,685 t of corn sailed on 5 vessels."
+   },
+   {
+    "id": "F7",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 98,586 t of wheat sailed on 6 vessels."
+   },
+   {
+    "id": "F8",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 10,030 t of barley sailed on 1 vessels."
+   },
+   {
+    "id": "F9",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 10,000 t of sunflower oil sailed on 1 vessels."
+   },
+   {
+    "id": "F10",
+    "key": "top_shippers",
+    "text": "Week of 07/12, top shippers by tonnes sailed: COFCO 24,186 t; BUNGE 15,400 t."
+   },
+   {
+    "id": "F11",
+    "key": "top_destinations",
+    "text": "Week of 07/12, top destinations by tonnes sailed: VIETNAM 69,752 t; INDONESIA 43,400 t; BANGLADESH 31,000 t."
+   },
+   {
+    "id": "F12",
+    "key": "queue",
+    "text": "BAHIA BLANCA / TBB BERTH 9: 182,000 t queued for the next 7 days against 18,101 t loaded last week (MAGyP), about 70.4 days of line-up."
+   },
+   {
+    "id": "F13",
+    "key": "queue",
+    "text": "BAHIA BLANCA / LDC GALVAN: 127,600 t queued for the next 7 days against 23,064 t loaded last week (MAGyP), about 38.7 days of line-up."
+   },
+   {
+    "id": "F14",
+    "key": "queue",
+    "text": "NECOCHEA / BERTH 3 ACA: 77,691 t queued for the next 7 days against 20,000 t loaded last week (MAGyP), about 27.2 days of line-up."
+   },
+   {
+    "id": "F15",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 292,719 t to load at NECOCHEA in the next 15 days."
+   },
+   {
+    "id": "F16",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 672,300 t to load at BAHIA BLANCA in the next 15 days."
+   }
+  ]
+ },
+ {
+  "id": "c230-argentina",
+  "facts": [
+   {
+    "id": "F1",
+    "key": "lineup",
+    "text": "Latest line-up: NABSA Circ. 230 dated 11/12/2026, ports SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA."
+   },
+   {
+    "id": "F2",
+    "key": "arrived",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 9 vessels arrived, 331,000 t of grains and oilseed products."
+   },
+   {
+    "id": "F3",
+    "key": "alongside",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 28 vessels alongside, 726,235 t of grains and oilseed products."
+   },
+   {
+    "id": "F4",
+    "key": "expected",
+    "text": "SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA: 122 vessels expected, 3,973,608 t of grains and oilseed products."
+   },
+   {
+    "id": "F5",
+    "key": "sailed_week",
+    "text": "Week of 07/12: 1,367,458 t sailed from SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA on 48 vessels (positions that left the line-up while alongside)."
+   },
+   {
+    "id": "F6",
+    "key": "sailed_previous_week",
+    "text": "Week of 30/11: 1,131,265 t sailed, so the latest week is 21% vs the previous week."
+   },
+   {
+    "id": "F7",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 521,991 t of wheat sailed on 17 vessels."
+   },
+   {
+    "id": "F8",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 401,762 t of corn sailed on 16 vessels."
+   },
+   {
+    "id": "F9",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 225,675 t of soybean meal sailed on 9 vessels."
+   },
+   {
+    "id": "F10",
+    "key": "sailed_commodity",
+    "text": "Week of 07/12: 65,500 t of soybean oil sailed on 4 vessels."
+   },
+   {
+    "id": "F11",
+    "key": "top_shippers",
+    "text": "Week of 07/12, top shippers by tonnes sailed: BUNGE 280,100 t; LDC 143,505 t; CARGILL 119,200 t."
+   },
+   {
+    "id": "F12",
+    "key": "top_destinations",
+    "text": "Week of 07/12, top destinations by tonnes sailed: VIETNAM 217,952 t; INDONESIA 213,600 t; BRAZIL 140,030 t."
+   },
+   {
+    "id": "F13",
+    "key": "queue",
+    "text": "BAHIA BLANCA / TBB BERTH 9: 182,000 t queued for the next 7 days against 18,101 t loaded last week (MAGyP), about 70.4 days of line-up."
+   },
+   {
+    "id": "F14",
+    "key": "queue",
+    "text": "BAHIA BLANCA / LDC GALVAN: 127,600 t queued for the next 7 days against 23,064 t loaded last week (MAGyP), about 38.7 days of line-up."
+   },
+   {
+    "id": "F15",
+    "key": "queue",
+    "text": "NECOCHEA / BERTH 3 ACA: 77,691 t queued for the next 7 days against 20,000 t loaded last week (MAGyP), about 27.2 days of line-up."
+   },
+   {
+    "id": "F16",
+    "key": "waiting",
+    "text": "9 vessels are waiting to berth; the longest wait is LADY SACHA at ROSARIO / CARGILL VGG, 18 days since arrival on 23/11."
+   },
+   {
+    "id": "F17",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 2,903,135 t to load at SAN LORENZO in the next 15 days."
+   },
+   {
+    "id": "F18",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 846,103 t to load at ROSARIO in the next 15 days."
+   },
+   {
+    "id": "F19",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 16,000 t to load at RAMALLO in the next 15 days."
+   },
+   {
+    "id": "F20",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 292,719 t to load at NECOCHEA in the next 15 days."
+   },
+   {
+    "id": "F21",
+    "key": "magyp",
+    "text": "MAGyP (02/12): 672,300 t to load at BAHIA BLANCA in the next 15 days."
+   }
+  ]
+ }
+]

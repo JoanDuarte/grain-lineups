@@ -31,7 +31,7 @@ describe("weekly note", () => {
     await load();
     const b = (await buildFacts(env.DB))!;
     expect(b.week_start).toBe("2026-11-30");
-    expect(b.facts[0]).toEqual({ id: "F1", text: "Latest line-up: NABSA Circ. 227 dated 04/12/2026, ports SAN LORENZO + ROSARIO." });
+    expect(b.facts[0]).toEqual({ id: "F1", key: "lineup", text: "Latest line-up: NABSA Circ. 227 dated 04/12/2026, ports SAN LORENZO + ROSARIO." });
     expect(b.facts.some((f) => f.text.startsWith("Only one week of history is stored"))).toBe(true);
     expect(b.facts.some((f) => /days of line-up/.test(f.text))).toBe(true);
   });
@@ -82,7 +82,7 @@ describe("weekly note", () => {
 
   // The real case (test/circ230.ts): every draft cites two-sentence bullets once, at the end, and all were rejected.
   it("accepts the drafts the model writes for the Circ. 230 fact sheet", async () => {
-    expect(await writeNote(mock(f.first_draft, f.retry_draft), f.facts)).toEqual({ body: f.first_draft, attempts: 1, rejected_drafts: [] });
+    expect(await writeNote(mock(f.first_draft, f.retry_draft), f.facts)).toEqual({ body: f.first_draft, attempts: 1, rejected_drafts: [], usage: { input_tokens: 1, output_tokens: 1 } });
     for (const draft of [f.retry_draft, ...f.other_first_drafts]) expect(validateNote(draft, f.facts)).toEqual([]);
   });
 
