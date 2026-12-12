@@ -24,6 +24,28 @@ export function segments(command) {
     .filter(Boolean);
 }
 
+// gh flags that take a value as the next word. Written as `--flag=value` (or `-Rvalue`) they are one word.
+const GH_VALUED = new Set(['-R', '--repo', '--hostname', '-t', '--title', '-b', '--body', '-F', '--body-file', '-B', '--base',
+  '-H', '--head', '-s', '--search', '-S', '-l', '--label', '-a', '--assignee', '-m', '--milestone', '-A', '--author',
+  '--state', '-L', '--limit', '-q', '--jq', '-T', '--template', '--json']);
+
+// `gh ... pr ... merge`, with flags anywhere: drop every flag (and the value of a flag in GH_VALUED), then the first two
+// words left must be `pr merge`. So `gh -R o/x --repo o/y pr merge 3` is a merge and `gh pr list --search merge` is not.
+// Accepted limit: a valued flag missing from GH_VALUED, placed before `merge`, leaves its value in the way
+// (`gh pr --unknown v merge` passes). Add the flag to the set when one turns up.
+export function ghPrMerge(seg) {
+  const words = seg.split(/\s+/).filter(Boolean);
+  const gh = words.findIndex((w) => /(?:^|\/)gh$/.test(w));
+  if (gh < 0) return false;
+  const rest = [];
+  for (let i = gh + 1; i < words.length; i++) {
+    const w = words[i];
+    if (!w.startsWith('-')) rest.push(w);
+    else if (!w.includes('=') && GH_VALUED.has(w)) i++;
+  }
+  return rest[0] === 'pr' && rest[1] === 'merge';
+}
+
 function rule(raw) {
   // A command split over lines with a trailing backslash is one command; a leading backslash skips aliases.
   const command = raw.replace(/\\\r?\n/g, ' ').replace(/(^|[\s;&|(])\\(?=[a-zA-Z])/g, '$1');
@@ -47,7 +69,7 @@ function rule(raw) {
       return 'Production: `npm run deploy` / `cron:deploy` runs wrangler deploy and needs a person\'s yes, every time.';
     }
     // Merging: `gh pr merge`, or the API (REST pulls/<n>/merge, GraphQL mergePullRequest / enablePullRequestAutoMerge).
-    if (/(?:^|[\s/])gh\s+(?:-\S+\s+\S+\s+)*pr\s+merge\b/.test(seg) ||
+    if (ghPrMerge(seg) ||
         /(?:^|[\s/])gh\s+(?:.*\s)?api\b.*(?:pulls\/[^/\s]+\/merge\b|mergePullRequest|enablePullRequestAutoMerge)/i.test(seg) ||
         /(?:^|[\s/])curl\b.*api\.github\.com\/repos\/.*\/pulls\/[^/\s]+\/merge\b/.test(seg)) {
       return 'Agents never merge: a person merges in GitHub.';
