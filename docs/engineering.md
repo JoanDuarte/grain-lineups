@@ -125,10 +125,11 @@ Example lines:
 - **What never gets logged.** Tokens, IP addresses or headers. `test/observability.test.ts` checks this.
 - **Request ids.** Every response carries `x-request-id`, so a user's report can be matched to its log lines.
 
-**The alert that is wired: data went stale.** [`/api/health`](https://grain-lineups.joanduarte.workers.dev/api/health) answers 503 once three weekday runs have passed without a new NABSA edition (one or two missed days can be public holidays). The [Stale data workflow](../.github/workflows/stale-data.yml) calls it on weekdays at 22:37 UTC and fails on a 503, and GitHub emails the failed run to the repository owner. The page shows the same warning above the line-up. The check runs on GitHub, not in the cron Worker, because a cron that does not run cannot report its own silence.
+**The alert that is wired: data went stale.** [`/api/health`](https://grain-lineups.joanduarte.workers.dev/api/health) answers 503 once three weekday runs have passed without a new NABSA edition (one or two missed days can be public holidays). The [Stale data workflow](../.github/workflows/stale-data.yml) calls it on weekdays at 22:37 UTC and fails on a 503, and GitHub notifies whoever last changed the workflow's schedule (or re-enabled the workflow) of the failed run. The page shows the same warning above the line-up. The check runs on GitHub, not in the cron Worker, because a cron that does not run cannot report its own silence.
 
 - To test it, run the workflow by hand with `at` set to a future time (`gh workflow run stale-data.yml -f at=2030-01-01T00:00:00Z`): the run must fail.
-- The email depends on the owner's GitHub notification settings for Actions.
+- The notification depends on that person's GitHub settings for Actions (Settings, Notifications, Actions: email or web, failed runs only or all).
+- There is no holiday calendar. Three weekdays in a row without an edition raise the alert even when all three are holidays, as 24, 25 and 26 March 2027 will be.
 - GitHub disables scheduled workflows in a public repository after 60 days without repository activity; re-enable it with `gh workflow enable stale-data.yml`.
 
 **Other alerts worth having.** Push the logs to the team's log tool with Logpush and set:

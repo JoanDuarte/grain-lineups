@@ -8,10 +8,11 @@ import { buildEvents, congestion } from "../src/history.ts";
 import { buildFacts } from "../src/note.ts";
 import { handleApi } from "../src/api.ts";
 import { changesSinceLast } from "../src/queries.ts";
+import { vesselKey } from "../src/core.ts";
 import { derived } from "./helpers.ts";
 
 const PORTS = ["SAN LORENZO", "ROSARIO"];
-const unique = (xs: any[]) => new Set(xs.map((x) => x.vessel)).size;
+const unique = (xs: any[]) => new Set(xs.map((x) => vesselKey(x.vessel))).size;
 
 // The committed editions of 30/11 to 04/12, then Circ. 230 (fixtures/derived/circ230_2026-12-11.json, parsed from the same file production stored).
 async function load() {

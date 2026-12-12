@@ -1,5 +1,5 @@
 # Alert: fails when the deployed app has gone three weekday runs without a new NABSA edition (/api/health answers 503),
-# and GitHub emails the failure. The cron Worker cannot report its own silence, so the check runs here.
+# and GitHub notifies whoever last changed the schedule below. The cron Worker cannot report its own silence, so the check runs here.
 name: Stale data
 on:
   schedule:

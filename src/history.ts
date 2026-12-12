@@ -165,7 +165,7 @@ export async function congestion(db: D1Database, a: { ports?: string[] } = {}) {
       waiting_now: [...waiting.values()].map((xs) => {
         const since: string | null = xs.map((r) => r.eta).filter(Boolean).sort()[0] ?? null;
         const doubtful = !!since && since > rep.as_of;
-        return { vessel: xs[0].vessel, since, days: since && !doubtful ? days(since, rep.as_of) : null, ...(doubtful && { since_doubtful: true }), tons: xs.reduce((s, r) => s + (r.tons ?? 0), 0) };
+        return { vessel: xs[0].vessel, since, days: since && !doubtful ? days(since, rep.as_of) : null, ...(doubtful && { since_doubtful: true }), tons: xs.some((r) => r.tons != null) ? xs.reduce((s, r) => s + (r.tons ?? 0), 0) : null };
       }),
       queued_tons_7d: queuedTons,
       magyp_loaded_last_week: p ? Math.round(p.tons) : null,

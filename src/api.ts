@@ -1,5 +1,6 @@
 // JSON endpoints behind the web app. Read-only; same queries the MCP tools use.
 import { changesSinceLast, latestReport, listReports } from "./queries.ts";
+import { vesselKey } from "./core.ts";
 import { congestion, weeklyFlows, FLOW_KEYS, type FlowKey } from "./history.ts";
 import { GRAN_ROSARIO, riverOrder, terminalInfo } from "./terminals.ts";
 import { latestNote } from "./note.ts";
@@ -72,7 +73,7 @@ async function today(db: D1Database, url: URL, now: number) {
     ];
     const ref_updates = changed.filter((c: Row) => c.changes.eta_ref && !c.changes.eta_shift_days && !c.changes.etb).length;
     // Vessels, not list lines: a vessel that sailed with two cargoes has two lines in the list and counts once.
-    const counts = Object.fromEntries(["sailed", "arrived", "new", "eta", "tonnage", "dropped"].map((k) => [k, new Set(list.filter((x) => x.kind === k).map((x) => x.vessel)).size]));
+    const counts = Object.fromEntries(["sailed", "arrived", "new", "eta", "tonnage", "dropped"].map((k) => [k, new Set(list.filter((x) => x.kind === k).map((x) => vesselKey(x.vessel))).size]));
     changes = { from_report: d.from_report, to_report: d.to_report, counts, ref_updates, list };
   }
   const mg = await latestReport(db, "magyp");
