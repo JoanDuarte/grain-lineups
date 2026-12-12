@@ -60,7 +60,8 @@ async function today(db: D1Database, url: URL) {
       ...changed.filter((c: Row) => c.changes.tons).map((c: Row) => ({ kind: "tonnage", ...pick(c), was: c.changes.tons[0], now: c.changes.tons[1] })),
     ];
     const ref_updates = changed.filter((c: Row) => c.changes.eta_ref && !c.changes.eta_shift_days && !c.changes.etb).length;
-    const counts = Object.fromEntries(["sailed", "arrived", "new", "eta", "tonnage", "dropped"].map((k) => [k, list.filter((x) => x.kind === k).length]));
+    // Vessels, not list lines: a vessel that sailed with two cargoes has two lines in the list and counts once.
+    const counts = Object.fromEntries(["sailed", "arrived", "new", "eta", "tonnage", "dropped"].map((k) => [k, new Set(list.filter((x) => x.kind === k).map((x) => x.vessel)).size]));
     changes = { from_report: d.from_report, to_report: d.to_report, counts, ref_updates, list };
   }
   const mg = await latestReport(db, "magyp");

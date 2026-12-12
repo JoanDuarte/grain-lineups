@@ -102,9 +102,11 @@ export async function diffReports(db: D1Database, fromId: string, toId: string, 
     if (Object.keys(ch).length) changed.push({ ...q, changes: ch });
   }
   const sum = (xs: Position[]) => Math.round(xs.reduce((s, x) => s + x.tons, 0));
+  const vessels = (xs: Position[]) => new Set(xs.map((x) => x.vessel_key)).size;
   return {
     from: fromId, to: toId,
-    summary: { added: added.length, added_tons: sum(added), removed: removed.length, removed_tons: sum(removed), changed: changed.length },
+    // added, removed and changed count positions (a vessel with two cargoes is two); the *_vessels fields count vessels.
+    summary: { added: added.length, added_vessels: vessels(added), added_tons: sum(added), removed: removed.length, removed_vessels: vessels(removed), removed_tons: sum(removed), changed: changed.length, changed_vessels: vessels(changed) },
     added, removed, changed,
   };
 }

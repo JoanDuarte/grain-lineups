@@ -151,7 +151,9 @@ export async function congestion(db: D1Database, a: { ports?: string[] } = {}) {
   const byT = new Map<string, Row[]>();
   for (const r of now) { const t = `${r.port} / ${r.terminal ?? "?"}`; byT.set(t, [...(byT.get(t) ?? []), r]); }
   const rows = [...byT].map(([t, rs]) => {
-    const waiting = rs.filter((r) => r.status === "arrived");
+    // One entry per vessel: a vessel loading two cargoes has two rows.
+    const waiting = new Map<string, Row[]>();
+    for (const r of rs) if (r.status === "arrived") waiting.set(r.vessel_key, [...(waiting.get(r.vessel_key) ?? []), r]);
     const queued = rs.filter((r) => r.status === "arrived" || (r.status === "expected" && r.eta && r.eta <= horizon));
     const queuedTons = Math.round(queued.reduce((s, r) => s + (r.tons ?? 0), 0));
     const p = pace.get(t), w = waits.get(t) ?? [];
@@ -160,9 +162,10 @@ export async function congestion(db: D1Database, a: { ports?: string[] } = {}) {
       terminal: t,
       alongside: new Set(rs.filter((r) => r.status === "berthed").map((r) => r.vessel_key)).size,
       // Same typo here: the date is kept and flagged, and no days are counted (they would be negative).
-      waiting_now: waiting.map((r) => {
-        const doubtful = !!r.eta && r.eta > rep.as_of;
-        return { vessel: r.vessel, since: r.eta, days: r.eta && !doubtful ? days(r.eta, rep.as_of) : null, ...(doubtful && { since_doubtful: true }), tons: r.tons };
+      waiting_now: [...waiting.values()].map((xs) => {
+        const since: string | null = xs.map((r) => r.eta).filter(Boolean).sort()[0] ?? null;
+        const doubtful = !!since && since > rep.as_of;
+        return { vessel: xs[0].vessel, since, days: since && !doubtful ? days(since, rep.as_of) : null, ...(doubtful && { since_doubtful: true }), tons: xs.reduce((s, r) => s + (r.tons ?? 0), 0) };
       }),
       queued_tons_7d: queuedTons,
       magyp_loaded_last_week: p ? Math.round(p.tons) : null,
@@ -178,6 +181,8 @@ export async function congestion(db: D1Database, a: { ports?: string[] } = {}) {
 
   return {
     report: { report_id: rep.report_id, as_of: rep.as_of, label: rep.label },
+    // A vessel waiting for two terminals is in both lists below and counts once here.
+    waiting_vessels: new Set(now.filter((r) => r.status === "arrived").map((r) => r.vessel_key)).size,
     rows: rows.map((r) => ({ ...r, eta_reliability: slip.get(r.terminal) ?? null })),
     notes: [
       "Waiting = arrived at Recalada/roads, not yet alongside. Days since the arrival date the agency prints (AT …).",
