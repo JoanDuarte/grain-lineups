@@ -47,6 +47,10 @@ test('denied', () => {
     'gh pr merge',
     'cd sub && gh pr merge 11',
     'gh -R JoanDuarte/grain-lineups pr merge 11',
+    'gh pr -R owner/x merge 3',
+    'gh --repo=x pr merge 3',
+    'gh pr --repo x merge 3',
+    'gh --repo x pr --squash merge 3',
     // Any call to the merge endpoint, whatever the method spelling (-X PUT, --method=PUT, fields that imply a write).
     'gh api -X PUT repos/JoanDuarte/grain-lineups/pulls/11/merge',
     'gh api --method=PUT /repos/JoanDuarte/grain-lineups/pulls/11/merge -f merge_method=squash',
@@ -86,6 +90,10 @@ test('allowed', () => {
     'npx wrangler kv namespace list',
     'gh pr view 11 --json mergeable,mergeStateStatus',
     'gh pr list --state merged',
+    'gh pr view 3 --repo x',
+    'gh pr list --repo x',
+    'gh -R x pr view 3',
+    'gh pr --repo x list --search merge',
     'gh pr create --title "Fix the merge of cargo rows" --body-file body.md',
     'gh api repos/JoanDuarte/grain-lineups/pulls/11',
   ];

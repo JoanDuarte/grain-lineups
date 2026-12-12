@@ -24,6 +24,18 @@ export function segments(command) {
     .filter(Boolean);
 }
 
+// `gh ... pr ... merge`, with flags anywhere: `gh -R o/x pr merge 3`, `gh --repo=x pr merge`, `gh pr --repo x merge 3`.
+// A flag's value is a bare word, so `pr` may be the first or second word after `gh`, and `merge` the first or second
+// word after `pr`. Later words do not count: `gh pr create --title fix merge` is not a merge.
+export function ghPrMerge(seg) {
+  const words = seg.split(/\s+/);
+  const gh = words.findIndex((w) => /(?:^|\/)gh$/.test(w));
+  if (gh < 0) return false;
+  const bare = (from) => words.slice(from).map((w, i) => [w, from + i]).filter(([w]) => w && !w.startsWith('-'));
+  const pr = bare(gh + 1).slice(0, 2).find(([w]) => w === 'pr');
+  return Boolean(pr && bare(pr[1] + 1).slice(0, 2).some(([w]) => w === 'merge'));
+}
+
 function rule(raw) {
   // A command split over lines with a trailing backslash is one command; a leading backslash skips aliases.
   const command = raw.replace(/\\\r?\n/g, ' ').replace(/(^|[\s;&|(])\\(?=[a-zA-Z])/g, '$1');
@@ -47,7 +59,7 @@ function rule(raw) {
       return 'Production: `npm run deploy` / `cron:deploy` runs wrangler deploy and needs a person\'s yes, every time.';
     }
     // Merging: `gh pr merge`, or the API (REST pulls/<n>/merge, GraphQL mergePullRequest / enablePullRequestAutoMerge).
-    if (/(?:^|[\s/])gh\s+(?:-\S+\s+\S+\s+)*pr\s+merge\b/.test(seg) ||
+    if (ghPrMerge(seg) ||
         /(?:^|[\s/])gh\s+(?:.*\s)?api\b.*(?:pulls\/[^/\s]+\/merge\b|mergePullRequest|enablePullRequestAutoMerge)/i.test(seg) ||
         /(?:^|[\s/])curl\b.*api\.github\.com\/repos\/.*\/pulls\/[^/\s]+\/merge\b/.test(seg)) {
       return 'Agents never merge: a person merges in GitHub.';
