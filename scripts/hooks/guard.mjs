@@ -20,7 +20,7 @@ function checkPush(args, branch) {
   const flags = args.filter((a) => a.startsWith('-'));
   const [, ...refspecs] = args.filter((a) => !a.startsWith('-'));
   const forced = refspecs.some((r) => r.startsWith('+')) ||
-    flags.some((f) => f === '--force' || f === '--force-if-includes' || /^-[a-zA-Z]*f/.test(f));
+    flags.some((f) => f === '--force' || /^-[a-zA-Z]*f/.test(f));
   if (forced) return 'No force push from an agent (--force-with-lease is allowed on a non-main branch).';
   if (flags.some((f) => f === '--all' || f === '--mirror')) return 'No `git push --all/--mirror`: it pushes main.';
   const targets = refspecs.length ? refspecs.map((r) => r.replace(/^\+/, '').split(':').pop().replace(/^refs\/heads\//, ''))
@@ -40,6 +40,8 @@ export function decide(input, branch = '') {
   const command = input.tool_input?.command ?? '';
   if (/(?:^|[\s"'])--no-verify\b/.test(command)) return 'Do not skip git hooks (--no-verify).';
   for (const seg of segments(command)) {
+    // `git commit -n` is the short form of the flag above (on push, -n means dry run).
+    if (/(?:^|[\s/])git\s+(?:.*\s)?commit\s+(?:.*\s)?-[a-zA-Z]*n[a-zA-Z]*(?:\s|$)/.test(seg)) return 'Do not skip git hooks (git commit -n).';
     if (/(?:^|[\s/])wrangler(?:@\S*)?\s+(?:.*\s)?(?:deploy|publish|secret)\b/.test(seg)) {
       return 'Production: `wrangler deploy/publish/secret` needs a person\'s yes, every time.';
     }
