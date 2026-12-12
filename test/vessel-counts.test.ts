@@ -1,0 +1,53 @@
+// NABSA Circ. 230 (11/12/2026): the weekly note said "10 vessels are waiting to berth" next to "9 vessels arrived",
+// and the page said "14 sailed" for 10 vessels. A vessel loading two cargoes has two rows; it is one vessel.
+import { describe, expect, it } from "vitest";
+import { env } from "cloudflare:workers";
+import { store } from "../src/ingest.ts";
+import { ADAPTERS } from "../src/adapters/index.ts";
+import { buildEvents, congestion } from "../src/history.ts";
+import { buildFacts } from "../src/note.ts";
+import { handleApi } from "../src/api.ts";
+import { changesSinceLast } from "../src/queries.ts";
+import { derived } from "./helpers.ts";
+
+const PORTS = ["SAN LORENZO", "ROSARIO"];
+const unique = (xs: any[]) => new Set(xs.map((x) => x.vessel)).size;
+
+// The committed editions of 30/11 to 04/12, then Circ. 230 (fixtures/derived/circ230_2026-12-11.json, parsed from the same file production stored).
+async function load() {
+  for (const d of [...(await derived("nabsa_")), ...(await derived("circ230_"))]) await store(env, ADAPTERS.nabsa, [d.fetched], new Date("2026-12-11T23:20:00Z"));
+  await buildEvents(env.DB);
+}
+
+describe("vessel counts on Circ. 230", () => {
+  it("lists each waiting vessel once per terminal and counts it once overall", async () => {
+    await load();
+    const c: any = await congestion(env.DB, { ports: PORTS });
+    expect(c.report.label).toBe("Circ. 230");
+    for (const r of c.rows) expect(unique(r.waiting_now), r.terminal).toBe(r.waiting_now.length);
+    // DEANA waits with two cargoes (30,000 t + 5,000 t): one entry, both cargoes.
+    expect(c.rows.find((r: any) => r.terminal === "SAN LORENZO / COFCO TIMBUES SOUTH").waiting_now.filter((w: any) => w.vessel === "DEANA"))
+      .toEqual([{ vessel: "DEANA", since: "2026-12-09", days: 2, tons: 35000 }]);
+    // FYNBOS GALAXY waits for two terminals: listed at both, counted once.
+    expect(c.rows.filter((r: any) => r.waiting_now.some((w: any) => w.vessel === "FYNBOS GALAXY")).length).toBe(2);
+    expect(c.waiting_vessels).toBe(9);
+  });
+
+  it("writes the same number of vessels waiting as arrived in the note's facts", async () => {
+    await load();
+    const facts = (await buildFacts(env.DB))!.facts.map((f) => f.text);
+    expect(facts).toContain("SAN LORENZO + ROSARIO: 9 vessels arrived, 331,000 t of grains and oilseed products.");
+    expect(facts).toContain("9 vessels are waiting to berth; the longest wait is LADY SACHA at ROSARIO / CARGILL VGG, 18 days since arrival on 23/11.");
+  });
+
+  it("counts vessels, not positions, in the page's change counts and the diff summary", async () => {
+    await load();
+    const { changes } = await (await handleApi(env.DB, new URL("http://x/api/today")))!.json<any>();
+    const of = (kind: string) => changes.list.filter((x: any) => x.kind === kind);
+    for (const kind of Object.keys(changes.counts)) expect(changes.counts[kind], kind).toBe(unique(of(kind)));
+    expect(of("sailed").length).toBeGreaterThan(changes.counts.sailed); // the list keeps one line per cargo
+    const d: any = await changesSinceLast(env.DB, "nabsa", undefined, undefined, PORTS);
+    expect(d.summary).toMatchObject({ added: d.added.length, added_vessels: unique(d.added), removed: d.removed.length, removed_vessels: unique(d.removed), changed: d.changed.length, changed_vessels: unique(d.changed) });
+    expect(d.summary.added).toBeGreaterThan(d.summary.added_vessels);
+  });
+});
