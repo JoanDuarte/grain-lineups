@@ -2,6 +2,7 @@
 // no routes, no preview URLs (wrangler.cron.jsonc). It accumulates the history NABSA does not keep online.
 import { type Env, runAdapters } from "./ingest.ts";
 import { generateWeeklyNote } from "./note.ts";
+import { judgeLatestNote } from "./judge.ts";
 import { nabsa } from "./adapters/nabsa.ts";
 import { magyp } from "./adapters/magyp.ts";
 import { cronSummary, log } from "./log.ts";
@@ -24,6 +25,9 @@ export default {
         const note = await generateWeeklyNote(env.DB, { apiKey: env.AI_GATEWAY_API_KEY, modelId: env.NOTE_MODEL });
         log({ event: "note", outcome: "error" in note ? "error" : "ok", note });
       }
+      // Every run: a second model judges the published note if it has no verdict yet (a new note, or a judge that failed last time).
+      const judged = await judgeLatestNote(env.DB, { apiKey: env.AI_GATEWAY_API_KEY });
+      if (judged) log({ event: "note_judge", outcome: "error" in judged ? "error" : judged.verdict, ...judged });
     })());
   },
 } satisfies ExportedHandler<Env & { NOTE_CRON?: string }>;

@@ -86,7 +86,7 @@ npx wrangler r2 bucket delete grain-lineups-raw  # the bucket must be empty firs
 ## Public app (page + MCP)
 
 ```sh
-npm run deploy        # builds web/, applies D1 migrations (no-op when current), creates OAUTH_KV on first deploy, deploys grain-lineups
+npm run deploy        # builds web/, applies D1 migrations (no-op when current), creates OAUTH_KV on first deploy, deploys grain-lineups. Run it before cron:deploy when a release adds a migration: the cron Worker writes to the new columns
 ```
 
 Sign-in: set `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` as secrets ([auth.md](auth.md), Microsoft Entra ID step by step). Until then `/authorize` answers 503 and `/mcp` stays closed. The old `MCP_TOKEN` secret is ignored on a deployed Worker; delete it with `npx wrangler secret delete MCP_TOKEN`.

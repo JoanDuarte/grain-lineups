@@ -1,0 +1,8438 @@
+{
+ "about": "Expected answers of the weekly-note eval, computed from fixtures/derived by scripts/build-golden.ts. Do not edit by hand.",
+ "unclassified_loading_cargo": [
+  {
+   "circular": "Circ. 228",
+   "port": "SAN LORENZO",
+   "vessel": "BOW OCELOT",
+   "commodity_raw": "OLEIN",
+   "tons": 5715
+  },
+  {
+   "circular": "Circ. 229",
+   "port": "SAN LORENZO",
+   "vessel": "BOW OCELOT",
+   "commodity_raw": "OLEIN",
+   "tons": 5715
+  },
+  {
+   "circular": "Circ. 230",
+   "port": "SAN LORENZO",
+   "vessel": "BOW OCELOT",
+   "commodity_raw": "OLEIN",
+   "tons": 5715
+  }
+ ],
+ "cases": [
+  {
+   "id": "c223-upriver",
+   "circular": "Circ. 223",
+   "as_of": "2026-11-30",
+   "zone": "upriver",
+   "ports": [
+    "SAN LORENZO",
+    "ROSARIO"
+   ],
+   "smoke": true,
+   "hand_check": true,
+   "tags": [
+    "first_edition",
+    "one_week_of_history",
+    "vessel_with_two_cargoes"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 3,
+     "rows": 3,
+     "tons": 94000,
+     "names": [
+      "ALKYONIS",
+      "LADY SACHA",
+      "V ISALOS"
+     ]
+    },
+    "alongside": {
+     "vessels": 24,
+     "rows": 32,
+     "tons": 807387,
+     "names": [
+      "AFRICAN HHB",
+      "ALI M.",
+      "ATHINA ZAFIRAKIS",
+      "BIRGIT",
+      "BUNUN STAR",
+      "COOPER ISLAND",
+      "DAIWAN FORTUNE",
+      "DSI ANDROMEDA",
+      "GINGA THRESHER",
+      "GLAD YOUNG",
+      "GNG CONCORD",
+      "GOLDEN STAR",
+      "GREAT CLOVER",
+      "GW OCEAN",
+      "INDIAN OCEAN",
+      "KESARIA",
+      "MADOROSU",
+      "MILOS I",
+      "NESRIN AKSOY",
+      "RIZIK BEY",
+      "SSI PRUDENT",
+      "STI QUEENS",
+      "VITAKOSMOS",
+      "WL LADOGA"
+     ]
+    },
+    "expected": {
+     "vessels": 97,
+     "rows": 132,
+     "tons": 3130522,
+     "names": [
+      "ADMIRAL REIWA",
+      "ADVENTURER",
+      "AEOLIAN FORTUNE",
+      "AFRICAN JUNIPER",
+      "ALPHA SPIRIT",
+      "AMARA",
+      "ANDREAS PETRAKIS",
+      "ANNELIESE",
+      "APOGEE ENDEAVOUR",
+      "APOGEE SPIRIT",
+      "AQUA ECO",
+      "ATLAS S",
+      "AZTECA",
+      "BC MIRABEL",
+      "BERGE GALDHOPIGGEN",
+      "BERGE SNAEFELL",
+      "BOCHEM HOUSTON",
+      "BOCHEM MUMBAI",
+      "CAPTAIN ANDREAS",
+      "CELERINA",
+      "CETUS SPADE",
+      "CHRYSSA K",
+      "CL YELLOWSTONE",
+      "CONCORDIA",
+      "DS SOFIE BULKER",
+      "EASTERN JUNIPER",
+      "EKATERINA",
+      "ELLAN MANX",
+      "FRANBO BRAVE",
+      "GREAT CLOVER",
+      "GUANG BO",
+      "GURNET BAY",
+      "HAFNIA AZOTIC",
+      "HANZE GENUA",
+      "HASAN J",
+      "ILLOVO RIVER",
+      "INDIAN BULKER",
+      "JAG PRANESH",
+      "JAL PRERANA",
+      "JERA",
+      "JIPRO NEFTIS",
+      "KARAMEL",
+      "KOSZALIN",
+      "LADY DIMITRA",
+      "LEVANTE M",
+      "MINIMATA",
+      "MINOAN SKY",
+      "MOCKINGBIRD",
+      "MOONBEAM",
+      "MOUNT HIKURANGI",
+      "MTM BIG APPLE",
+      "NESRIN AKSOY",
+      "NEW ENDEAVOR",
+      "NEW ISLAND",
+      "NEW VENTURE",
+      "NITAYA NAREE",
+      "NORSE PROGRESS",
+      "NV MINERVA",
+      "OCEAN RELAY",
+      "OCTONAUT",
+      "ORCINUS",
+      "ORIENT PEARL",
+      "ORIONIS",
+      "PANAMAX CHRISTINA",
+      "PILION",
+      "QUEEN LILA",
+      "RG CERES",
+      "RUBY",
+      "S RUMBA",
+      "SAKIZAYA UNICORN",
+      "SALVINIA",
+      "SANDPIPER",
+      "SANTA VALENTINA",
+      "SANTA VENERA",
+      "SC DIAMOND",
+      "SEACON ATLANTA",
+      "SHENG PING HAI",
+      "SHU GUANG",
+      "SIROCCO",
+      "SOLAR SHERIDAN",
+      "SPARROWHAWK",
+      "SPRING LOTUS",
+      "STAR EVELINA",
+      "STAR VIRGINIA",
+      "STELIOS T",
+      "STELLAR TRADER",
+      "TIVOLI PARK",
+      "TORM AGNETE",
+      "TORM ALEXANDRA",
+      "TREASURE STAR",
+      "ULUSOY- 17",
+      "UNITY HARMONY",
+      "UOT NEW YORK",
+      "VALIANT TOPAZ",
+      "VITAKOSMOS",
+      "VITOSHA",
+      "WHITBY"
+     ]
+    },
+    "waiting": {
+     "vessels": 3,
+     "rows": 3
+    },
+    "alongside_any_operation": {
+     "vessels": 24,
+     "tons": 807387
+    },
+    "sailed_week": null,
+    "sailed_previous_week": null,
+    "top_commodities": [],
+    "top_shippers": []
+   }
+  },
+  {
+   "id": "c223-south",
+   "circular": "Circ. 223",
+   "as_of": "2026-11-30",
+   "zone": "south",
+   "ports": [
+    "BAHIA BLANCA",
+    "NECOCHEA"
+   ],
+   "smoke": false,
+   "hand_check": false,
+   "tags": [
+    "first_edition",
+    "one_week_of_history",
+    "no_vessels_waiting"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 0,
+     "rows": 0,
+     "tons": 0,
+     "names": []
+    },
+    "alongside": {
+     "vessels": 7,
+     "rows": 7,
+     "tons": 122386,
+     "names": [
+      "ALPHA PROGRESS",
+      "BULL",
+      "JAHAN SISTERS I",
+      "JOHNNY CASH",
+      "LIBERTY BAY",
+      "LMZ BIANCA",
+      "MTM NEW YORK"
+     ]
+    },
+    "expected": {
+     "vessels": 39,
+     "rows": 39,
+     "tons": 829809,
+     "names": [
+      "ACACIA",
+      "ADMIRAL REIWA",
+      "ALPHA SPIRIT",
+      "ANDREAS K",
+      "ARVIKA",
+      "CONCORDIA",
+      "COOPER ISLAND",
+      "CYTA",
+      "ELLAN MANX",
+      "FJ DALIA",
+      "GIRASOLE RIVER",
+      "GNG CONCORD 2",
+      "GOLDEN FORTUNE",
+      "GREAT CLOVER",
+      "GUANG BO",
+      "HONG FU",
+      "HUAN HANG SHUN DA",
+      "INDIAN GOODWILL",
+      "KESARIA",
+      "KM KEELUNG",
+      "LEMAN TRADER",
+      "MARKET PORTER",
+      "MILOS I",
+      "MINOAN SKY",
+      "NORSE PROGRESS",
+      "PELAGIA",
+      "RUBY",
+      "RUBY STAR",
+      "SAKIZAYA UNICORN",
+      "SANTA VALENTINA",
+      "SEA PRIDE I",
+      "SSI AURORA",
+      "STAR DIAMOND",
+      "THEODORE JR",
+      "UMA NAREE",
+      "VALIANT TOPAZ",
+      "VITAKOSMOS",
+      "VSG PIONEER",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 0,
+     "rows": 0
+    },
+    "alongside_any_operation": {
+     "vessels": 7,
+     "tons": 122386
+    },
+    "sailed_week": null,
+    "sailed_previous_week": null,
+    "top_commodities": [],
+    "top_shippers": []
+   }
+  },
+  {
+   "id": "c223-argentina",
+   "circular": "Circ. 223",
+   "as_of": "2026-11-30",
+   "zone": "argentina",
+   "ports": [
+    "SAN LORENZO",
+    "ROSARIO",
+    "SAN NICOLAS",
+    "RAMALLO",
+    "LIMA",
+    "CAMPANA",
+    "ZARATE",
+    "PARANA GUAZU",
+    "BAHIA BLANCA",
+    "NECOCHEA"
+   ],
+   "smoke": false,
+   "hand_check": false,
+   "tags": [
+    "first_edition",
+    "one_week_of_history",
+    "vessel_with_two_cargoes"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 3,
+     "rows": 3,
+     "tons": 94000,
+     "names": [
+      "ALKYONIS",
+      "LADY SACHA",
+      "V ISALOS"
+     ]
+    },
+    "alongside": {
+     "vessels": 32,
+     "rows": 40,
+     "tons": 941773,
+     "names": [
+      "AFRICAN HHB",
+      "ALI M.",
+      "ALPHA PROGRESS",
+      "ATHINA ZAFIRAKIS",
+      "BIRGIT",
+      "BULL",
+      "BUNUN STAR",
+      "COOPER ISLAND",
+      "DAIWAN FORTUNE",
+      "DSI ANDROMEDA",
+      "GINGA THRESHER",
+      "GLAD YOUNG",
+      "GNG CONCORD",
+      "GOLDEN STAR",
+      "GREAT CLOVER",
+      "GW OCEAN",
+      "INDIAN OCEAN",
+      "JAHAN SISTERS I",
+      "JOHNNY CASH",
+      "KESARIA",
+      "LIBERTY BAY",
+      "LMZ BIANCA",
+      "MADOROSU",
+      "MILOS I",
+      "MTM NEW YORK",
+      "NESRIN AKSOY",
+      "RIZIK BEY",
+      "SSI PRUDENT",
+      "STI QUEENS",
+      "TREASURE STAR",
+      "VITAKOSMOS",
+      "WL LADOGA"
+     ]
+    },
+    "expected": {
+     "vessels": 123,
+     "rows": 173,
+     "tons": 3996331,
+     "names": [
+      "ACACIA",
+      "ADMIRAL REIWA",
+      "ADVENTURER",
+      "AEOLIAN FORTUNE",
+      "AFRICAN JUNIPER",
+      "ALPHA SPIRIT",
+      "AMARA",
+      "ANDREAS K",
+      "ANDREAS PETRAKIS",
+      "ANNELIESE",
+      "APOGEE ENDEAVOUR",
+      "APOGEE SPIRIT",
+      "AQUA ECO",
+      "ARVIKA",
+      "ATLAS S",
+      "AZTECA",
+      "BC MIRABEL",
+      "BERGE GALDHOPIGGEN",
+      "BERGE SNAEFELL",
+      "BOCHEM HOUSTON",
+      "BOCHEM MUMBAI",
+      "CAPTAIN ANDREAS",
+      "CELERINA",
+      "CETUS SPADE",
+      "CHRYSSA K",
+      "CL YELLOWSTONE",
+      "CONCORDIA",
+      "COOPER ISLAND",
+      "CYTA",
+      "DS SOFIE BULKER",
+      "EASTERN JUNIPER",
+      "EKATERINA",
+      "ELLAN MANX",
+      "FJ DALIA",
+      "FRANBO BRAVE",
+      "GIRASOLE RIVER",
+      "GNG CONCORD 2",
+      "GOLDEN FORTUNE",
+      "GREAT CLOVER",
+      "GUANG BO",
+      "GURNET BAY",
+      "HAFNIA AZOTIC",
+      "HANZE GENUA",
+      "HASAN J",
+      "HONG FU",
+      "HUAN HANG SHUN DA",
+      "ILLOVO RIVER",
+      "INDIAN BULKER",
+      "INDIAN GOODWILL",
+      "JAG PRANESH",
+      "JAL PRERANA",
+      "JERA",
+      "JIPRO NEFTIS",
+      "KARAMEL",
+      "KESARIA",
+      "KM KEELUNG",
+      "KOSZALIN",
+      "LADY DIMITRA",
+      "LEMAN TRADER",
+      "LEVANTE M",
+      "MARKET PORTER",
+      "MILOS I",
+      "MINIMATA",
+      "MINOAN SKY",
+      "MOCKINGBIRD",
+      "MOONBEAM",
+      "MOUNT HIKURANGI",
+      "MTM BIG APPLE",
+      "NESRIN AKSOY",
+      "NEW ENDEAVOR",
+      "NEW ISLAND",
+      "NEW VENTURE",
+      "NITAYA NAREE",
+      "NORSE PROGRESS",
+      "NV MINERVA",
+      "OCEAN RELAY",
+      "OCTONAUT",
+      "ORCINUS",
+      "ORIENT PEARL",
+      "ORIONIS",
+      "PANAMAX CHRISTINA",
+      "PELAGIA",
+      "PILION",
+      "QUEEN LILA",
+      "RG CERES",
+      "RUBY",
+      "RUBY STAR",
+      "S RUMBA",
+      "SAKIZAYA UNICORN",
+      "SALVINIA",
+      "SANDPIPER",
+      "SANTA VALENTINA",
+      "SANTA VENERA",
+      "SC DIAMOND",
+      "SEA PRIDE I",
+      "SEACON ATLANTA",
+      "SHENG PING HAI",
+      "SHU GUANG",
+      "SIROCCO",
+      "SOLAR SHERIDAN",
+      "SPARROWHAWK",
+      "SPRING LOTUS",
+      "SSI AURORA",
+      "STAR DIAMOND",
+      "STAR EVELINA",
+      "STAR VIRGINIA",
+      "STELIOS T",
+      "STELLAR TRADER",
+      "THEODORE JR",
+      "TIVOLI PARK",
+      "TORM AGNETE",
+      "TORM ALEXANDRA",
+      "TREASURE STAR",
+      "ULUSOY- 17",
+      "UMA NAREE",
+      "UNITY HARMONY",
+      "UOT NEW YORK",
+      "VALIANT TOPAZ",
+      "VITAKOSMOS",
+      "VITOSHA",
+      "VSG PIONEER",
+      "WHITBY",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 3,
+     "rows": 3
+    },
+    "alongside_any_operation": {
+     "vessels": 32,
+     "tons": 941773
+    },
+    "sailed_week": null,
+    "sailed_previous_week": null,
+    "top_commodities": [],
+    "top_shippers": []
+   }
+  },
+  {
+   "id": "c224-upriver",
+   "circular": "Circ. 224",
+   "as_of": "2026-12-01",
+   "zone": "upriver",
+   "ports": [
+    "SAN LORENZO",
+    "ROSARIO"
+   ],
+   "smoke": false,
+   "hand_check": false,
+   "tags": [
+    "one_week_of_history",
+    "vessel_with_two_cargoes",
+    "vessel_at_two_terminals"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 4,
+     "rows": 5,
+     "tons": 176410,
+     "names": [
+      "DS SOFIE BULKER",
+      "LADY SACHA",
+      "SANTA VALENTINA",
+      "V ISALOS"
+     ]
+    },
+    "alongside": {
+     "vessels": 28,
+     "rows": 37,
+     "tons": 884664,
+     "names": [
+      "AEOLIAN FORTUNE",
+      "AFRICAN HHB",
+      "AZTECA",
+      "BIRGIT",
+      "BUNUN STAR",
+      "COOPER ISLAND",
+      "DAIWAN FORTUNE",
+      "ELLAN MANX",
+      "FRANBO BRAVE",
+      "GINGA THRESHER",
+      "GLAD YOUNG",
+      "GNG CONCORD",
+      "GOLDEN STAR",
+      "GREAT CLOVER",
+      "GW OCEAN",
+      "INDIAN OCEAN",
+      "MADOROSU",
+      "MILOS I",
+      "NESRIN AKSOY",
+      "NEW ISLAND",
+      "NORSE PROGRESS",
+      "PILION",
+      "RIZIK BEY",
+      "SEACON ATLANTA",
+      "SSI PRUDENT",
+      "STI QUEENS",
+      "VITAKOSMOS",
+      "WL LADOGA"
+     ]
+    },
+    "expected": {
+     "vessels": 97,
+     "rows": 128,
+     "tons": 3040835,
+     "names": [
+      "ADMIRAL REIWA",
+      "ADVENTURER",
+      "AFRICAN JUNIPER",
+      "ALPHA SPIRIT",
+      "AMARA",
+      "ANDREAS PETRAKIS",
+      "ANNELIESE",
+      "APOGEE ENDEAVOUR",
+      "APOGEE SPIRIT",
+      "AQUA ECO",
+      "ATLAS S",
+      "BC MIRABEL",
+      "BELMONDO",
+      "BERGE GALDHOPIGGEN",
+      "BERGE SNAEFELL",
+      "BOCHEM HOUSTON",
+      "BOCHEM MUMBAI",
+      "CAPTAIN ANDREAS",
+      "CAPTAIN HADDOCK",
+      "CELERINA",
+      "CETUS SPADE",
+      "CHRYSSA K",
+      "CL YELLOWSTONE",
+      "CONCORDIA",
+      "DIAMANTI",
+      "EASTERN JUNIPER",
+      "EKATERINA",
+      "FEDERAL CLYDE",
+      "GENERAL GUISAN",
+      "GREAT CLOVER",
+      "GUANG BO",
+      "GURNET BAY",
+      "HAFNIA AZOTIC",
+      "HANZE GENUA",
+      "HASAN J",
+      "ILLOVO RIVER",
+      "INDIAN BULKER",
+      "JAG PRANESH",
+      "JAL PRERANA",
+      "JERA",
+      "JIPRO NEFTIS",
+      "KARAMEL",
+      "KOSZALIN",
+      "LADY DIMITRA",
+      "LEVANTE M",
+      "MAJESTIC NESRIN",
+      "MINIMATA",
+      "MINOAN SKY",
+      "MOCKINGBIRD",
+      "MOONBEAM",
+      "MOUNT HIKURANGI",
+      "MTM BIG APPLE",
+      "NEW ENDEAVOR",
+      "NEW VENTURE",
+      "NITAYA NAREE",
+      "NV MINERVA",
+      "OCEAN LORRY",
+      "OCEAN RELAY",
+      "OCTONAUT",
+      "ORCINUS",
+      "ORIENT PEARL",
+      "ORIONIS",
+      "PANAMAX CHRISTINA",
+      "PILION",
+      "QUEEN LILA",
+      "RG CERES",
+      "RUBY",
+      "S RUMBA",
+      "SAKIZAYA UNICORN",
+      "SALVINIA",
+      "SANDPIPER",
+      "SANTA VENERA",
+      "SC DIAMOND",
+      "SHENG PING HAI",
+      "SHU GUANG",
+      "SIROCCO",
+      "SOLAR SHERIDAN",
+      "SPARROWHAWK",
+      "SPRING LOTUS",
+      "STAR EVELINA",
+      "STAR VIRGINIA",
+      "STELIOS T",
+      "STELLAR TRADER",
+      "TIVOLI PARK",
+      "TORM AGNETE",
+      "TORM ALEXANDRA",
+      "TREASURE STAR",
+      "ULUSOY- 17",
+      "UNITY HARMONY",
+      "UOT NEW YORK",
+      "VALIANT TOPAZ",
+      "VITAKOSMOS",
+      "VITOSHA",
+      "WHITBY",
+      "YANGON",
+      "YANGZE 17",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 4,
+     "rows": 5
+    },
+    "alongside_any_operation": {
+     "vessels": 28,
+     "tons": 884664
+    },
+    "sailed_week": {
+     "week_start": "2026-11-30",
+     "tons": 160600,
+     "vessels": 4,
+     "positions": 5,
+     "list": [
+      {
+       "vessel": "ATHINA ZAFIRAKIS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 50600,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "DSI ANDROMEDA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 40000,
+       "charterer": "ANDERSONS",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "ALI M.",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "ALI M.",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 10000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "KESARIA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 40000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-01"
+      }
+     ]
+    },
+    "sailed_previous_week": null,
+    "top_commodities": [
+     {
+      "name": "soybean_meal",
+      "tons": 60600,
+      "vessels": 2
+     },
+     {
+      "name": "corn",
+      "tons": 60000,
+      "vessels": 2
+     },
+     {
+      "name": "wheat",
+      "tons": 40000,
+      "vessels": 1
+     }
+    ],
+    "top_shippers": [
+     {
+      "name": "BUNGE",
+      "tons": 50600
+     },
+     {
+      "name": "ANDERSONS",
+      "tons": 40000
+     },
+     {
+      "name": "COFCO",
+      "tons": 40000
+     }
+    ]
+   }
+  },
+  {
+   "id": "c224-south",
+   "circular": "Circ. 224",
+   "as_of": "2026-12-01",
+   "zone": "south",
+   "ports": [
+    "BAHIA BLANCA",
+    "NECOCHEA"
+   ],
+   "smoke": false,
+   "hand_check": false,
+   "tags": [
+    "one_week_of_history",
+    "no_vessels_waiting"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 0,
+     "rows": 0,
+     "tons": 0,
+     "names": []
+    },
+    "alongside": {
+     "vessels": 7,
+     "rows": 7,
+     "tons": 109416,
+     "names": [
+      "ALPHA PROGRESS",
+      "BULL",
+      "JAHAN SISTERS I",
+      "LIBERTY BAY",
+      "LMZ BIANCA",
+      "MTM NEW YORK",
+      "PORT ALBERNI"
+     ]
+    },
+    "expected": {
+     "vessels": 40,
+     "rows": 41,
+     "tons": 875603,
+     "names": [
+      "ADMIRAL REIWA",
+      "ALPHA SPIRIT",
+      "ANDREAS K",
+      "ARVIKA",
+      "CONCORDIA",
+      "COOPER ISLAND",
+      "CYTA",
+      "ELLAN MANX",
+      "FJ DALIA",
+      "GIRASOLE RIVER",
+      "GNG CONCORD 2",
+      "GOLDEN FORTUNE",
+      "GREAT CLOVER",
+      "GUANG BO",
+      "HONG FU",
+      "HUAN HANG SHUN DA",
+      "INDIAN GOODWILL",
+      "KESARIA",
+      "KM KEELUNG",
+      "LEMAN TRADER",
+      "MARKET PORTER",
+      "MILOS I",
+      "MINOAN SKY",
+      "MOONBEAM",
+      "NORSE PROGRESS",
+      "PELAGIA",
+      "RUBY",
+      "S RUMBA",
+      "SAKIZAYA UNICORN",
+      "SANTA VALENTINA",
+      "SEA PRIDE I",
+      "SHUN FU FA",
+      "SSI AURORA",
+      "STAR DIAMOND",
+      "THEODORE JR",
+      "UMA NAREE",
+      "VALIANT TOPAZ",
+      "VITAKOSMOS",
+      "VSG PIONEER",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 0,
+     "rows": 0
+    },
+    "alongside_any_operation": {
+     "vessels": 7,
+     "tons": 109416
+    },
+    "sailed_week": {
+     "week_start": "2026-11-30",
+     "tons": 23000,
+     "vessels": 1,
+     "positions": 1,
+     "list": [
+      {
+       "vessel": "JOHNNY CASH",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 23000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      }
+     ]
+    },
+    "sailed_previous_week": null,
+    "top_commodities": [
+     {
+      "name": "wheat",
+      "tons": 23000,
+      "vessels": 1
+     }
+    ],
+    "top_shippers": []
+   }
+  },
+  {
+   "id": "c224-argentina",
+   "circular": "Circ. 224",
+   "as_of": "2026-12-01",
+   "zone": "argentina",
+   "ports": [
+    "SAN LORENZO",
+    "ROSARIO",
+    "SAN NICOLAS",
+    "RAMALLO",
+    "LIMA",
+    "CAMPANA",
+    "ZARATE",
+    "PARANA GUAZU",
+    "BAHIA BLANCA",
+    "NECOCHEA"
+   ],
+   "smoke": false,
+   "hand_check": false,
+   "tags": [
+    "one_week_of_history",
+    "vessel_with_two_cargoes",
+    "vessel_at_two_terminals"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 4,
+     "rows": 5,
+     "tons": 176410,
+     "names": [
+      "DS SOFIE BULKER",
+      "LADY SACHA",
+      "SANTA VALENTINA",
+      "V ISALOS"
+     ]
+    },
+    "alongside": {
+     "vessels": 36,
+     "rows": 45,
+     "tons": 1006080,
+     "names": [
+      "AEOLIAN FORTUNE",
+      "AFRICAN HHB",
+      "ALPHA PROGRESS",
+      "AZTECA",
+      "BIRGIT",
+      "BULL",
+      "BUNUN STAR",
+      "COOPER ISLAND",
+      "DAIWAN FORTUNE",
+      "ELLAN MANX",
+      "FRANBO BRAVE",
+      "GINGA THRESHER",
+      "GLAD YOUNG",
+      "GNG CONCORD",
+      "GOLDEN STAR",
+      "GREAT CLOVER",
+      "GW OCEAN",
+      "INDIAN OCEAN",
+      "JAHAN SISTERS I",
+      "LIBERTY BAY",
+      "LMZ BIANCA",
+      "MADOROSU",
+      "MILOS I",
+      "MTM NEW YORK",
+      "NESRIN AKSOY",
+      "NEW ISLAND",
+      "NORSE PROGRESS",
+      "PILION",
+      "PORT ALBERNI",
+      "RIZIK BEY",
+      "SEACON ATLANTA",
+      "SSI PRUDENT",
+      "STI QUEENS",
+      "TREASURE STAR",
+      "VITAKOSMOS",
+      "WL LADOGA"
+     ]
+    },
+    "expected": {
+     "vessels": 124,
+     "rows": 171,
+     "tons": 3952438,
+     "names": [
+      "ADMIRAL REIWA",
+      "ADVENTURER",
+      "AFRICAN JUNIPER",
+      "ALPHA SPIRIT",
+      "AMARA",
+      "ANDREAS K",
+      "ANDREAS PETRAKIS",
+      "ANNELIESE",
+      "APOGEE ENDEAVOUR",
+      "APOGEE SPIRIT",
+      "AQUA ECO",
+      "ARVIKA",
+      "ATLAS S",
+      "BC MIRABEL",
+      "BELMONDO",
+      "BERGE GALDHOPIGGEN",
+      "BERGE SNAEFELL",
+      "BOCHEM HOUSTON",
+      "BOCHEM MUMBAI",
+      "CAPTAIN ANDREAS",
+      "CAPTAIN HADDOCK",
+      "CELERINA",
+      "CETUS SPADE",
+      "CHRYSSA K",
+      "CL YELLOWSTONE",
+      "CONCORDIA",
+      "COOPER ISLAND",
+      "CYTA",
+      "DIAMANTI",
+      "EASTERN JUNIPER",
+      "EKATERINA",
+      "ELLAN MANX",
+      "FEDERAL CLYDE",
+      "FJ DALIA",
+      "GENERAL GUISAN",
+      "GIRASOLE RIVER",
+      "GNG CONCORD 2",
+      "GOLDEN FORTUNE",
+      "GREAT CLOVER",
+      "GUANG BO",
+      "GURNET BAY",
+      "HAFNIA AZOTIC",
+      "HANZE GENUA",
+      "HASAN J",
+      "HONG FU",
+      "HUAN HANG SHUN DA",
+      "ILLOVO RIVER",
+      "INDIAN BULKER",
+      "INDIAN GOODWILL",
+      "JAG PRANESH",
+      "JAL PRERANA",
+      "JERA",
+      "JIPRO NEFTIS",
+      "KARAMEL",
+      "KESARIA",
+      "KM KEELUNG",
+      "KOSZALIN",
+      "LADY DIMITRA",
+      "LEMAN TRADER",
+      "LEVANTE M",
+      "MAJESTIC NESRIN",
+      "MARKET PORTER",
+      "MILOS I",
+      "MINIMATA",
+      "MINOAN SKY",
+      "MOCKINGBIRD",
+      "MOONBEAM",
+      "MOUNT HIKURANGI",
+      "MTM BIG APPLE",
+      "NEW ENDEAVOR",
+      "NEW VENTURE",
+      "NITAYA NAREE",
+      "NORSE PROGRESS",
+      "NV MINERVA",
+      "OCEAN LORRY",
+      "OCEAN RELAY",
+      "OCTONAUT",
+      "ORCINUS",
+      "ORIENT PEARL",
+      "ORIONIS",
+      "PANAMAX CHRISTINA",
+      "PELAGIA",
+      "PILION",
+      "QUEEN LILA",
+      "RG CERES",
+      "RUBY",
+      "S RUMBA",
+      "SAKIZAYA UNICORN",
+      "SALVINIA",
+      "SANDPIPER",
+      "SANTA VALENTINA",
+      "SANTA VENERA",
+      "SC DIAMOND",
+      "SEA PRIDE I",
+      "SHENG PING HAI",
+      "SHU GUANG",
+      "SHUN FU FA",
+      "SIROCCO",
+      "SOLAR SHERIDAN",
+      "SPARROWHAWK",
+      "SPRING LOTUS",
+      "SSI AURORA",
+      "STAR DIAMOND",
+      "STAR EVELINA",
+      "STAR VIRGINIA",
+      "STELIOS T",
+      "STELLAR TRADER",
+      "THEODORE JR",
+      "TIVOLI PARK",
+      "TORM AGNETE",
+      "TORM ALEXANDRA",
+      "TREASURE STAR",
+      "ULUSOY- 17",
+      "UMA NAREE",
+      "UNITY HARMONY",
+      "UOT NEW YORK",
+      "VALIANT TOPAZ",
+      "VITAKOSMOS",
+      "VITOSHA",
+      "VSG PIONEER",
+      "WHITBY",
+      "YANGON",
+      "YANGZE 17",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 4,
+     "rows": 5
+    },
+    "alongside_any_operation": {
+     "vessels": 36,
+     "tons": 1006080
+    },
+    "sailed_week": {
+     "week_start": "2026-11-30",
+     "tons": 183600,
+     "vessels": 5,
+     "positions": 6,
+     "list": [
+      {
+       "vessel": "ATHINA ZAFIRAKIS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 50600,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "DSI ANDROMEDA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 40000,
+       "charterer": "ANDERSONS",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "ALI M.",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "ALI M.",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 10000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "KESARIA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 40000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "JOHNNY CASH",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 23000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      }
+     ]
+    },
+    "sailed_previous_week": null,
+    "top_commodities": [
+     {
+      "name": "wheat",
+      "tons": 63000,
+      "vessels": 2
+     },
+     {
+      "name": "soybean_meal",
+      "tons": 60600,
+      "vessels": 2
+     },
+     {
+      "name": "corn",
+      "tons": 60000,
+      "vessels": 2
+     }
+    ],
+    "top_shippers": [
+     {
+      "name": "BUNGE",
+      "tons": 50600
+     },
+     {
+      "name": "ANDERSONS",
+      "tons": 40000
+     },
+     {
+      "name": "COFCO",
+      "tons": 40000
+     }
+    ]
+   }
+  },
+  {
+   "id": "c225-upriver",
+   "circular": "Circ. 225",
+   "as_of": "2026-12-02",
+   "zone": "upriver",
+   "ports": [
+    "SAN LORENZO",
+    "ROSARIO"
+   ],
+   "smoke": false,
+   "hand_check": false,
+   "tags": [
+    "one_week_of_history",
+    "vessel_with_two_cargoes"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 4,
+     "rows": 5,
+     "tons": 111500,
+     "names": [
+      "DS SOFIE BULKER",
+      "LADY SACHA",
+      "MTM BIG APPLE",
+      "STAR EVELINA"
+     ]
+    },
+    "alongside": {
+     "vessels": 23,
+     "rows": 28,
+     "tons": 816657,
+     "names": [
+      "AEOLIAN FORTUNE",
+      "AFRICAN HHB",
+      "ALPHA SPIRIT",
+      "AZTECA",
+      "BIRGIT",
+      "COOPER ISLAND",
+      "ELLAN MANX",
+      "FRANBO BRAVE",
+      "GLAD YOUNG",
+      "GNG CONCORD",
+      "GOLDEN STAR",
+      "LEVANTE M",
+      "MILOS I",
+      "MOCKINGBIRD",
+      "MOONBEAM",
+      "NEW ISLAND",
+      "NORSE PROGRESS",
+      "PILION",
+      "RIZIK BEY",
+      "SEACON ATLANTA",
+      "SSI PRUDENT",
+      "STAR VIRGINIA",
+      "VITAKOSMOS"
+     ]
+    },
+    "expected": {
+     "vessels": 101,
+     "rows": 136,
+     "tons": 3221438,
+     "names": [
+      "ADELINA",
+      "ADMIRAL REIWA",
+      "ADVENTURER",
+      "AFRICAN JUNIPER",
+      "AGATTI ISLAND",
+      "ALBERTO TOPIC",
+      "AMARA",
+      "ANDREAS PETRAKIS",
+      "ANNELIESE",
+      "APOGEE ENDEAVOUR",
+      "APOGEE SPIRIT",
+      "AQUA ECO",
+      "ATLAS S",
+      "BC MIRABEL",
+      "BELMONDO",
+      "BERGE GALDHOPIGGEN",
+      "BERGE SNAEFELL",
+      "BOCHEM HOUSTON",
+      "BOCHEM MUMBAI",
+      "BOKA",
+      "CAPTAIN ANDREAS",
+      "CAPTAIN HADDOCK",
+      "CELERINA",
+      "CETUS SPADE",
+      "CHICAGO HARMONY",
+      "CHRYSSA K",
+      "CL YELLOWSTONE",
+      "CONCORDIA",
+      "DIAMANTI",
+      "EASTERN JUNIPER",
+      "EKATERINA",
+      "FEDERAL CLYDE",
+      "FEDERAL TYNE",
+      "GENERAL GUISAN",
+      "GOLDEN FORTUNE",
+      "GUANG BO",
+      "GURNET BAY",
+      "HAFNIA AZOTIC",
+      "HANZE GENUA",
+      "HARILAOS JUNIOR",
+      "HASAN J",
+      "ILLOVO RIVER",
+      "INDONESIAN BULKER",
+      "JAG PRANESH",
+      "JAL PRERANA",
+      "JERA",
+      "JIPRO NEFTIS",
+      "KARAMEL",
+      "KOSZALIN",
+      "LADY DIMITRA",
+      "MAJESTIC NESRIN",
+      "MINIMATA",
+      "MINOAN SKY",
+      "NEW ENDEAVOR",
+      "NEW VENTURE",
+      "NITAYA NAREE",
+      "NV MINERVA",
+      "OCEAN LORRY",
+      "OCEAN RELAY",
+      "OCTONAUT",
+      "ORCINUS",
+      "ORIENT PEARL",
+      "ORIONIS",
+      "PANAMAX CHRISTINA",
+      "PILION",
+      "PRINCESS LAYLA",
+      "QUEEN LILA",
+      "RG CERES",
+      "RUBY",
+      "S RUMBA",
+      "SAKIZAYA UNICORN",
+      "SALVINIA",
+      "SANDPIPER",
+      "SANTA VALENTINA",
+      "SANTA VENERA",
+      "SAPHIRA",
+      "SC DIAMOND",
+      "SEAJOURNEY",
+      "SHENG PING HAI",
+      "SHU GUANG",
+      "SIROCCO",
+      "SOLAR SHERIDAN",
+      "SPARROWHAWK",
+      "SPRING LOTUS",
+      "STELIOS T",
+      "STELLAR TRADER",
+      "TIVOLI PARK",
+      "TORM AGNETE",
+      "TORM ALEXANDRA",
+      "TREASURE STAR",
+      "ULUSOY- 17",
+      "UNITY HARMONY",
+      "UOT NEW YORK",
+      "V BROS",
+      "V ISALOS",
+      "VALIANT TOPAZ",
+      "VITOSHA",
+      "WHITBY",
+      "YANGON",
+      "YANGZE 17",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 4,
+     "rows": 5
+    },
+    "alongside_any_operation": {
+     "vessels": 23,
+     "tons": 816657
+    },
+    "sailed_week": {
+     "week_start": "2026-11-30",
+     "tons": 423387,
+     "vessels": 14,
+     "positions": 18,
+     "list": [
+      {
+       "vessel": "ATHINA ZAFIRAKIS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 50600,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "DSI ANDROMEDA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 40000,
+       "charterer": "ANDERSONS",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "ALI M.",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "ALI M.",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 10000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "KESARIA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 40000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "WL LADOGA",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 26400,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "WL LADOGA",
+       "port": "SAN LORENZO",
+       "commodity": "soy_hulls",
+       "tons": 6600,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "DAIWAN FORTUNE",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "DAIWAN FORTUNE",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 6000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "STI QUEENS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 12287,
+       "charterer": "OLAM",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "NESRIN AKSOY",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 10000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "MADOROSU",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 44000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "VITAKOSMOS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 17500,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "GINGA THRESHER",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 24000,
+       "charterer": "IFFCO",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "BUNUN STAR",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 32000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "INDIAN OCEAN",
+       "port": "ROSARIO",
+       "commodity": "corn",
+       "tons": 10000,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "INDIAN OCEAN",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 22000,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "GREAT CLOVER",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 32000,
+       "charterer": "LDC",
+       "gone_by": "2026-12-02"
+      }
+     ]
+    },
+    "sailed_previous_week": null,
+    "top_commodities": [
+     {
+      "name": "soybean_meal",
+      "tons": 164500,
+      "vessels": 7
+     },
+     {
+      "name": "wheat",
+      "tons": 126000,
+      "vessels": 4
+     },
+     {
+      "name": "corn",
+      "tons": 90000,
+      "vessels": 4
+     },
+     {
+      "name": "soybean_oil",
+      "tons": 36287,
+      "vessels": 2
+     }
+    ],
+    "top_shippers": [
+     {
+      "name": "BUNGE",
+      "tons": 137600
+     },
+     {
+      "name": "COFCO",
+      "tons": 72000
+     },
+     {
+      "name": "ANDERSONS",
+      "tons": 40000
+     }
+    ]
+   }
+  },
+  {
+   "id": "c225-south",
+   "circular": "Circ. 225",
+   "as_of": "2026-12-02",
+   "zone": "south",
+   "ports": [
+    "BAHIA BLANCA",
+    "NECOCHEA"
+   ],
+   "smoke": false,
+   "hand_check": false,
+   "tags": [
+    "one_week_of_history",
+    "no_vessels_waiting"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 0,
+     "rows": 0,
+     "tons": 0,
+     "names": []
+    },
+    "alongside": {
+     "vessels": 14,
+     "rows": 14,
+     "tons": 263416,
+     "names": [
+      "ALPHA PROGRESS",
+      "ANDREAS K",
+      "ARVIKA",
+      "FJ DALIA",
+      "GIRASOLE RIVER",
+      "JAHAN SISTERS I",
+      "KM KEELUNG",
+      "LEMAN TRADER",
+      "LIBERTY BAY",
+      "LMZ BIANCA",
+      "MTM NEW YORK",
+      "PELAGIA",
+      "PORT ALBERNI",
+      "THEODORE JR"
+     ]
+    },
+    "expected": {
+     "vessels": 32,
+     "rows": 33,
+     "tons": 701603,
+     "names": [
+      "ADMIRAL REIWA",
+      "ALPHA SPIRIT",
+      "CONCORDIA",
+      "COOPER ISLAND",
+      "CYTA",
+      "ELLAN MANX",
+      "GNG CONCORD 2",
+      "GOLDEN FORTUNE",
+      "GREAT CLOVER",
+      "GUANG BO",
+      "HONG FU",
+      "HUAN HANG SHUN DA",
+      "INDIAN GOODWILL",
+      "KESARIA",
+      "MARKET PORTER",
+      "MILOS I",
+      "MINOAN SKY",
+      "MOONBEAM",
+      "NORSE PROGRESS",
+      "RUBY",
+      "S RUMBA",
+      "SAKIZAYA UNICORN",
+      "SANTA VALENTINA",
+      "SEA PRIDE I",
+      "SHUN FU FA",
+      "SSI AURORA",
+      "STAR DIAMOND",
+      "UMA NAREE",
+      "VALIANT TOPAZ",
+      "VITAKOSMOS",
+      "VSG PIONEER",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 0,
+     "rows": 0
+    },
+    "alongside_any_operation": {
+     "vessels": 14,
+     "tons": 263416
+    },
+    "sailed_week": {
+     "week_start": "2026-11-30",
+     "tons": 43000,
+     "vessels": 2,
+     "positions": 2,
+     "list": [
+      {
+       "vessel": "JOHNNY CASH",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 23000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "BULL",
+       "port": "BAHIA BLANCA",
+       "commodity": "barley",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      }
+     ]
+    },
+    "sailed_previous_week": null,
+    "top_commodities": [
+     {
+      "name": "wheat",
+      "tons": 23000,
+      "vessels": 1
+     },
+     {
+      "name": "barley",
+      "tons": 20000,
+      "vessels": 1
+     }
+    ],
+    "top_shippers": []
+   }
+  },
+  {
+   "id": "c225-argentina",
+   "circular": "Circ. 225",
+   "as_of": "2026-12-02",
+   "zone": "argentina",
+   "ports": [
+    "SAN LORENZO",
+    "ROSARIO",
+    "SAN NICOLAS",
+    "RAMALLO",
+    "LIMA",
+    "CAMPANA",
+    "ZARATE",
+    "PARANA GUAZU",
+    "BAHIA BLANCA",
+    "NECOCHEA"
+   ],
+   "smoke": false,
+   "hand_check": false,
+   "tags": [
+    "one_week_of_history",
+    "vessel_with_two_cargoes"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 4,
+     "rows": 5,
+     "tons": 111500,
+     "names": [
+      "DS SOFIE BULKER",
+      "LADY SACHA",
+      "MTM BIG APPLE",
+      "STAR EVELINA"
+     ]
+    },
+    "alongside": {
+     "vessels": 37,
+     "rows": 42,
+     "tons": 1080073,
+     "names": [
+      "AEOLIAN FORTUNE",
+      "AFRICAN HHB",
+      "ALPHA PROGRESS",
+      "ALPHA SPIRIT",
+      "ANDREAS K",
+      "ARVIKA",
+      "AZTECA",
+      "BIRGIT",
+      "COOPER ISLAND",
+      "ELLAN MANX",
+      "FJ DALIA",
+      "FRANBO BRAVE",
+      "GIRASOLE RIVER",
+      "GLAD YOUNG",
+      "GNG CONCORD",
+      "GOLDEN STAR",
+      "JAHAN SISTERS I",
+      "KM KEELUNG",
+      "LEMAN TRADER",
+      "LEVANTE M",
+      "LIBERTY BAY",
+      "LMZ BIANCA",
+      "MILOS I",
+      "MOCKINGBIRD",
+      "MOONBEAM",
+      "MTM NEW YORK",
+      "NEW ISLAND",
+      "NORSE PROGRESS",
+      "PELAGIA",
+      "PILION",
+      "PORT ALBERNI",
+      "RIZIK BEY",
+      "SEACON ATLANTA",
+      "SSI PRUDENT",
+      "STAR VIRGINIA",
+      "THEODORE JR",
+      "VITAKOSMOS"
+     ]
+    },
+    "expected": {
+     "vessels": 122,
+     "rows": 171,
+     "tons": 3959041,
+     "names": [
+      "ADELINA",
+      "ADMIRAL REIWA",
+      "ADVENTURER",
+      "AFRICAN JUNIPER",
+      "AGATTI ISLAND",
+      "ALBERTO TOPIC",
+      "ALPHA SPIRIT",
+      "AMARA",
+      "ANDREAS PETRAKIS",
+      "ANNELIESE",
+      "APOGEE ENDEAVOUR",
+      "APOGEE SPIRIT",
+      "AQUA ECO",
+      "ATLAS S",
+      "BC MIRABEL",
+      "BELMONDO",
+      "BERGE GALDHOPIGGEN",
+      "BERGE SNAEFELL",
+      "BOCHEM HOUSTON",
+      "BOCHEM MUMBAI",
+      "BOKA",
+      "CAPTAIN ANDREAS",
+      "CAPTAIN HADDOCK",
+      "CELERINA",
+      "CETUS SPADE",
+      "CHICAGO HARMONY",
+      "CHRYSSA K",
+      "CL YELLOWSTONE",
+      "CONCORDIA",
+      "COOPER ISLAND",
+      "CYTA",
+      "DIAMANTI",
+      "EASTERN JUNIPER",
+      "EKATERINA",
+      "ELLAN MANX",
+      "FEDERAL CLYDE",
+      "FEDERAL TYNE",
+      "GENERAL GUISAN",
+      "GNG CONCORD 2",
+      "GOLDEN FORTUNE",
+      "GREAT CLOVER",
+      "GUANG BO",
+      "GURNET BAY",
+      "HAFNIA AZOTIC",
+      "HANZE GENUA",
+      "HARILAOS JUNIOR",
+      "HASAN J",
+      "HONG FU",
+      "HUAN HANG SHUN DA",
+      "ILLOVO RIVER",
+      "INDIAN GOODWILL",
+      "INDONESIAN BULKER",
+      "JAG PRANESH",
+      "JAL PRERANA",
+      "JERA",
+      "JIPRO NEFTIS",
+      "KARAMEL",
+      "KESARIA",
+      "KOSZALIN",
+      "LADY DIMITRA",
+      "MAJESTIC NESRIN",
+      "MARKET PORTER",
+      "MILOS I",
+      "MINIMATA",
+      "MINOAN SKY",
+      "MOONBEAM",
+      "NEW ENDEAVOR",
+      "NEW VENTURE",
+      "NITAYA NAREE",
+      "NORSE PROGRESS",
+      "NV MINERVA",
+      "OCEAN LORRY",
+      "OCEAN RELAY",
+      "OCTONAUT",
+      "ORCINUS",
+      "ORIENT PEARL",
+      "ORIONIS",
+      "PANAMAX CHRISTINA",
+      "PILION",
+      "PRINCESS LAYLA",
+      "QUEEN LILA",
+      "RG CERES",
+      "RUBY",
+      "S RUMBA",
+      "SAKIZAYA UNICORN",
+      "SALVINIA",
+      "SANDPIPER",
+      "SANTA VALENTINA",
+      "SANTA VENERA",
+      "SAPHIRA",
+      "SC DIAMOND",
+      "SEA PRIDE I",
+      "SEAJOURNEY",
+      "SHENG PING HAI",
+      "SHU GUANG",
+      "SHUN FU FA",
+      "SIROCCO",
+      "SOLAR SHERIDAN",
+      "SPARROWHAWK",
+      "SPRING LOTUS",
+      "SSI AURORA",
+      "STAR DIAMOND",
+      "STELIOS T",
+      "STELLAR TRADER",
+      "TIVOLI PARK",
+      "TORM AGNETE",
+      "TORM ALEXANDRA",
+      "TREASURE STAR",
+      "ULUSOY- 17",
+      "UMA NAREE",
+      "UNITY HARMONY",
+      "UOT NEW YORK",
+      "V BROS",
+      "V ISALOS",
+      "VALIANT TOPAZ",
+      "VITAKOSMOS",
+      "VITOSHA",
+      "VSG PIONEER",
+      "WHITBY",
+      "YANGON",
+      "YANGZE 17",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 4,
+     "rows": 5
+    },
+    "alongside_any_operation": {
+     "vessels": 37,
+     "tons": 1080073
+    },
+    "sailed_week": {
+     "week_start": "2026-11-30",
+     "tons": 466387,
+     "vessels": 16,
+     "positions": 20,
+     "list": [
+      {
+       "vessel": "ATHINA ZAFIRAKIS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 50600,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "DSI ANDROMEDA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 40000,
+       "charterer": "ANDERSONS",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "ALI M.",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "ALI M.",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 10000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "KESARIA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 40000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "JOHNNY CASH",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 23000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "WL LADOGA",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 26400,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "WL LADOGA",
+       "port": "SAN LORENZO",
+       "commodity": "soy_hulls",
+       "tons": 6600,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "DAIWAN FORTUNE",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "DAIWAN FORTUNE",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 6000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "STI QUEENS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 12287,
+       "charterer": "OLAM",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "NESRIN AKSOY",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 10000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "MADOROSU",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 44000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "VITAKOSMOS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 17500,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "GINGA THRESHER",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 24000,
+       "charterer": "IFFCO",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "BUNUN STAR",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 32000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "INDIAN OCEAN",
+       "port": "ROSARIO",
+       "commodity": "corn",
+       "tons": 10000,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "INDIAN OCEAN",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 22000,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "GREAT CLOVER",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 32000,
+       "charterer": "LDC",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "BULL",
+       "port": "BAHIA BLANCA",
+       "commodity": "barley",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      }
+     ]
+    },
+    "sailed_previous_week": null,
+    "top_commodities": [
+     {
+      "name": "soybean_meal",
+      "tons": 164500,
+      "vessels": 7
+     },
+     {
+      "name": "wheat",
+      "tons": 149000,
+      "vessels": 5
+     },
+     {
+      "name": "corn",
+      "tons": 90000,
+      "vessels": 4
+     },
+     {
+      "name": "soybean_oil",
+      "tons": 36287,
+      "vessels": 2
+     }
+    ],
+    "top_shippers": [
+     {
+      "name": "BUNGE",
+      "tons": 137600
+     },
+     {
+      "name": "COFCO",
+      "tons": 72000
+     },
+     {
+      "name": "ANDERSONS",
+      "tons": 40000
+     }
+    ]
+   }
+  },
+  {
+   "id": "c226-upriver",
+   "circular": "Circ. 226",
+   "as_of": "2026-12-03",
+   "zone": "upriver",
+   "ports": [
+    "SAN LORENZO",
+    "ROSARIO"
+   ],
+   "smoke": true,
+   "hand_check": false,
+   "tags": [
+    "one_week_of_history",
+    "vessel_with_two_cargoes",
+    "vessel_at_two_terminals"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 8,
+     "rows": 13,
+     "tons": 289000,
+     "names": [
+      "AFRICAN JUNIPER",
+      "CHRYSSA K",
+      "JERA",
+      "LADY SACHA",
+      "MTM BIG APPLE",
+      "SEAJOURNEY",
+      "STAR EVELINA",
+      "UNITY HARMONY"
+     ]
+    },
+    "alongside": {
+     "vessels": 26,
+     "rows": 31,
+     "tons": 879960,
+     "names": [
+      "AEOLIAN FORTUNE",
+      "ALPHA SPIRIT",
+      "AZTECA",
+      "ELLAN MANX",
+      "FRANBO BRAVE",
+      "GW OCEAN",
+      "JAL PRERANA",
+      "JIPRO NEFTIS",
+      "LEVANTE M",
+      "MAJESTIC NESRIN",
+      "MILOS I",
+      "MOCKINGBIRD",
+      "MOONBEAM",
+      "NEW ISLAND",
+      "NORSE PROGRESS",
+      "OCEAN LORRY",
+      "ORIENT PEARL",
+      "PILION",
+      "RIZIK BEY",
+      "SANTA VALENTINA",
+      "SEACON ATLANTA",
+      "STAR VIRGINIA",
+      "UMA NAREE",
+      "UOT NEW YORK",
+      "V ISALOS",
+      "VITAKOSMOS"
+     ]
+    },
+    "expected": {
+     "vessels": 104,
+     "rows": 138,
+     "tons": 3239735,
+     "names": [
+      "ADELINA",
+      "ADMIRAL REIWA",
+      "ADVENTURER",
+      "AGATTI ISLAND",
+      "ALBERTO TOPIC",
+      "AMAR MERAY",
+      "AMARA",
+      "ANDREAS PETRAKIS",
+      "ANNELIESE",
+      "APOGEE ENDEAVOUR",
+      "APOGEE SPIRIT",
+      "AQUA ECO",
+      "ATLAS S",
+      "BC MIRABEL",
+      "BELMONDO",
+      "BERGE GALDHOPIGGEN",
+      "BERGE SNAEFELL",
+      "BLUE BOSPORUS",
+      "BOCHEM HOUSTON",
+      "BOCHEM MUMBAI",
+      "BOKA",
+      "CAPTAIN ANDREAS",
+      "CAPTAIN HADDOCK",
+      "CELERINA",
+      "CETUS SPADE",
+      "CHICAGO HARMONY",
+      "CHIEF SEATTLE",
+      "CL YELLOWSTONE",
+      "CONCORDIA",
+      "CRISTALLINA",
+      "DIAMANTI",
+      "DS SOFIE BULKER",
+      "EASTERN JUNIPER",
+      "EKATERINA",
+      "EVER MAJESTY",
+      "FEDERAL CLYDE",
+      "FEDERAL TYNE",
+      "GENERAL GUISAN",
+      "GHALA",
+      "GINGA PUMA",
+      "GINGA THRESHER",
+      "GOLDEN FORTUNE",
+      "GUANG BO",
+      "GURNET BAY",
+      "HAFNIA AZOTIC",
+      "HANZE GENUA",
+      "HARILAOS JUNIOR",
+      "HASAN J",
+      "INDONESIAN BULKER",
+      "JAG PRANESH",
+      "JIPRO NEFTIS",
+      "KARAMEL",
+      "KOSZALIN",
+      "LADY DIMITRA",
+      "LILA SHANGHAI",
+      "MINIMATA",
+      "NEW ENDEAVOR",
+      "NEW VENTURE",
+      "NITAYA NAREE",
+      "NV MINERVA",
+      "OCEAN JEWEL",
+      "OCEAN RELAY",
+      "OCTONAUT",
+      "ORCINUS",
+      "ORIONIS",
+      "PANAMAX CHRISTINA",
+      "PILION",
+      "POSEIDON.GR",
+      "PRINCESS LAYLA",
+      "QUEEN LILA",
+      "REVENGER",
+      "RG CERES",
+      "RICHMOND PARK",
+      "RUBY",
+      "S RUMBA",
+      "SAKIZAYA UNICORN",
+      "SALVINIA",
+      "SANDPIPER",
+      "SANTA VENERA",
+      "SAPHIRA",
+      "SARUS CRANE",
+      "SC DIAMOND",
+      "SHENG PING HAI",
+      "SHU GUANG",
+      "SIROCCO",
+      "SOLAR SHERIDAN",
+      "SOTKA",
+      "SPRING LOTUS",
+      "STAR DIAMOND",
+      "STELIOS T",
+      "STELLAR ONTARIO",
+      "STELLAR TRADER",
+      "SYMI",
+      "TIVOLI PARK",
+      "TORM ALEXANDRA",
+      "TREASURE STAR",
+      "ULUSOY- 17",
+      "V BROS",
+      "VALIANT TOPAZ",
+      "VITOSHA",
+      "WHITBY",
+      "YANGON",
+      "YANGZE 17",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 8,
+     "rows": 13
+    },
+    "alongside_any_operation": {
+     "vessels": 26,
+     "tons": 879960
+    },
+    "sailed_week": {
+     "week_start": "2026-11-30",
+     "tons": 687387,
+     "vessels": 22,
+     "positions": 27,
+     "list": [
+      {
+       "vessel": "ATHINA ZAFIRAKIS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 50600,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "DSI ANDROMEDA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 40000,
+       "charterer": "ANDERSONS",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "ALI M.",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "ALI M.",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 10000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "KESARIA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 40000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "WL LADOGA",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 26400,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "WL LADOGA",
+       "port": "SAN LORENZO",
+       "commodity": "soy_hulls",
+       "tons": 6600,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "DAIWAN FORTUNE",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "DAIWAN FORTUNE",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 6000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "STI QUEENS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 12287,
+       "charterer": "OLAM",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "NESRIN AKSOY",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 10000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "MADOROSU",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 44000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "VITAKOSMOS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 17500,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "GINGA THRESHER",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 24000,
+       "charterer": "IFFCO",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "BUNUN STAR",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 32000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "INDIAN OCEAN",
+       "port": "ROSARIO",
+       "commodity": "corn",
+       "tons": 10000,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "INDIAN OCEAN",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 22000,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "GREAT CLOVER",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 32000,
+       "charterer": "LDC",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "COOPER ISLAND",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 34000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "GNG CONCORD",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 65000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "GLAD YOUNG",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 45000,
+       "charterer": null,
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "GOLDEN STAR",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 16000,
+       "charterer": "ENERFO",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "SSI PRUDENT",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 36000,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "AFRICAN HHB",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 22150,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "AFRICAN HHB",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 3850,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "BIRGIT",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "FRANBO BRAVE",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 12000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-03"
+      }
+     ]
+    },
+    "sailed_previous_week": null,
+    "top_commodities": [
+     {
+      "name": "wheat",
+      "tons": 302000,
+      "vessels": 8
+     },
+     {
+      "name": "soybean_meal",
+      "tons": 196350,
+      "vessels": 10
+     },
+     {
+      "name": "corn",
+      "tons": 146150,
+      "vessels": 6
+     },
+     {
+      "name": "soybean_oil",
+      "tons": 36287,
+      "vessels": 2
+     }
+    ],
+    "top_shippers": [
+     {
+      "name": "BUNGE",
+      "tons": 167600
+     },
+     {
+      "name": "COFCO",
+      "tons": 163000
+     },
+     {
+      "name": "GRANELES DE CHILE",
+      "tons": 72000
+     }
+    ]
+   }
+  },
+  {
+   "id": "c226-south",
+   "circular": "Circ. 226",
+   "as_of": "2026-12-03",
+   "zone": "south",
+   "ports": [
+    "BAHIA BLANCA",
+    "NECOCHEA"
+   ],
+   "smoke": false,
+   "hand_check": false,
+   "tags": [
+    "one_week_of_history",
+    "no_vessels_waiting"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 0,
+     "rows": 0,
+     "tons": 0,
+     "names": []
+    },
+    "alongside": {
+     "vessels": 12,
+     "rows": 12,
+     "tons": 207468,
+     "names": [
+      "ALPHA PROGRESS",
+      "ANDREAS K",
+      "ARVIKA",
+      "FJ DALIA",
+      "GIRASOLE RIVER",
+      "INDIAN GOODWILL",
+      "JAHAN SISTERS I",
+      "LEMAN TRADER",
+      "LIBERTY BAY",
+      "MTM NEW YORK",
+      "PORT ALBERNI",
+      "THEODORE JR"
+     ]
+    },
+    "expected": {
+     "vessels": 37,
+     "rows": 38,
+     "tons": 821851,
+     "names": [
+      "ADMIRAL REIWA",
+      "ALPHA SPIRIT",
+      "BELMONDO",
+      "CHRYSSA K",
+      "CL YELLOWSTONE",
+      "CONCORDIA",
+      "COOPER ISLAND",
+      "CYTA",
+      "DUCHESS LILY",
+      "ELLAN MANX",
+      "GNG CONCORD 2",
+      "GOLDEN FORTUNE",
+      "GREAT CLOVER",
+      "GUANG BO",
+      "HONG FU",
+      "HUAN HANG SHUN DA",
+      "KESARIA",
+      "MARKET PORTER",
+      "MILOS I",
+      "MINOAN SKY",
+      "MOONBEAM",
+      "NORSE PROGRESS",
+      "OKINAWA",
+      "RUBY",
+      "S RUMBA",
+      "SAKIZAYA UNICORN",
+      "SANTA VALENTINA",
+      "SEA PRIDE I",
+      "SHUN FU FA",
+      "SSI AURORA",
+      "STAR DIAMOND",
+      "SYMI",
+      "UMA NAREE",
+      "VALIANT TOPAZ",
+      "VITAKOSMOS",
+      "VSG PIONEER",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 0,
+     "rows": 0
+    },
+    "alongside_any_operation": {
+     "vessels": 12,
+     "tons": 207468
+    },
+    "sailed_week": {
+     "week_start": "2026-11-30",
+     "tons": 114700,
+     "vessels": 5,
+     "positions": 5,
+     "list": [
+      {
+       "vessel": "JOHNNY CASH",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 23000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "BULL",
+       "port": "BAHIA BLANCA",
+       "commodity": "barley",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "PELAGIA",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 25000,
+       "charterer": null,
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "KM KEELUNG",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 22000,
+       "charterer": null,
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "LMZ BIANCA",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 24700,
+       "charterer": null,
+       "gone_by": "2026-12-03"
+      }
+     ]
+    },
+    "sailed_previous_week": null,
+    "top_commodities": [
+     {
+      "name": "corn",
+      "tons": 71700,
+      "vessels": 3
+     },
+     {
+      "name": "wheat",
+      "tons": 23000,
+      "vessels": 1
+     },
+     {
+      "name": "barley",
+      "tons": 20000,
+      "vessels": 1
+     }
+    ],
+    "top_shippers": []
+   }
+  },
+  {
+   "id": "c226-argentina",
+   "circular": "Circ. 226",
+   "as_of": "2026-12-03",
+   "zone": "argentina",
+   "ports": [
+    "SAN LORENZO",
+    "ROSARIO",
+    "SAN NICOLAS",
+    "RAMALLO",
+    "LIMA",
+    "CAMPANA",
+    "ZARATE",
+    "PARANA GUAZU",
+    "BAHIA BLANCA",
+    "NECOCHEA"
+   ],
+   "smoke": false,
+   "hand_check": false,
+   "tags": [
+    "one_week_of_history",
+    "vessel_with_two_cargoes",
+    "vessel_at_two_terminals"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 8,
+     "rows": 13,
+     "tons": 289000,
+     "names": [
+      "AFRICAN JUNIPER",
+      "CHRYSSA K",
+      "JERA",
+      "LADY SACHA",
+      "MTM BIG APPLE",
+      "SEAJOURNEY",
+      "STAR EVELINA",
+      "UNITY HARMONY"
+     ]
+    },
+    "alongside": {
+     "vessels": 38,
+     "rows": 43,
+     "tons": 1087428,
+     "names": [
+      "AEOLIAN FORTUNE",
+      "ALPHA PROGRESS",
+      "ALPHA SPIRIT",
+      "ANDREAS K",
+      "ARVIKA",
+      "AZTECA",
+      "ELLAN MANX",
+      "FJ DALIA",
+      "FRANBO BRAVE",
+      "GIRASOLE RIVER",
+      "GW OCEAN",
+      "INDIAN GOODWILL",
+      "JAHAN SISTERS I",
+      "JAL PRERANA",
+      "JIPRO NEFTIS",
+      "LEMAN TRADER",
+      "LEVANTE M",
+      "LIBERTY BAY",
+      "MAJESTIC NESRIN",
+      "MILOS I",
+      "MOCKINGBIRD",
+      "MOONBEAM",
+      "MTM NEW YORK",
+      "NEW ISLAND",
+      "NORSE PROGRESS",
+      "OCEAN LORRY",
+      "ORIENT PEARL",
+      "PILION",
+      "PORT ALBERNI",
+      "RIZIK BEY",
+      "SANTA VALENTINA",
+      "SEACON ATLANTA",
+      "STAR VIRGINIA",
+      "THEODORE JR",
+      "UMA NAREE",
+      "UOT NEW YORK",
+      "V ISALOS",
+      "VITAKOSMOS"
+     ]
+    },
+    "expected": {
+     "vessels": 128,
+     "rows": 178,
+     "tons": 4097586,
+     "names": [
+      "ADELINA",
+      "ADMIRAL REIWA",
+      "ADVENTURER",
+      "AGATTI ISLAND",
+      "ALBERTO TOPIC",
+      "ALPHA SPIRIT",
+      "AMAR MERAY",
+      "AMARA",
+      "ANDREAS PETRAKIS",
+      "ANNELIESE",
+      "APOGEE ENDEAVOUR",
+      "APOGEE SPIRIT",
+      "AQUA ECO",
+      "ATLAS S",
+      "BC MIRABEL",
+      "BELMONDO",
+      "BERGE GALDHOPIGGEN",
+      "BERGE SNAEFELL",
+      "BLUE BOSPORUS",
+      "BOCHEM HOUSTON",
+      "BOCHEM MUMBAI",
+      "BOKA",
+      "CAPTAIN ANDREAS",
+      "CAPTAIN HADDOCK",
+      "CELERINA",
+      "CETUS SPADE",
+      "CHICAGO HARMONY",
+      "CHIEF SEATTLE",
+      "CHRYSSA K",
+      "CL YELLOWSTONE",
+      "CONCORDIA",
+      "COOPER ISLAND",
+      "CRISTALLINA",
+      "CYTA",
+      "DIAMANTI",
+      "DS SOFIE BULKER",
+      "DUCHESS LILY",
+      "EASTERN JUNIPER",
+      "EKATERINA",
+      "ELLAN MANX",
+      "EVER MAJESTY",
+      "FEDERAL CLYDE",
+      "FEDERAL TYNE",
+      "GENERAL GUISAN",
+      "GHALA",
+      "GINGA PUMA",
+      "GINGA THRESHER",
+      "GNG CONCORD 2",
+      "GOLDEN FORTUNE",
+      "GREAT CLOVER",
+      "GUANG BO",
+      "GURNET BAY",
+      "HAFNIA AZOTIC",
+      "HANZE GENUA",
+      "HARILAOS JUNIOR",
+      "HASAN J",
+      "HONG FU",
+      "HUAN HANG SHUN DA",
+      "INDONESIAN BULKER",
+      "JAG PRANESH",
+      "JIPRO NEFTIS",
+      "KARAMEL",
+      "KESARIA",
+      "KOSZALIN",
+      "LADY DIMITRA",
+      "LILA SHANGHAI",
+      "MARKET PORTER",
+      "MILOS I",
+      "MINIMATA",
+      "MINOAN SKY",
+      "MOONBEAM",
+      "NEW ENDEAVOR",
+      "NEW VENTURE",
+      "NITAYA NAREE",
+      "NORSE PROGRESS",
+      "NV MINERVA",
+      "OCEAN JEWEL",
+      "OCEAN RELAY",
+      "OCTONAUT",
+      "OKINAWA",
+      "ORCINUS",
+      "ORIONIS",
+      "PANAMAX CHRISTINA",
+      "PILION",
+      "POSEIDON.GR",
+      "PRINCESS LAYLA",
+      "QUEEN LILA",
+      "REVENGER",
+      "RG CERES",
+      "RICHMOND PARK",
+      "RUBY",
+      "S RUMBA",
+      "SAKIZAYA UNICORN",
+      "SALVINIA",
+      "SANDPIPER",
+      "SANTA VALENTINA",
+      "SANTA VENERA",
+      "SAPHIRA",
+      "SARUS CRANE",
+      "SC DIAMOND",
+      "SEA PRIDE I",
+      "SHENG PING HAI",
+      "SHU GUANG",
+      "SHUN FU FA",
+      "SIROCCO",
+      "SOLAR SHERIDAN",
+      "SOTKA",
+      "SPRING LOTUS",
+      "SSI AURORA",
+      "STAR DIAMOND",
+      "STELIOS T",
+      "STELLAR ONTARIO",
+      "STELLAR TRADER",
+      "SYMI",
+      "TIVOLI PARK",
+      "TORM ALEXANDRA",
+      "TREASURE STAR",
+      "ULUSOY- 17",
+      "UMA NAREE",
+      "V BROS",
+      "VALIANT TOPAZ",
+      "VITAKOSMOS",
+      "VITOSHA",
+      "VSG PIONEER",
+      "WHITBY",
+      "YANGON",
+      "YANGZE 17",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 8,
+     "rows": 13
+    },
+    "alongside_any_operation": {
+     "vessels": 38,
+     "tons": 1087428
+    },
+    "sailed_week": {
+     "week_start": "2026-11-30",
+     "tons": 802087,
+     "vessels": 27,
+     "positions": 32,
+     "list": [
+      {
+       "vessel": "ATHINA ZAFIRAKIS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 50600,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "DSI ANDROMEDA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 40000,
+       "charterer": "ANDERSONS",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "ALI M.",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "ALI M.",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 10000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "KESARIA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 40000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "JOHNNY CASH",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 23000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "WL LADOGA",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 26400,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "WL LADOGA",
+       "port": "SAN LORENZO",
+       "commodity": "soy_hulls",
+       "tons": 6600,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "DAIWAN FORTUNE",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "DAIWAN FORTUNE",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 6000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "STI QUEENS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 12287,
+       "charterer": "OLAM",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "NESRIN AKSOY",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 10000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "MADOROSU",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 44000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "VITAKOSMOS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 17500,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "GINGA THRESHER",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 24000,
+       "charterer": "IFFCO",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "BUNUN STAR",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 32000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "INDIAN OCEAN",
+       "port": "ROSARIO",
+       "commodity": "corn",
+       "tons": 10000,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "INDIAN OCEAN",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 22000,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "GREAT CLOVER",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 32000,
+       "charterer": "LDC",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "BULL",
+       "port": "BAHIA BLANCA",
+       "commodity": "barley",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "COOPER ISLAND",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 34000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "GNG CONCORD",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 65000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "GLAD YOUNG",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 45000,
+       "charterer": null,
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "GOLDEN STAR",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 16000,
+       "charterer": "ENERFO",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "SSI PRUDENT",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 36000,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "AFRICAN HHB",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 22150,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "AFRICAN HHB",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 3850,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "BIRGIT",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "FRANBO BRAVE",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 12000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "PELAGIA",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 25000,
+       "charterer": null,
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "KM KEELUNG",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 22000,
+       "charterer": null,
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "LMZ BIANCA",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 24700,
+       "charterer": null,
+       "gone_by": "2026-12-03"
+      }
+     ]
+    },
+    "sailed_previous_week": null,
+    "top_commodities": [
+     {
+      "name": "wheat",
+      "tons": 325000,
+      "vessels": 9
+     },
+     {
+      "name": "corn",
+      "tons": 217850,
+      "vessels": 9
+     },
+     {
+      "name": "soybean_meal",
+      "tons": 196350,
+      "vessels": 10
+     },
+     {
+      "name": "soybean_oil",
+      "tons": 36287,
+      "vessels": 2
+     }
+    ],
+    "top_shippers": [
+     {
+      "name": "BUNGE",
+      "tons": 167600
+     },
+     {
+      "name": "COFCO",
+      "tons": 163000
+     },
+     {
+      "name": "GRANELES DE CHILE",
+      "tons": 72000
+     }
+    ]
+   }
+  },
+  {
+   "id": "c227-upriver",
+   "circular": "Circ. 227",
+   "as_of": "2026-12-04",
+   "zone": "upriver",
+   "ports": [
+    "SAN LORENZO",
+    "ROSARIO"
+   ],
+   "smoke": false,
+   "hand_check": false,
+   "tags": [
+    "one_week_of_history",
+    "vessel_with_two_cargoes",
+    "vessel_at_two_terminals"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 6,
+     "rows": 9,
+     "tons": 196000,
+     "names": [
+      "HANZE GENUA",
+      "JERA",
+      "LADY SACHA",
+      "MTM BIG APPLE",
+      "SEAJOURNEY",
+      "STAR EVELINA"
+     ]
+    },
+    "alongside": {
+     "vessels": 19,
+     "rows": 21,
+     "tons": 599282,
+     "names": [
+      "AEOLIAN FORTUNE",
+      "AZTECA",
+      "ELLAN MANX",
+      "FRANBO BRAVE",
+      "GW OCEAN",
+      "JAL PRERANA",
+      "JIPRO NEFTIS",
+      "MAJESTIC NESRIN",
+      "MILOS I",
+      "NEW ISLAND",
+      "OCEAN LORRY",
+      "ORIENT PEARL",
+      "PILION",
+      "RIZIK BEY",
+      "SANTA VALENTINA",
+      "SEACON ATLANTA",
+      "STAR VIRGINIA",
+      "UMA NAREE",
+      "V ISALOS"
+     ]
+    },
+    "expected": {
+     "vessels": 114,
+     "rows": 153,
+     "tons": 3632835,
+     "names": [
+      "ADELINA",
+      "ADMIRAL REIWA",
+      "ADVENTURER",
+      "AFRICAN JUNIPER",
+      "AGATTI ISLAND",
+      "ALBERTO TOPIC",
+      "AMAR MERAY",
+      "AMARA",
+      "ANDREAS PETRAKIS",
+      "ANNELIESE",
+      "APOGEE ENDEAVOUR",
+      "APOGEE SPIRIT",
+      "AQUA ECO",
+      "ATLAS S",
+      "BC MIRABEL",
+      "BELMONDO",
+      "BERGE GALDHOPIGGEN",
+      "BERGE SNAEFELL",
+      "BLUE BOSPORUS",
+      "BOCHEM HOUSTON",
+      "BOCHEM MUMBAI",
+      "BOKA",
+      "BUNUN TREASURE",
+      "CAPTAIN ANDREAS",
+      "CAPTAIN HADDOCK",
+      "CELERINA",
+      "CETUS SPADE",
+      "CHICAGO HARMONY",
+      "CHIEF SEATTLE",
+      "CHRYSSA K",
+      "CL YELLOWSTONE",
+      "CONCORDIA",
+      "CRISTALLINA",
+      "CSSC YUAN JING",
+      "CYTA",
+      "DIAMANTI",
+      "DS SOFIE BULKER",
+      "EASTERN JUNIPER",
+      "EKATERINA",
+      "EKATERINI",
+      "EVER MAJESTY",
+      "FEDERAL CLYDE",
+      "FEDERAL TYNE",
+      "GENERAL GUISAN",
+      "GHALA",
+      "GINGA PUMA",
+      "GINGA THRESHER",
+      "GOLDEN FORTUNE",
+      "GUANG BO",
+      "GURNET BAY",
+      "HAFNIA AZOTIC",
+      "HARILAOS JUNIOR",
+      "HASAN J",
+      "INDONESIAN BULKER",
+      "JAG PRANESH",
+      "JIPRO NEFTIS",
+      "KARAMEL",
+      "KOSZALIN",
+      "LADY DIMITRA",
+      "LILA SHANGHAI",
+      "MEGALOHARI",
+      "MINIMATA",
+      "NEW ENDEAVOR",
+      "NEW VENTURE",
+      "NITAYA NAREE",
+      "NORSE ZEALAND",
+      "NV MINERVA",
+      "OCEAN JEWEL",
+      "OCEAN RELAY",
+      "OCTONAUT",
+      "ORCINUS",
+      "ORIONIS",
+      "PANAMAX CHRISTINA",
+      "PILION",
+      "POSEIDON.GR",
+      "PRINCESS LAYLA",
+      "QUEEN LILA",
+      "REVENGER",
+      "RG CERES",
+      "RICHMOND PARK",
+      "RUBY",
+      "S RUMBA",
+      "SAKIZAYA UNICORN",
+      "SALVINIA",
+      "SANDPIPER",
+      "SANTA VENERA",
+      "SAPHIRA",
+      "SARUS CRANE",
+      "SC DIAMOND",
+      "SHENG PING HAI",
+      "SHU GUANG",
+      "SIROCCO",
+      "SOLAR SHERIDAN",
+      "SOTKA",
+      "SPARROWHAWK",
+      "SPRING LOTUS",
+      "STAR DIAMOND",
+      "STELIOS T",
+      "STELLAR ONTARIO",
+      "STELLAR TRADER",
+      "SYMI",
+      "TIDE JUPITER",
+      "TIVOLI PARK",
+      "TORM ALEXANDRA",
+      "TREASURE STAR",
+      "ULUSOY- 17",
+      "UNITY HARMONY",
+      "V BROS",
+      "VALIANT TOPAZ",
+      "VITOSHA",
+      "WHITBY",
+      "YANGON",
+      "YANGZE 17",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 6,
+     "rows": 9
+    },
+    "alongside_any_operation": {
+     "vessels": 19,
+     "tons": 599282
+    },
+    "sailed_week": {
+     "week_start": "2026-11-30",
+     "tons": 980065,
+     "vessels": 30,
+     "positions": 38,
+     "list": [
+      {
+       "vessel": "ATHINA ZAFIRAKIS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 50600,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "DSI ANDROMEDA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 40000,
+       "charterer": "ANDERSONS",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "ALI M.",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "ALI M.",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 10000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "KESARIA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 40000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "WL LADOGA",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 26400,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "WL LADOGA",
+       "port": "SAN LORENZO",
+       "commodity": "soy_hulls",
+       "tons": 6600,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "DAIWAN FORTUNE",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "DAIWAN FORTUNE",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 6000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "STI QUEENS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 12287,
+       "charterer": "OLAM",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "NESRIN AKSOY",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 10000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "MADOROSU",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 44000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "VITAKOSMOS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 17500,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "GINGA THRESHER",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 24000,
+       "charterer": "IFFCO",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "BUNUN STAR",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 32000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "INDIAN OCEAN",
+       "port": "ROSARIO",
+       "commodity": "corn",
+       "tons": 10000,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "INDIAN OCEAN",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 22000,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "GREAT CLOVER",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 32000,
+       "charterer": "LDC",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "COOPER ISLAND",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 34000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "GNG CONCORD",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 65000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "GLAD YOUNG",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 45000,
+       "charterer": null,
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "GOLDEN STAR",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 16000,
+       "charterer": "ENERFO",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "SSI PRUDENT",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 36000,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "AFRICAN HHB",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 22150,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "AFRICAN HHB",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 3850,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "BIRGIT",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "FRANBO BRAVE",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 12000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "ALPHA SPIRIT",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 49500,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "RIZIK BEY",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 22000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "NORSE PROGRESS",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 45000,
+       "charterer": "AGROCOORP. INT.",
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "UOT NEW YORK",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 31665,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "UOT NEW YORK",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 4830,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "VITAKOSMOS",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 45000,
+       "charterer": null,
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "MOCKINGBIRD",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 19280,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "MOONBEAM",
+       "port": "ROSARIO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "MOONBEAM",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 20000,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "LEVANTE M",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 33000,
+       "charterer": "LDC",
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "JIPRO NEFTIS",
+       "port": "ROSARIO",
+       "commodity": "soybean_oil",
+       "tons": 2403,
+       "charterer": "LDC",
+       "gone_by": "2026-12-04"
+      }
+     ]
+    },
+    "sailed_previous_week": null,
+    "top_commodities": [
+     {
+      "name": "wheat",
+      "tons": 404500,
+      "vessels": 11
+     },
+     {
+      "name": "corn",
+      "tons": 287815,
+      "vessels": 10
+     },
+     {
+      "name": "soybean_meal",
+      "tons": 223180,
+      "vessels": 12
+     },
+     {
+      "name": "soybean_oil",
+      "tons": 57970,
+      "vessels": 4
+     }
+    ],
+    "top_shippers": [
+     {
+      "name": "BUNGE",
+      "tons": 239100
+     },
+     {
+      "name": "COFCO",
+      "tons": 199495
+     },
+     {
+      "name": "CARGILL",
+      "tons": 95280
+     }
+    ]
+   }
+  },
+  {
+   "id": "c227-south",
+   "circular": "Circ. 227",
+   "as_of": "2026-12-04",
+   "zone": "south",
+   "ports": [
+    "BAHIA BLANCA",
+    "NECOCHEA"
+   ],
+   "smoke": false,
+   "hand_check": true,
+   "tags": [
+    "one_week_of_history",
+    "no_vessels_waiting"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 0,
+     "rows": 0,
+     "tons": 0,
+     "names": []
+    },
+    "alongside": {
+     "vessels": 10,
+     "rows": 10,
+     "tons": 170968,
+     "names": [
+      "ALPHA PROGRESS",
+      "ANDREAS K",
+      "FJ DALIA",
+      "GIRASOLE RIVER",
+      "INDIAN GOODWILL",
+      "JAHAN SISTERS I",
+      "LEMAN TRADER",
+      "LIBERTY BAY",
+      "MTM NEW YORK",
+      "PORT ALBERNI"
+     ]
+    },
+    "expected": {
+     "vessels": 37,
+     "rows": 38,
+     "tons": 821851,
+     "names": [
+      "ADMIRAL REIWA",
+      "ALPHA SPIRIT",
+      "BELMONDO",
+      "CHRYSSA K",
+      "CL YELLOWSTONE",
+      "CONCORDIA",
+      "COOPER ISLAND",
+      "CYTA",
+      "DUCHESS LILY",
+      "ELLAN MANX",
+      "GNG CONCORD 2",
+      "GOLDEN FORTUNE",
+      "GREAT CLOVER",
+      "GUANG BO",
+      "HONG FU",
+      "HUAN HANG SHUN DA",
+      "KESARIA",
+      "MARKET PORTER",
+      "MILOS I",
+      "MINOAN SKY",
+      "MOONBEAM",
+      "NORSE PROGRESS",
+      "OKINAWA",
+      "RUBY",
+      "S RUMBA",
+      "SAKIZAYA UNICORN",
+      "SANTA VALENTINA",
+      "SEA PRIDE I",
+      "SHUN FU FA",
+      "SSI AURORA",
+      "STAR DIAMOND",
+      "SYMI",
+      "UMA NAREE",
+      "VALIANT TOPAZ",
+      "VITAKOSMOS",
+      "VSG PIONEER",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 0,
+     "rows": 0
+    },
+    "alongside_any_operation": {
+     "vessels": 10,
+     "tons": 170968
+    },
+    "sailed_week": {
+     "week_start": "2026-11-30",
+     "tons": 151200,
+     "vessels": 7,
+     "positions": 7,
+     "list": [
+      {
+       "vessel": "JOHNNY CASH",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 23000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "BULL",
+       "port": "BAHIA BLANCA",
+       "commodity": "barley",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "PELAGIA",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 25000,
+       "charterer": null,
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "KM KEELUNG",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 22000,
+       "charterer": null,
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "LMZ BIANCA",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 24700,
+       "charterer": null,
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "THEODORE JR",
+       "port": "BAHIA BLANCA",
+       "commodity": "soybeans",
+       "tons": 22000,
+       "charterer": null,
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "ARVIKA",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 14500,
+       "charterer": "LDC",
+       "gone_by": "2026-12-04"
+      }
+     ]
+    },
+    "sailed_previous_week": null,
+    "top_commodities": [
+     {
+      "name": "corn",
+      "tons": 71700,
+      "vessels": 3
+     },
+     {
+      "name": "wheat",
+      "tons": 37500,
+      "vessels": 2
+     },
+     {
+      "name": "soybeans",
+      "tons": 22000,
+      "vessels": 1
+     },
+     {
+      "name": "barley",
+      "tons": 20000,
+      "vessels": 1
+     }
+    ],
+    "top_shippers": [
+     {
+      "name": "LDC",
+      "tons": 14500
+     }
+    ]
+   }
+  },
+  {
+   "id": "c227-argentina",
+   "circular": "Circ. 227",
+   "as_of": "2026-12-04",
+   "zone": "argentina",
+   "ports": [
+    "SAN LORENZO",
+    "ROSARIO",
+    "SAN NICOLAS",
+    "RAMALLO",
+    "LIMA",
+    "CAMPANA",
+    "ZARATE",
+    "PARANA GUAZU",
+    "BAHIA BLANCA",
+    "NECOCHEA"
+   ],
+   "smoke": false,
+   "hand_check": false,
+   "tags": [
+    "one_week_of_history",
+    "vessel_with_two_cargoes",
+    "vessel_at_two_terminals"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 6,
+     "rows": 9,
+     "tons": 196000,
+     "names": [
+      "HANZE GENUA",
+      "JERA",
+      "LADY SACHA",
+      "MTM BIG APPLE",
+      "SEAJOURNEY",
+      "STAR EVELINA"
+     ]
+    },
+    "alongside": {
+     "vessels": 29,
+     "rows": 31,
+     "tons": 770250,
+     "names": [
+      "AEOLIAN FORTUNE",
+      "ALPHA PROGRESS",
+      "ANDREAS K",
+      "AZTECA",
+      "ELLAN MANX",
+      "FJ DALIA",
+      "FRANBO BRAVE",
+      "GIRASOLE RIVER",
+      "GW OCEAN",
+      "INDIAN GOODWILL",
+      "JAHAN SISTERS I",
+      "JAL PRERANA",
+      "JIPRO NEFTIS",
+      "LEMAN TRADER",
+      "LIBERTY BAY",
+      "MAJESTIC NESRIN",
+      "MILOS I",
+      "MTM NEW YORK",
+      "NEW ISLAND",
+      "OCEAN LORRY",
+      "ORIENT PEARL",
+      "PILION",
+      "PORT ALBERNI",
+      "RIZIK BEY",
+      "SANTA VALENTINA",
+      "SEACON ATLANTA",
+      "STAR VIRGINIA",
+      "UMA NAREE",
+      "V ISALOS"
+     ]
+    },
+    "expected": {
+     "vessels": 137,
+     "rows": 194,
+     "tons": 4520686,
+     "names": [
+      "ADELINA",
+      "ADMIRAL REIWA",
+      "ADVENTURER",
+      "AFRICAN JUNIPER",
+      "AGATTI ISLAND",
+      "ALBERTO TOPIC",
+      "ALPHA SPIRIT",
+      "AMAR MERAY",
+      "AMARA",
+      "ANDREAS PETRAKIS",
+      "ANNELIESE",
+      "APOGEE ENDEAVOUR",
+      "APOGEE SPIRIT",
+      "AQUA ECO",
+      "ATLAS S",
+      "BC MIRABEL",
+      "BELMONDO",
+      "BERGE GALDHOPIGGEN",
+      "BERGE SNAEFELL",
+      "BLUE BOSPORUS",
+      "BOCHEM HOUSTON",
+      "BOCHEM MUMBAI",
+      "BOKA",
+      "BUNUN TREASURE",
+      "CAPTAIN ANDREAS",
+      "CAPTAIN HADDOCK",
+      "CELERINA",
+      "CETUS SPADE",
+      "CHICAGO HARMONY",
+      "CHIEF SEATTLE",
+      "CHRYSSA K",
+      "CL YELLOWSTONE",
+      "CONCORDIA",
+      "COOPER ISLAND",
+      "CRISTALLINA",
+      "CSSC YUAN JING",
+      "CYTA",
+      "DIAMANTI",
+      "DS SOFIE BULKER",
+      "DUCHESS LILY",
+      "EASTERN JUNIPER",
+      "EKATERINA",
+      "EKATERINI",
+      "ELLAN MANX",
+      "EVER MAJESTY",
+      "FEDERAL CLYDE",
+      "FEDERAL TYNE",
+      "GENERAL GUISAN",
+      "GHALA",
+      "GINGA PUMA",
+      "GINGA THRESHER",
+      "GNG CONCORD 2",
+      "GOLDEN FORTUNE",
+      "GREAT CLOVER",
+      "GUANG BO",
+      "GURNET BAY",
+      "HAFNIA AZOTIC",
+      "HARILAOS JUNIOR",
+      "HASAN J",
+      "HONG FU",
+      "HUAN HANG SHUN DA",
+      "INDONESIAN BULKER",
+      "JAG PRANESH",
+      "JIPRO NEFTIS",
+      "KARAMEL",
+      "KESARIA",
+      "KOSZALIN",
+      "LADY DIMITRA",
+      "LILA SHANGHAI",
+      "MARKET PORTER",
+      "MEGALOHARI",
+      "MILOS I",
+      "MINIMATA",
+      "MINOAN SKY",
+      "MOONBEAM",
+      "NEW ENDEAVOR",
+      "NEW VENTURE",
+      "NITAYA NAREE",
+      "NORSE PROGRESS",
+      "NORSE ZEALAND",
+      "NV MINERVA",
+      "OCEAN JEWEL",
+      "OCEAN RELAY",
+      "OCTONAUT",
+      "OKINAWA",
+      "ORCINUS",
+      "ORIONIS",
+      "PANAMAX CHRISTINA",
+      "PILION",
+      "POSEIDON.GR",
+      "PRINCESS LAYLA",
+      "QUEEN LILA",
+      "R SKYWALKER",
+      "REVENGER",
+      "RG CERES",
+      "RICHMOND PARK",
+      "RUBY",
+      "S RUMBA",
+      "SAKIZAYA UNICORN",
+      "SALVINIA",
+      "SANDPIPER",
+      "SANTA VALENTINA",
+      "SANTA VENERA",
+      "SAPHIRA",
+      "SARUS CRANE",
+      "SC DIAMOND",
+      "SEA PRIDE I",
+      "SHENG PING HAI",
+      "SHU GUANG",
+      "SHUN FU FA",
+      "SIROCCO",
+      "SOLAR SHERIDAN",
+      "SOTKA",
+      "SPARROWHAWK",
+      "SPRING LOTUS",
+      "SSI AURORA",
+      "STAR DIAMOND",
+      "STELIOS T",
+      "STELLAR ONTARIO",
+      "STELLAR TRADER",
+      "SYMI",
+      "TIDE JUPITER",
+      "TIVOLI PARK",
+      "TORM ALEXANDRA",
+      "TREASURE STAR",
+      "ULUSOY- 17",
+      "UMA NAREE",
+      "UNITY HARMONY",
+      "V BROS",
+      "VALIANT TOPAZ",
+      "VITAKOSMOS",
+      "VITOSHA",
+      "VSG PIONEER",
+      "WHITBY",
+      "YANGON",
+      "YANGZE 17",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 6,
+     "rows": 9
+    },
+    "alongside_any_operation": {
+     "vessels": 29,
+     "tons": 770250
+    },
+    "sailed_week": {
+     "week_start": "2026-11-30",
+     "tons": 1131265,
+     "vessels": 37,
+     "positions": 45,
+     "list": [
+      {
+       "vessel": "ATHINA ZAFIRAKIS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 50600,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "DSI ANDROMEDA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 40000,
+       "charterer": "ANDERSONS",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "ALI M.",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "ALI M.",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 10000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "KESARIA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 40000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "JOHNNY CASH",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 23000,
+       "charterer": null,
+       "gone_by": "2026-12-01"
+      },
+      {
+       "vessel": "WL LADOGA",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 26400,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "WL LADOGA",
+       "port": "SAN LORENZO",
+       "commodity": "soy_hulls",
+       "tons": 6600,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "DAIWAN FORTUNE",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "DAIWAN FORTUNE",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 6000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "STI QUEENS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 12287,
+       "charterer": "OLAM",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "NESRIN AKSOY",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 10000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "MADOROSU",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 44000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "VITAKOSMOS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 17500,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "GINGA THRESHER",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 24000,
+       "charterer": "IFFCO",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "BUNUN STAR",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 32000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "INDIAN OCEAN",
+       "port": "ROSARIO",
+       "commodity": "corn",
+       "tons": 10000,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "INDIAN OCEAN",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 22000,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "GREAT CLOVER",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 32000,
+       "charterer": "LDC",
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "BULL",
+       "port": "BAHIA BLANCA",
+       "commodity": "barley",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-02"
+      },
+      {
+       "vessel": "COOPER ISLAND",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 34000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "GNG CONCORD",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 65000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "GLAD YOUNG",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 45000,
+       "charterer": null,
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "GOLDEN STAR",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 16000,
+       "charterer": "ENERFO",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "SSI PRUDENT",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 36000,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "AFRICAN HHB",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 22150,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "AFRICAN HHB",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 3850,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "BIRGIT",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "FRANBO BRAVE",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 12000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "PELAGIA",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 25000,
+       "charterer": null,
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "KM KEELUNG",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 22000,
+       "charterer": null,
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "LMZ BIANCA",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 24700,
+       "charterer": null,
+       "gone_by": "2026-12-03"
+      },
+      {
+       "vessel": "ALPHA SPIRIT",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 49500,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "RIZIK BEY",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 22000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "NORSE PROGRESS",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 45000,
+       "charterer": "AGROCOORP. INT.",
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "UOT NEW YORK",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 31665,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "UOT NEW YORK",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 4830,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "VITAKOSMOS",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 45000,
+       "charterer": null,
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "MOCKINGBIRD",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 19280,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "MOONBEAM",
+       "port": "ROSARIO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "MOONBEAM",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 20000,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "LEVANTE M",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 33000,
+       "charterer": "LDC",
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "JIPRO NEFTIS",
+       "port": "ROSARIO",
+       "commodity": "soybean_oil",
+       "tons": 2403,
+       "charterer": "LDC",
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "THEODORE JR",
+       "port": "BAHIA BLANCA",
+       "commodity": "soybeans",
+       "tons": 22000,
+       "charterer": null,
+       "gone_by": "2026-12-04"
+      },
+      {
+       "vessel": "ARVIKA",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 14500,
+       "charterer": "LDC",
+       "gone_by": "2026-12-04"
+      }
+     ]
+    },
+    "sailed_previous_week": null,
+    "top_commodities": [
+     {
+      "name": "wheat",
+      "tons": 442000,
+      "vessels": 13
+     },
+     {
+      "name": "corn",
+      "tons": 359515,
+      "vessels": 13
+     },
+     {
+      "name": "soybean_meal",
+      "tons": 223180,
+      "vessels": 12
+     },
+     {
+      "name": "soybean_oil",
+      "tons": 57970,
+      "vessels": 4
+     }
+    ],
+    "top_shippers": [
+     {
+      "name": "BUNGE",
+      "tons": 239100
+     },
+     {
+      "name": "COFCO",
+      "tons": 199495
+     },
+     {
+      "name": "CARGILL",
+      "tons": 95280
+     }
+    ]
+   }
+  },
+  {
+   "id": "c228-upriver",
+   "circular": "Circ. 228",
+   "as_of": "2026-12-09",
+   "zone": "upriver",
+   "ports": [
+    "SAN LORENZO",
+    "ROSARIO"
+   ],
+   "smoke": true,
+   "hand_check": true,
+   "tags": [
+    "after_holidays",
+    "vessel_with_two_cargoes",
+    "vessel_discharging"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 13,
+     "rows": 15,
+     "tons": 477000,
+     "names": [
+      "AGATTI ISLAND",
+      "ALERCE",
+      "CL YELLOWSTONE",
+      "DEANA",
+      "GOLDEN FORTUNE",
+      "LADY SACHA",
+      "LILA SHANGHAI",
+      "MTM BIG APPLE",
+      "NORSE ZEALAND",
+      "SEAJOURNEY",
+      "TIDE JUPITER",
+      "VALIANT TOPAZ",
+      "YANGZE 17"
+     ]
+    },
+    "alongside": {
+     "vessels": 25,
+     "rows": 36,
+     "tons": 736725,
+     "names": [
+      "AFRICAN JUNIPER",
+      "BELMONDO",
+      "BERGE GALDHOPIGGEN",
+      "BERGE SNAEFELL",
+      "BOCHEM MUMBAI",
+      "BOKA",
+      "BUNUN TREASURE",
+      "CONCORDIA",
+      "GUANG BO",
+      "GURNET BAY",
+      "HAFNIA AZOTIC",
+      "HANZE GENUA",
+      "JERA",
+      "LADY DIMITRA",
+      "MOUNT HIKURANGI",
+      "NITAYA NAREE",
+      "OCEAN RELAY",
+      "QUEEN LILA",
+      "SALVINIA",
+      "SAPHIRA",
+      "SIROCCO",
+      "SOLAR SHERIDAN",
+      "SPRING LOTUS",
+      "STAR EVELINA",
+      "TREASURE STAR"
+     ]
+    },
+    "expected": {
+     "vessels": 84,
+     "rows": 107,
+     "tons": 2527530,
+     "names": [
+      "ADMIRAL REIWA",
+      "ADVENTURER",
+      "ALBERTO TOPIC",
+      "AMAR MERAY",
+      "AMARA",
+      "ANDREAS PETRAKIS",
+      "ANNELIESE",
+      "APOGEE ENDEAVOUR",
+      "APOGEE SPIRIT",
+      "AQUA ECO",
+      "BC MIRABEL",
+      "BLUE BOSPORUS",
+      "BOCHEM HOUSTON",
+      "CAPTAIN ANDREAS",
+      "CAPTAIN HADDOCK",
+      "CELERINA",
+      "CHICAGO HARMONY",
+      "CHIEF SEATTLE",
+      "CRISTALLINA",
+      "CSSC YUAN JING",
+      "CYTA",
+      "DARYA NEETI",
+      "DIAMANTI",
+      "DUCHESS LILY",
+      "EASTERN JUNIPER",
+      "EKATERINI",
+      "EVER MAJESTY",
+      "FEDERAL TYNE",
+      "GENERAL GUISAN",
+      "GHALA",
+      "GINGA PANTHER",
+      "GINGA PUMA",
+      "GINGA THRESHER",
+      "GINGA TIGER",
+      "GRISEL N",
+      "HARILAOS JUNIOR",
+      "HASAN J",
+      "JAG PRANESH",
+      "KARAMEL",
+      "KATANA GALAXY",
+      "MAERSK CYPRUS",
+      "MAERSK KATALIN",
+      "MEGALOHARI",
+      "MERCURY ISLAND",
+      "MINIMATA",
+      "MY LAMA",
+      "ND MARITSA",
+      "NEW ENDEAVOR",
+      "NEW VENTURE",
+      "OCEAN JEWEL",
+      "OCTONAUT",
+      "OKINAWA",
+      "ORIONIS",
+      "PANAMAX CHRISTINA",
+      "PETER S",
+      "PORT FUKUOKA",
+      "PRINCE AMIN",
+      "PRINCESS LAYLA",
+      "REVENGER",
+      "RG CERES",
+      "RICHMOND PARK",
+      "SAKIZAYA UNICORN",
+      "SANDPIPER",
+      "SANTA VENERA",
+      "SARUS CRANE",
+      "SC DIAMOND",
+      "SHU GUANG",
+      "SOTKA",
+      "SPARROWHAWK",
+      "SPRING LOTUS",
+      "STAR DIAMOND",
+      "STELLAR ONTARIO",
+      "STELLAR TRADER",
+      "SYMI",
+      "TIVOLI PARK",
+      "TOINY",
+      "TORM ALEXANDRA",
+      "ULUSOY- 17",
+      "V BROS",
+      "VITOSHA",
+      "VSG PIONEER",
+      "WHITBY",
+      "YANGON",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 13,
+     "rows": 15
+    },
+    "alongside_any_operation": {
+     "vessels": 26,
+     "tons": 766725
+    },
+    "sailed_week": {
+     "week_start": "2026-12-07",
+     "tons": 605882,
+     "vessels": 18,
+     "positions": 20,
+     "list": [
+      {
+       "vessel": "JAL PRERANA",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 25000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "MILOS I",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 50000,
+       "charterer": "LDC",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "FRANBO BRAVE",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 11000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "FRANBO BRAVE",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 6000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "OCEAN LORRY",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 44000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "SANTA VALENTINA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 41205,
+       "charterer": "LDC",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "V ISALOS",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 40000,
+       "charterer": "CJ INTERNATIONAL",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "RIZIK BEY",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 8000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "SEACON ATLANTA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 34500,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "GW OCEAN",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": "ADM",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "GW OCEAN",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 12000,
+       "charterer": "ADM",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "UMA NAREE",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 46200,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "MAJESTIC NESRIN",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ELLAN MANX",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 33577,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "PILION",
+       "port": "ROSARIO",
+       "commodity": "soybean_meal",
+       "tons": 38700,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "STAR VIRGINIA",
+       "port": "ROSARIO",
+       "commodity": "sorghum",
+       "tons": 40000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "AEOLIAN FORTUNE",
+       "port": "ROSARIO",
+       "commodity": "soybean_meal",
+       "tons": 50700,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "AZTECA",
+       "port": "ROSARIO",
+       "commodity": "malt",
+       "tons": 15000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ORIENT PEARL",
+       "port": "ROSARIO",
+       "commodity": "corn",
+       "tons": 30000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "NEW ISLAND",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      }
+     ]
+    },
+    "sailed_previous_week": {
+     "week_start": "2026-11-30",
+     "tons": 980065,
+     "vs_previous_pct": -38
+    },
+    "top_commodities": [
+     {
+      "name": "wheat",
+      "tons": 242405,
+      "vessels": 7
+     },
+     {
+      "name": "corn",
+      "tons": 182077,
+      "vessels": 7
+     },
+     {
+      "name": "soybean_meal",
+      "tons": 101400,
+      "vessels": 3
+     },
+     {
+      "name": "sorghum",
+      "tons": 40000,
+      "vessels": 1
+     }
+    ],
+    "top_shippers": [
+     {
+      "name": "BUNGE",
+      "tons": 109200
+     },
+     {
+      "name": "LDC",
+      "tons": 91205
+     },
+     {
+      "name": "CARGILL",
+      "tons": 73200
+     }
+    ]
+   }
+  },
+  {
+   "id": "c228-south",
+   "circular": "Circ. 228",
+   "as_of": "2026-12-09",
+   "zone": "south",
+   "ports": [
+    "BAHIA BLANCA",
+    "NECOCHEA"
+   ],
+   "smoke": false,
+   "hand_check": false,
+   "tags": [
+    "after_holidays",
+    "no_vessels_waiting"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 0,
+     "rows": 0,
+     "tons": 0,
+     "names": []
+    },
+    "alongside": {
+     "vessels": 7,
+     "rows": 7,
+     "tons": 158185,
+     "names": [
+      "GNG CONCORD 2",
+      "GREAT CLOVER",
+      "HONG FU",
+      "LEMAN TRADER",
+      "OCEAN LORRY",
+      "UMA NAREE",
+      "VITAKOSMOS"
+     ]
+    },
+    "expected": {
+     "vessels": 29,
+     "rows": 29,
+     "tons": 645266,
+     "names": [
+      "ADMIRAL REIWA",
+      "ALPHA SPIRIT",
+      "BELMONDO",
+      "CHRYSSA K",
+      "CL YELLOWSTONE",
+      "CONCORDIA",
+      "CYTA",
+      "DARYA NEETI",
+      "DUCHESS LILY",
+      "ELLAN MANX",
+      "GOLDEN FORTUNE",
+      "GUANG BO",
+      "MARKET PORTER",
+      "MILOS I",
+      "MINOAN SKY",
+      "MOONBEAM",
+      "OKINAWA",
+      "RUBY",
+      "S RUMBA",
+      "SAKIZAYA UNICORN",
+      "SANTA VALENTINA",
+      "SAPHIRA",
+      "SHUN FU FA",
+      "SSI AURORA",
+      "STAR DIAMOND",
+      "SYMI",
+      "VALIANT TOPAZ",
+      "VSG PIONEER",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 0,
+     "rows": 0
+    },
+    "alongside_any_operation": {
+     "vessels": 7,
+     "tons": 158185
+    },
+    "sailed_week": {
+     "week_start": "2026-12-07",
+     "tons": 146468,
+     "vessels": 9,
+     "positions": 9,
+     "list": [
+      {
+       "vessel": "INDIAN GOODWILL",
+       "port": "NECOCHEA",
+       "commodity": "corn",
+       "tons": 22752,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ALPHA PROGRESS",
+       "port": "NECOCHEA",
+       "commodity": "wheat",
+       "tons": 24186,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "PORT ALBERNI",
+       "port": "NECOCHEA",
+       "commodity": "barley",
+       "tons": 10030,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "JAHAN SISTERS I",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 11000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ANDREAS K",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 12000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "MTM NEW YORK",
+       "port": "BAHIA BLANCA",
+       "commodity": "sunflower_oil",
+       "tons": 10000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "LIBERTY BAY",
+       "port": "BAHIA BLANCA",
+       "commodity": "malt",
+       "tons": 9500,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "GIRASOLE RIVER",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 27000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "FJ DALIA",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      }
+     ]
+    },
+    "sailed_previous_week": {
+     "week_start": "2026-11-30",
+     "tons": 151200,
+     "vs_previous_pct": -3
+    },
+    "top_commodities": [
+     {
+      "name": "wheat",
+      "tons": 67186,
+      "vessels": 4
+     },
+     {
+      "name": "corn",
+      "tons": 49752,
+      "vessels": 2
+     },
+     {
+      "name": "barley",
+      "tons": 10030,
+      "vessels": 1
+     },
+     {
+      "name": "sunflower_oil",
+      "tons": 10000,
+      "vessels": 1
+     }
+    ],
+    "top_shippers": [
+     {
+      "name": "COFCO",
+      "tons": 24186
+     }
+    ]
+   }
+  },
+  {
+   "id": "c228-argentina",
+   "circular": "Circ. 228",
+   "as_of": "2026-12-09",
+   "zone": "argentina",
+   "ports": [
+    "SAN LORENZO",
+    "ROSARIO",
+    "SAN NICOLAS",
+    "RAMALLO",
+    "LIMA",
+    "CAMPANA",
+    "ZARATE",
+    "PARANA GUAZU",
+    "BAHIA BLANCA",
+    "NECOCHEA"
+   ],
+   "smoke": false,
+   "hand_check": false,
+   "tags": [
+    "after_holidays",
+    "vessel_with_two_cargoes",
+    "vessel_discharging"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 13,
+     "rows": 15,
+     "tons": 477000,
+     "names": [
+      "AGATTI ISLAND",
+      "ALERCE",
+      "CL YELLOWSTONE",
+      "DEANA",
+      "GOLDEN FORTUNE",
+      "LADY SACHA",
+      "LILA SHANGHAI",
+      "MTM BIG APPLE",
+      "NORSE ZEALAND",
+      "SEAJOURNEY",
+      "TIDE JUPITER",
+      "VALIANT TOPAZ",
+      "YANGZE 17"
+     ]
+    },
+    "alongside": {
+     "vessels": 32,
+     "rows": 43,
+     "tons": 894910,
+     "names": [
+      "AFRICAN JUNIPER",
+      "BELMONDO",
+      "BERGE GALDHOPIGGEN",
+      "BERGE SNAEFELL",
+      "BOCHEM MUMBAI",
+      "BOKA",
+      "BUNUN TREASURE",
+      "CONCORDIA",
+      "GNG CONCORD 2",
+      "GREAT CLOVER",
+      "GUANG BO",
+      "GURNET BAY",
+      "HAFNIA AZOTIC",
+      "HANZE GENUA",
+      "HONG FU",
+      "JERA",
+      "LADY DIMITRA",
+      "LEMAN TRADER",
+      "MOUNT HIKURANGI",
+      "NITAYA NAREE",
+      "OCEAN LORRY",
+      "OCEAN RELAY",
+      "QUEEN LILA",
+      "SALVINIA",
+      "SAPHIRA",
+      "SIROCCO",
+      "SOLAR SHERIDAN",
+      "SPRING LOTUS",
+      "STAR EVELINA",
+      "TREASURE STAR",
+      "UMA NAREE",
+      "VITAKOSMOS"
+     ]
+    },
+    "expected": {
+     "vessels": 103,
+     "rows": 138,
+     "tons": 3208796,
+     "names": [
+      "ADMIRAL REIWA",
+      "ADVENTURER",
+      "ALBERTO TOPIC",
+      "ALPHA SPIRIT",
+      "AMAR MERAY",
+      "AMARA",
+      "ANDREAS PETRAKIS",
+      "ANNELIESE",
+      "APOGEE ENDEAVOUR",
+      "APOGEE SPIRIT",
+      "AQUA ECO",
+      "BC MIRABEL",
+      "BELMONDO",
+      "BLUE BOSPORUS",
+      "BOCHEM HOUSTON",
+      "CAPTAIN ANDREAS",
+      "CAPTAIN HADDOCK",
+      "CELERINA",
+      "CHICAGO HARMONY",
+      "CHIEF SEATTLE",
+      "CHRYSSA K",
+      "CL YELLOWSTONE",
+      "CONCORDIA",
+      "CRISTALLINA",
+      "CSSC YUAN JING",
+      "CYTA",
+      "DARYA NEETI",
+      "DIAMANTI",
+      "DUCHESS LILY",
+      "EASTERN JUNIPER",
+      "EKATERINI",
+      "ELLAN MANX",
+      "EVER MAJESTY",
+      "FEDERAL TYNE",
+      "GENERAL GUISAN",
+      "GHALA",
+      "GINGA PANTHER",
+      "GINGA PUMA",
+      "GINGA THRESHER",
+      "GINGA TIGER",
+      "GOLDEN FORTUNE",
+      "GRISEL N",
+      "GUANG BO",
+      "HARILAOS JUNIOR",
+      "HASAN J",
+      "JAG PRANESH",
+      "KARAMEL",
+      "KATANA GALAXY",
+      "MAERSK CYPRUS",
+      "MAERSK KATALIN",
+      "MARKET PORTER",
+      "MEGALOHARI",
+      "MERCURY ISLAND",
+      "MILOS I",
+      "MINIMATA",
+      "MINOAN SKY",
+      "MOONBEAM",
+      "MY LAMA",
+      "ND MARITSA",
+      "NEW ENDEAVOR",
+      "NEW VENTURE",
+      "OCEAN JEWEL",
+      "OCTONAUT",
+      "OKINAWA",
+      "ORIONIS",
+      "PANAMAX CHRISTINA",
+      "PETER S",
+      "PORT FUKUOKA",
+      "PRINCE AMIN",
+      "PRINCESS LAYLA",
+      "REVENGER",
+      "RG CERES",
+      "RICHMOND PARK",
+      "RUBY",
+      "S RUMBA",
+      "SAKIZAYA UNICORN",
+      "SANDPIPER",
+      "SANTA VALENTINA",
+      "SANTA VENERA",
+      "SAPHIRA",
+      "SARUS CRANE",
+      "SC DIAMOND",
+      "SHU GUANG",
+      "SHUN FU FA",
+      "SOTKA",
+      "SPARROWHAWK",
+      "SPRING LOTUS",
+      "SSI AURORA",
+      "STAR DIAMOND",
+      "STELLAR ONTARIO",
+      "STELLAR TRADER",
+      "SYMI",
+      "TIVOLI PARK",
+      "TOINY",
+      "TORM ALEXANDRA",
+      "ULUSOY- 17",
+      "V BROS",
+      "VALIANT TOPAZ",
+      "VITOSHA",
+      "VSG PIONEER",
+      "WHITBY",
+      "YANGON",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 13,
+     "rows": 15
+    },
+    "alongside_any_operation": {
+     "vessels": 33,
+     "tons": 924910
+    },
+    "sailed_week": {
+     "week_start": "2026-12-07",
+     "tons": 752350,
+     "vessels": 27,
+     "positions": 29,
+     "list": [
+      {
+       "vessel": "JAL PRERANA",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 25000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "MILOS I",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 50000,
+       "charterer": "LDC",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "FRANBO BRAVE",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 11000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "FRANBO BRAVE",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 6000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "OCEAN LORRY",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 44000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "SANTA VALENTINA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 41205,
+       "charterer": "LDC",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "V ISALOS",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 40000,
+       "charterer": "CJ INTERNATIONAL",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "RIZIK BEY",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 8000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "SEACON ATLANTA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 34500,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "GW OCEAN",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": "ADM",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "GW OCEAN",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 12000,
+       "charterer": "ADM",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "UMA NAREE",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 46200,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "MAJESTIC NESRIN",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ELLAN MANX",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 33577,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "PILION",
+       "port": "ROSARIO",
+       "commodity": "soybean_meal",
+       "tons": 38700,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "STAR VIRGINIA",
+       "port": "ROSARIO",
+       "commodity": "sorghum",
+       "tons": 40000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "AEOLIAN FORTUNE",
+       "port": "ROSARIO",
+       "commodity": "soybean_meal",
+       "tons": 50700,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "AZTECA",
+       "port": "ROSARIO",
+       "commodity": "malt",
+       "tons": 15000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ORIENT PEARL",
+       "port": "ROSARIO",
+       "commodity": "corn",
+       "tons": 30000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "NEW ISLAND",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "INDIAN GOODWILL",
+       "port": "NECOCHEA",
+       "commodity": "corn",
+       "tons": 22752,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ALPHA PROGRESS",
+       "port": "NECOCHEA",
+       "commodity": "wheat",
+       "tons": 24186,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "PORT ALBERNI",
+       "port": "NECOCHEA",
+       "commodity": "barley",
+       "tons": 10030,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "JAHAN SISTERS I",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 11000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ANDREAS K",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 12000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "MTM NEW YORK",
+       "port": "BAHIA BLANCA",
+       "commodity": "sunflower_oil",
+       "tons": 10000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "LIBERTY BAY",
+       "port": "BAHIA BLANCA",
+       "commodity": "malt",
+       "tons": 9500,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "GIRASOLE RIVER",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 27000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "FJ DALIA",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      }
+     ]
+    },
+    "sailed_previous_week": {
+     "week_start": "2026-11-30",
+     "tons": 1131265,
+     "vs_previous_pct": -33
+    },
+    "top_commodities": [
+     {
+      "name": "wheat",
+      "tons": 309591,
+      "vessels": 11
+     },
+     {
+      "name": "corn",
+      "tons": 231829,
+      "vessels": 9
+     },
+     {
+      "name": "soybean_meal",
+      "tons": 101400,
+      "vessels": 3
+     },
+     {
+      "name": "sorghum",
+      "tons": 40000,
+      "vessels": 1
+     }
+    ],
+    "top_shippers": [
+     {
+      "name": "BUNGE",
+      "tons": 109200
+     },
+     {
+      "name": "LDC",
+      "tons": 91205
+     },
+     {
+      "name": "CARGILL",
+      "tons": 73200
+     }
+    ]
+   }
+  },
+  {
+   "id": "c229-upriver",
+   "circular": "Circ. 229",
+   "as_of": "2026-12-10",
+   "zone": "upriver",
+   "ports": [
+    "SAN LORENZO",
+    "ROSARIO"
+   ],
+   "smoke": false,
+   "hand_check": false,
+   "tags": [
+    "vessel_with_two_cargoes",
+    "vessel_at_two_terminals",
+    "arrival_date_after_report",
+    "vessel_discharging"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 13,
+     "rows": 17,
+     "tons": 448895,
+     "names": [
+      "AGATTI ISLAND",
+      "ALERCE",
+      "CL YELLOWSTONE",
+      "DEANA",
+      "FYNBOS GALAXY",
+      "GOLDEN FORTUNE",
+      "KATANA GALAXY",
+      "LADY SACHA",
+      "NORSE ZEALAND",
+      "SEAJOURNEY",
+      "TIDE JUPITER",
+      "VALIANT TOPAZ",
+      "YANGZE 17"
+     ]
+    },
+    "alongside": {
+     "vessels": 24,
+     "rows": 35,
+     "tons": 649275,
+     "names": [
+      "AFRICAN JUNIPER",
+      "BELMONDO",
+      "BOCHEM MUMBAI",
+      "BOKA",
+      "BUNUN TREASURE",
+      "CAPTAIN ANDREAS",
+      "DS SOFIE BULKER",
+      "GRISEL N",
+      "GUANG BO",
+      "GURNET BAY",
+      "JAG PRANESH",
+      "LADY DIMITRA",
+      "MOUNT HIKURANGI",
+      "NITAYA NAREE",
+      "OCEAN RELAY",
+      "ORIONIS",
+      "QUEEN LILA",
+      "SAPHIRA",
+      "SIROCCO",
+      "SOLAR SHERIDAN",
+      "SPRING LOTUS",
+      "TREASURE STAR",
+      "V BROS",
+      "VITOSHA"
+     ]
+    },
+    "expected": {
+     "vessels": 86,
+     "rows": 115,
+     "tons": 2641230,
+     "names": [
+      "ADMIRAL REIWA",
+      "ADVENTURER",
+      "ALBERTO TOPIC",
+      "AMAR MERAY",
+      "AMARA",
+      "ANDREAS PETRAKIS",
+      "ANNELIESE",
+      "APOGEE ENDEAVOUR",
+      "APOGEE SPIRIT",
+      "AQUA ECO",
+      "BC MIRABEL",
+      "BLUE BOSPORUS",
+      "BOCHEM HOUSTON",
+      "BOSTON TRADER",
+      "BOW OCELOT",
+      "CAPTAIN HADDOCK",
+      "CELERINA",
+      "CHICAGO HARMONY",
+      "CHIEF SEATTLE",
+      "CRISTALLINA",
+      "CRYSTAL PIONEER",
+      "CSSC YUAN JING",
+      "CYTA",
+      "DARYA NEETI",
+      "DIAMANTI",
+      "EASTERN JUNIPER",
+      "EKATERINI",
+      "EVER MAJESTY",
+      "FEDERAL TYNE",
+      "GENERAL GUISAN",
+      "GHALA",
+      "GINGA PANTHER",
+      "GINGA PUMA",
+      "GINGA THRESHER",
+      "GINGA TIGER",
+      "HARILAOS JUNIOR",
+      "HASAN J",
+      "KARAMEL",
+      "MAERSK CYPRUS",
+      "MAERSK KATALIN",
+      "MEGALOHARI",
+      "MERCURY ISLAND",
+      "MINIMATA",
+      "MTM BIG APPLE",
+      "MY LAMA",
+      "MYTIKAS",
+      "ND MARITSA",
+      "NEW ENDEAVOR",
+      "NEW VENTURE",
+      "NORD COPENHAGEN",
+      "OCEAN JEWEL",
+      "OCTONAUT",
+      "OKINAWA",
+      "ORIONIS",
+      "PANAMAX CHRISTINA",
+      "PETER S",
+      "POLESIE",
+      "PRINCE AMIN",
+      "PRINCESS LAYLA",
+      "REVENGER",
+      "RG CERES",
+      "RICHMOND PARK",
+      "SAKIZAYA UNICORN",
+      "SANDPIPER",
+      "SANTA VENERA",
+      "SARUS CRANE",
+      "SC DIAMOND",
+      "SHU GUANG",
+      "SOTKA",
+      "SPARROWHAWK",
+      "SPRING LOTUS",
+      "STAR DIAMOND",
+      "STELLAR ONTARIO",
+      "STELLAR TRADER",
+      "SUMMER LADY",
+      "SYMI",
+      "TIVOLI PARK",
+      "TOINY",
+      "TORM ALEXANDRA",
+      "ULUSOY- 17",
+      "UNITY LIGHT",
+      "VILLA DESTE",
+      "VSG PIONEER",
+      "WHITBY",
+      "YANGON",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 13,
+     "rows": 17
+    },
+    "alongside_any_operation": {
+     "vessels": 25,
+     "tons": 679275
+    },
+    "sailed_week": {
+     "week_start": "2026-12-07",
+     "tons": 830382,
+     "vessels": 26,
+     "positions": 29,
+     "list": [
+      {
+       "vessel": "JAL PRERANA",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 25000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "MILOS I",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 50000,
+       "charterer": "LDC",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "FRANBO BRAVE",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 11000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "FRANBO BRAVE",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 6000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "OCEAN LORRY",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 44000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "SANTA VALENTINA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 41205,
+       "charterer": "LDC",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "V ISALOS",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 40000,
+       "charterer": "CJ INTERNATIONAL",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "RIZIK BEY",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 8000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "SEACON ATLANTA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 34500,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "GW OCEAN",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": "ADM",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "GW OCEAN",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 12000,
+       "charterer": "ADM",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "UMA NAREE",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 46200,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "MAJESTIC NESRIN",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ELLAN MANX",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 33577,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "PILION",
+       "port": "ROSARIO",
+       "commodity": "soybean_meal",
+       "tons": 38700,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "STAR VIRGINIA",
+       "port": "ROSARIO",
+       "commodity": "sorghum",
+       "tons": 40000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "AEOLIAN FORTUNE",
+       "port": "ROSARIO",
+       "commodity": "soybean_meal",
+       "tons": 50700,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "AZTECA",
+       "port": "ROSARIO",
+       "commodity": "malt",
+       "tons": 15000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ORIENT PEARL",
+       "port": "ROSARIO",
+       "commodity": "corn",
+       "tons": 30000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "NEW ISLAND",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "BERGE GALDHOPIGGEN",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 33000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "JERA",
+       "port": "SAN LORENZO",
+       "commodity": "camelina",
+       "tons": 18000,
+       "charterer": "LDC",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "SALVINIA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 9000,
+       "charterer": "MERA INTERNATIONAL",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "STAR EVELINA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 22000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "STAR EVELINA",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 25500,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "CONCORDIA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 46000,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "HANZE GENUA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": "ACA",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "HAFNIA AZOTIC",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 11000,
+       "charterer": "OLAM",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "BERGE SNAEFELL",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": null,
+       "gone_by": "2026-12-10"
+      }
+     ]
+    },
+    "sailed_previous_week": {
+     "week_start": "2026-11-30",
+     "tons": 980065,
+     "vs_previous_pct": -15
+    },
+    "top_commodities": [
+     {
+      "name": "wheat",
+      "tons": 348405,
+      "vessels": 10
+     },
+     {
+      "name": "corn",
+      "tons": 213077,
+      "vessels": 9
+     },
+     {
+      "name": "soybean_meal",
+      "tons": 159900,
+      "vessels": 5
+     },
+     {
+      "name": "sorghum",
+      "tons": 40000,
+      "vessels": 1
+     }
+    ],
+    "top_shippers": [
+     {
+      "name": "BUNGE",
+      "tons": 189700
+     },
+     {
+      "name": "CARGILL",
+      "tons": 119200
+     },
+     {
+      "name": "LDC",
+      "tons": 109205
+     }
+    ]
+   }
+  },
+  {
+   "id": "c229-south",
+   "circular": "Circ. 229",
+   "as_of": "2026-12-10",
+   "zone": "south",
+   "ports": [
+    "BAHIA BLANCA",
+    "NECOCHEA"
+   ],
+   "smoke": true,
+   "hand_check": false,
+   "tags": [
+    "no_vessels_waiting"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 0,
+     "rows": 0,
+     "tons": 0,
+     "names": []
+    },
+    "alongside": {
+     "vessels": 10,
+     "rows": 10,
+     "tons": 225618,
+     "names": [
+      "ALPHA SPIRIT",
+      "ELLAN MANX",
+      "GNG CONCORD 2",
+      "HONG FU",
+      "LEMAN TRADER",
+      "MILOS I",
+      "OCEAN LORRY",
+      "SANTA VALENTINA",
+      "UMA NAREE",
+      "VITAKOSMOS"
+     ]
+    },
+    "expected": {
+     "vessels": 31,
+     "rows": 31,
+     "tons": 677233,
+     "names": [
+      "ADMIRAL REIWA",
+      "BELMONDO",
+      "CHRYSSA K",
+      "CL YELLOWSTONE",
+      "CONCORDIA",
+      "CSSC YUAN JING",
+      "CYTA",
+      "DARYA NEETI",
+      "DUCHESS LILY",
+      "GOLDEN FORTUNE",
+      "GUANG BO",
+      "HARILAOS JUNIOR",
+      "IONA ISLAND",
+      "MARKET PORTER",
+      "MERCURY ISLAND",
+      "MINOAN SKY",
+      "MOONBEAM",
+      "OKINAWA",
+      "RUBY",
+      "S RUMBA",
+      "SAKIZAYA UNICORN",
+      "SAPHIRA",
+      "SEAJOURNEY",
+      "SHUN FU FA",
+      "SSI AURORA",
+      "STAR DIAMOND",
+      "SYMI",
+      "VALIANT TOPAZ",
+      "VSG PIONEER",
+      "YANGZE 17",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 0,
+     "rows": 0
+    },
+    "alongside_any_operation": {
+     "vessels": 10,
+     "tons": 225618
+    },
+    "sailed_week": {
+     "week_start": "2026-12-07",
+     "tons": 166468,
+     "vessels": 10,
+     "positions": 10,
+     "list": [
+      {
+       "vessel": "INDIAN GOODWILL",
+       "port": "NECOCHEA",
+       "commodity": "corn",
+       "tons": 22752,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ALPHA PROGRESS",
+       "port": "NECOCHEA",
+       "commodity": "wheat",
+       "tons": 24186,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "PORT ALBERNI",
+       "port": "NECOCHEA",
+       "commodity": "barley",
+       "tons": 10030,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "JAHAN SISTERS I",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 11000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ANDREAS K",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 12000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "MTM NEW YORK",
+       "port": "BAHIA BLANCA",
+       "commodity": "sunflower_oil",
+       "tons": 10000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "LIBERTY BAY",
+       "port": "BAHIA BLANCA",
+       "commodity": "malt",
+       "tons": 9500,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "GIRASOLE RIVER",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 27000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "FJ DALIA",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "GREAT CLOVER",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-10"
+      }
+     ]
+    },
+    "sailed_previous_week": {
+     "week_start": "2026-11-30",
+     "tons": 151200,
+     "vs_previous_pct": 10
+    },
+    "top_commodities": [
+     {
+      "name": "corn",
+      "tons": 69752,
+      "vessels": 3
+     },
+     {
+      "name": "wheat",
+      "tons": 67186,
+      "vessels": 4
+     },
+     {
+      "name": "barley",
+      "tons": 10030,
+      "vessels": 1
+     },
+     {
+      "name": "sunflower_oil",
+      "tons": 10000,
+      "vessels": 1
+     }
+    ],
+    "top_shippers": [
+     {
+      "name": "COFCO",
+      "tons": 24186
+     }
+    ]
+   }
+  },
+  {
+   "id": "c229-argentina",
+   "circular": "Circ. 229",
+   "as_of": "2026-12-10",
+   "zone": "argentina",
+   "ports": [
+    "SAN LORENZO",
+    "ROSARIO",
+    "SAN NICOLAS",
+    "RAMALLO",
+    "LIMA",
+    "CAMPANA",
+    "ZARATE",
+    "PARANA GUAZU",
+    "BAHIA BLANCA",
+    "NECOCHEA"
+   ],
+   "smoke": false,
+   "hand_check": true,
+   "tags": [
+    "vessel_with_two_cargoes",
+    "vessel_at_two_terminals",
+    "arrival_date_after_report",
+    "vessel_discharging"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 13,
+     "rows": 17,
+     "tons": 448895,
+     "names": [
+      "AGATTI ISLAND",
+      "ALERCE",
+      "CL YELLOWSTONE",
+      "DEANA",
+      "FYNBOS GALAXY",
+      "GOLDEN FORTUNE",
+      "KATANA GALAXY",
+      "LADY SACHA",
+      "NORSE ZEALAND",
+      "SEAJOURNEY",
+      "TIDE JUPITER",
+      "VALIANT TOPAZ",
+      "YANGZE 17"
+     ]
+    },
+    "alongside": {
+     "vessels": 34,
+     "rows": 45,
+     "tons": 874893,
+     "names": [
+      "AFRICAN JUNIPER",
+      "ALPHA SPIRIT",
+      "BELMONDO",
+      "BOCHEM MUMBAI",
+      "BOKA",
+      "BUNUN TREASURE",
+      "CAPTAIN ANDREAS",
+      "DS SOFIE BULKER",
+      "ELLAN MANX",
+      "GNG CONCORD 2",
+      "GRISEL N",
+      "GUANG BO",
+      "GURNET BAY",
+      "HONG FU",
+      "JAG PRANESH",
+      "LADY DIMITRA",
+      "LEMAN TRADER",
+      "MILOS I",
+      "MOUNT HIKURANGI",
+      "NITAYA NAREE",
+      "OCEAN LORRY",
+      "OCEAN RELAY",
+      "ORIONIS",
+      "QUEEN LILA",
+      "SANTA VALENTINA",
+      "SAPHIRA",
+      "SIROCCO",
+      "SOLAR SHERIDAN",
+      "SPRING LOTUS",
+      "TREASURE STAR",
+      "UMA NAREE",
+      "V BROS",
+      "VITAKOSMOS",
+      "VITOSHA"
+     ]
+    },
+    "expected": {
+     "vessels": 105,
+     "rows": 148,
+     "tons": 3354463,
+     "names": [
+      "ADMIRAL REIWA",
+      "ADVENTURER",
+      "ALBERTO TOPIC",
+      "AMAR MERAY",
+      "AMARA",
+      "ANDREAS PETRAKIS",
+      "ANNELIESE",
+      "APOGEE ENDEAVOUR",
+      "APOGEE SPIRIT",
+      "AQUA ECO",
+      "BC MIRABEL",
+      "BELMONDO",
+      "BLUE BOSPORUS",
+      "BOCHEM HOUSTON",
+      "BOSTON TRADER",
+      "BOW OCELOT",
+      "CAPTAIN HADDOCK",
+      "CELERINA",
+      "CHICAGO HARMONY",
+      "CHIEF SEATTLE",
+      "CHRYSSA K",
+      "CL YELLOWSTONE",
+      "CONCORDIA",
+      "CRISTALLINA",
+      "CRYSTAL PIONEER",
+      "CSSC YUAN JING",
+      "CYTA",
+      "DARYA NEETI",
+      "DIAMANTI",
+      "DUCHESS LILY",
+      "EASTERN JUNIPER",
+      "EKATERINI",
+      "EVER MAJESTY",
+      "FEDERAL TYNE",
+      "GENERAL GUISAN",
+      "GHALA",
+      "GINGA PANTHER",
+      "GINGA PUMA",
+      "GINGA THRESHER",
+      "GINGA TIGER",
+      "GOLDEN FORTUNE",
+      "GUANG BO",
+      "HARILAOS JUNIOR",
+      "HASAN J",
+      "IONA ISLAND",
+      "KARAMEL",
+      "MAERSK CYPRUS",
+      "MAERSK KATALIN",
+      "MARKET PORTER",
+      "MEGALOHARI",
+      "MERCURY ISLAND",
+      "MINIMATA",
+      "MINOAN SKY",
+      "MOONBEAM",
+      "MTM BIG APPLE",
+      "MY LAMA",
+      "MYTIKAS",
+      "ND MARITSA",
+      "NEW ENDEAVOR",
+      "NEW VENTURE",
+      "NORD COPENHAGEN",
+      "OCEAN JEWEL",
+      "OCTONAUT",
+      "OKINAWA",
+      "ORIONIS",
+      "PANAMAX CHRISTINA",
+      "PETER S",
+      "POLESIE",
+      "PRINCE AMIN",
+      "PRINCESS LAYLA",
+      "REVENGER",
+      "RG CERES",
+      "RICHMOND PARK",
+      "RUBY",
+      "S RUMBA",
+      "SAKIZAYA UNICORN",
+      "SANDPIPER",
+      "SANTA VENERA",
+      "SAPHIRA",
+      "SARUS CRANE",
+      "SC DIAMOND",
+      "SEAJOURNEY",
+      "SHU GUANG",
+      "SHUN FU FA",
+      "SOTKA",
+      "SPARROWHAWK",
+      "SPRING LOTUS",
+      "SSI AURORA",
+      "STAR DIAMOND",
+      "STELLAR ONTARIO",
+      "STELLAR TRADER",
+      "SUMMER LADY",
+      "SYMI",
+      "TIVOLI PARK",
+      "TOINY",
+      "TORM ALEXANDRA",
+      "ULUSOY- 17",
+      "UNITY LIGHT",
+      "VALIANT TOPAZ",
+      "VILLA DESTE",
+      "VSG PIONEER",
+      "WHITBY",
+      "YANGON",
+      "YANGZE 17",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 13,
+     "rows": 17
+    },
+    "alongside_any_operation": {
+     "vessels": 35,
+     "tons": 904893
+    },
+    "sailed_week": {
+     "week_start": "2026-12-07",
+     "tons": 996850,
+     "vessels": 36,
+     "positions": 39,
+     "list": [
+      {
+       "vessel": "JAL PRERANA",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 25000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "MILOS I",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 50000,
+       "charterer": "LDC",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "FRANBO BRAVE",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 11000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "FRANBO BRAVE",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 6000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "OCEAN LORRY",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 44000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "SANTA VALENTINA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 41205,
+       "charterer": "LDC",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "V ISALOS",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 40000,
+       "charterer": "CJ INTERNATIONAL",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "RIZIK BEY",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 8000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "SEACON ATLANTA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 34500,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "GW OCEAN",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": "ADM",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "GW OCEAN",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 12000,
+       "charterer": "ADM",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "UMA NAREE",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 46200,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "MAJESTIC NESRIN",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ELLAN MANX",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 33577,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "PILION",
+       "port": "ROSARIO",
+       "commodity": "soybean_meal",
+       "tons": 38700,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "STAR VIRGINIA",
+       "port": "ROSARIO",
+       "commodity": "sorghum",
+       "tons": 40000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "AEOLIAN FORTUNE",
+       "port": "ROSARIO",
+       "commodity": "soybean_meal",
+       "tons": 50700,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "AZTECA",
+       "port": "ROSARIO",
+       "commodity": "malt",
+       "tons": 15000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ORIENT PEARL",
+       "port": "ROSARIO",
+       "commodity": "corn",
+       "tons": 30000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "NEW ISLAND",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "INDIAN GOODWILL",
+       "port": "NECOCHEA",
+       "commodity": "corn",
+       "tons": 22752,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ALPHA PROGRESS",
+       "port": "NECOCHEA",
+       "commodity": "wheat",
+       "tons": 24186,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "PORT ALBERNI",
+       "port": "NECOCHEA",
+       "commodity": "barley",
+       "tons": 10030,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "JAHAN SISTERS I",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 11000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ANDREAS K",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 12000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "MTM NEW YORK",
+       "port": "BAHIA BLANCA",
+       "commodity": "sunflower_oil",
+       "tons": 10000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "LIBERTY BAY",
+       "port": "BAHIA BLANCA",
+       "commodity": "malt",
+       "tons": 9500,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "GIRASOLE RIVER",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 27000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "FJ DALIA",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "BERGE GALDHOPIGGEN",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 33000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "JERA",
+       "port": "SAN LORENZO",
+       "commodity": "camelina",
+       "tons": 18000,
+       "charterer": "LDC",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "SALVINIA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 9000,
+       "charterer": "MERA INTERNATIONAL",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "STAR EVELINA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 22000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "STAR EVELINA",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 25500,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "CONCORDIA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 46000,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "HANZE GENUA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": "ACA",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "HAFNIA AZOTIC",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 11000,
+       "charterer": "OLAM",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "BERGE SNAEFELL",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": null,
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "GREAT CLOVER",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-10"
+      }
+     ]
+    },
+    "sailed_previous_week": {
+     "week_start": "2026-11-30",
+     "tons": 1131265,
+     "vs_previous_pct": -12
+    },
+    "top_commodities": [
+     {
+      "name": "wheat",
+      "tons": 415591,
+      "vessels": 14
+     },
+     {
+      "name": "corn",
+      "tons": 282829,
+      "vessels": 12
+     },
+     {
+      "name": "soybean_meal",
+      "tons": 159900,
+      "vessels": 5
+     },
+     {
+      "name": "sorghum",
+      "tons": 40000,
+      "vessels": 1
+     }
+    ],
+    "top_shippers": [
+     {
+      "name": "BUNGE",
+      "tons": 189700
+     },
+     {
+      "name": "CARGILL",
+      "tons": 119200
+     },
+     {
+      "name": "LDC",
+      "tons": 109205
+     }
+    ]
+   }
+  },
+  {
+   "id": "c230-upriver",
+   "circular": "Circ. 230",
+   "as_of": "2026-12-11",
+   "zone": "upriver",
+   "ports": [
+    "SAN LORENZO",
+    "ROSARIO"
+   ],
+   "smoke": true,
+   "hand_check": true,
+   "tags": [
+    "vessel_with_two_cargoes",
+    "vessel_at_two_terminals",
+    "arrival_date_after_report",
+    "vessel_discharging"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 9,
+     "rows": 12,
+     "tons": 331000,
+     "names": [
+      "AGATTI ISLAND",
+      "CL YELLOWSTONE",
+      "DEANA",
+      "EKATERINI",
+      "FYNBOS GALAXY",
+      "GOLDEN FORTUNE",
+      "LADY SACHA",
+      "VALIANT TOPAZ",
+      "YANGZE 17"
+     ]
+    },
+    "alongside": {
+     "vessels": 21,
+     "rows": 27,
+     "tons": 571950,
+     "names": [
+      "ANDREAS PETRAKIS",
+      "BELMONDO",
+      "BOCHEM MUMBAI",
+      "BUNUN TREASURE",
+      "CAPTAIN ANDREAS",
+      "CRISTALLINA",
+      "DS SOFIE BULKER",
+      "GRISEL N",
+      "HARILAOS JUNIOR",
+      "JAG PRANESH",
+      "MERCURY ISLAND",
+      "MINIMATA",
+      "NITAYA NAREE",
+      "OCEAN RELAY",
+      "QUEEN LILA",
+      "SIROCCO",
+      "SPRING LOTUS",
+      "TIDE JUPITER",
+      "TREASURE STAR",
+      "V BROS",
+      "VITOSHA"
+     ]
+    },
+    "expected": {
+     "vessels": 101,
+     "rows": 140,
+     "tons": 3217575,
+     "names": [
+      "ADMIRAL REIWA",
+      "ADVENTURER",
+      "AEOLIA",
+      "AFRICAN ARROW",
+      "ALBERTO TOPIC",
+      "ALERCE",
+      "AMAR MERAY",
+      "AMARA",
+      "ANNELIESE",
+      "APOGEE ENDEAVOUR",
+      "APOGEE SPIRIT",
+      "AQUA ECO",
+      "ATLANTIC PRESTIGE",
+      "BC MIRABEL",
+      "BC PISTI",
+      "BLUE BOSPORUS",
+      "BLUE HORIZON",
+      "BOCHEM HOUSTON",
+      "BOSTON TRADER",
+      "BOW OCELOT",
+      "CAPTAIN HADDOCK",
+      "CARNELIAN CONFIDENCE",
+      "CELERINA",
+      "CHICAGO HARMONY",
+      "CHIEF SEATTLE",
+      "CRISTALLINA",
+      "CRYSTAL PIONEER",
+      "CSSC YUAN JING",
+      "CYTA",
+      "DARYA NEETI",
+      "DIAMANTI",
+      "EASTERN JUNIPER",
+      "EVER MAJESTY",
+      "FEDERAL TYNE",
+      "GENERAL GUISAN",
+      "GHALA",
+      "GINGA PANTHER",
+      "GINGA PUMA",
+      "GINGA THRESHER",
+      "GINGA TIGER",
+      "HASAN J",
+      "INDEPENDENT",
+      "IOLCOS COMMANDER",
+      "KARAMEL",
+      "KATANA GALAXY",
+      "LADY KATERINA",
+      "LILA SHANGHAI",
+      "MAERSK CYPRUS",
+      "MAERSK KATALIN",
+      "MARCOS DIAS",
+      "MEGALOHARI",
+      "MTM BIG APPLE",
+      "MY LAMA",
+      "MYKONOS SEAS",
+      "MYTIKAS",
+      "ND MARITSA",
+      "NEW ENDEAVOR",
+      "NEW VENTURE",
+      "NORD COPENHAGEN",
+      "NORSE ZEALAND",
+      "OCEAN JEWEL",
+      "OCTONAUT",
+      "OKINAWA",
+      "ORIONIS",
+      "PANAMAX CHRISTINA",
+      "PETER S",
+      "POLESIE",
+      "PRINCE AMIN",
+      "PRINCESS LAYLA",
+      "REVENGER",
+      "RG CERES",
+      "RICHMOND PARK",
+      "ROYAL TOPAZ",
+      "S NEPTUNE",
+      "SANDPIPER",
+      "SANTA VENERA",
+      "SARUS CRANE",
+      "SC DIAMOND",
+      "SEAJOURNEY",
+      "SHU GUANG",
+      "SOTKA",
+      "SPL ATACAMA",
+      "STAR DIAMOND",
+      "STELLAR ONTARIO",
+      "STELLAR TRADER",
+      "SUMMER LADY",
+      "SYMI",
+      "TCLC QUANZHOU",
+      "TIVOLI PARK",
+      "TOINY",
+      "TOMRIS",
+      "TORM ALEXANDRA",
+      "ULUSOY- 17",
+      "UM KANDA",
+      "UNITY LIGHT",
+      "VILLA DESTE",
+      "VSG PIONEER",
+      "WHITBY",
+      "YANGON",
+      "YUAN HAI QING HAN",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 9,
+     "rows": 12
+    },
+    "alongside_any_operation": {
+     "vessels": 22,
+     "tons": 601950
+    },
+    "sailed_week": {
+     "week_start": "2026-12-07",
+     "tons": 1118657,
+     "vessels": 36,
+     "positions": 43,
+     "list": [
+      {
+       "vessel": "JAL PRERANA",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 25000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "MILOS I",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 50000,
+       "charterer": "LDC",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "FRANBO BRAVE",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 11000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "FRANBO BRAVE",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 6000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "OCEAN LORRY",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 44000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "SANTA VALENTINA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 41205,
+       "charterer": "LDC",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "V ISALOS",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 40000,
+       "charterer": "CJ INTERNATIONAL",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "RIZIK BEY",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 8000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "SEACON ATLANTA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 34500,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "GW OCEAN",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": "ADM",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "GW OCEAN",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 12000,
+       "charterer": "ADM",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "UMA NAREE",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 46200,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "MAJESTIC NESRIN",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ELLAN MANX",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 33577,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "PILION",
+       "port": "ROSARIO",
+       "commodity": "soybean_meal",
+       "tons": 38700,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "STAR VIRGINIA",
+       "port": "ROSARIO",
+       "commodity": "sorghum",
+       "tons": 40000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "AEOLIAN FORTUNE",
+       "port": "ROSARIO",
+       "commodity": "soybean_meal",
+       "tons": 50700,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "AZTECA",
+       "port": "ROSARIO",
+       "commodity": "malt",
+       "tons": 15000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ORIENT PEARL",
+       "port": "ROSARIO",
+       "commodity": "corn",
+       "tons": 30000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "NEW ISLAND",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "BERGE GALDHOPIGGEN",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 33000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "JERA",
+       "port": "SAN LORENZO",
+       "commodity": "camelina",
+       "tons": 18000,
+       "charterer": "LDC",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "SALVINIA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 9000,
+       "charterer": "MERA INTERNATIONAL",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "STAR EVELINA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 22000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "STAR EVELINA",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 25500,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "CONCORDIA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 46000,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "HANZE GENUA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": "ACA",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "HAFNIA AZOTIC",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 11000,
+       "charterer": "OLAM",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "BERGE SNAEFELL",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": null,
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "AFRICAN JUNIPER",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 13000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "AFRICAN JUNIPER",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 4000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "GUANG BO",
+       "port": "SAN LORENZO",
+       "commodity": "soybeans",
+       "tons": 40000,
+       "charterer": "SYNGENTA",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "GURNET BAY",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 22000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "GURNET BAY",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 10000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "SOLAR SHERIDAN",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 18500,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "SOLAR SHERIDAN",
+       "port": "SAN LORENZO",
+       "commodity": "sunflower_oil",
+       "tons": 1000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "SAPHIRA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 45000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "BOKA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "MOUNT HIKURANGI",
+       "port": "ROSARIO",
+       "commodity": "soybean_meal",
+       "tons": 26475,
+       "charterer": "AGROHALL",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "LADY DIMITRA",
+       "port": "ROSARIO",
+       "commodity": "corn",
+       "tons": 33000,
+       "charterer": null,
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "SPRING LOTUS",
+       "port": "ROSARIO",
+       "commodity": "soybean_meal",
+       "tons": 25300,
+       "charterer": "LDC",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "SPRING LOTUS",
+       "port": "ROSARIO",
+       "commodity": "soy_hulls",
+       "tons": 9000,
+       "charterer": "LDC",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "ORIONIS",
+       "port": "ROSARIO",
+       "commodity": "soybean_oil",
+       "tons": 11000,
+       "charterer": "IFFCO",
+       "gone_by": "2026-12-11"
+      }
+     ]
+    },
+    "sailed_previous_week": {
+     "week_start": "2026-11-30",
+     "tons": 980065,
+     "vs_previous_pct": 14
+    },
+    "top_commodities": [
+     {
+      "name": "wheat",
+      "tons": 423405,
+      "vessels": 12
+     },
+     {
+      "name": "corn",
+      "tons": 281077,
+      "vessels": 12
+     },
+     {
+      "name": "soybean_meal",
+      "tons": 225675,
+      "vessels": 9
+     },
+     {
+      "name": "soybean_oil",
+      "tons": 65500,
+      "vessels": 4
+     }
+    ],
+    "top_shippers": [
+     {
+      "name": "BUNGE",
+      "tons": 264700
+     },
+     {
+      "name": "LDC",
+      "tons": 143505
+     },
+     {
+      "name": "CARGILL",
+      "tons": 119200
+     }
+    ]
+   }
+  },
+  {
+   "id": "c230-south",
+   "circular": "Circ. 230",
+   "as_of": "2026-12-11",
+   "zone": "south",
+   "ports": [
+    "BAHIA BLANCA",
+    "NECOCHEA"
+   ],
+   "smoke": false,
+   "hand_check": false,
+   "tags": [
+    "no_vessels_waiting"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 0,
+     "rows": 0,
+     "tons": 0,
+     "names": []
+    },
+    "alongside": {
+     "vessels": 7,
+     "rows": 7,
+     "tons": 154285,
+     "names": [
+      "GNG CONCORD 2",
+      "HONG FU",
+      "MILOS I",
+      "MOONBEAM",
+      "OCEAN LORRY",
+      "SANTA VALENTINA",
+      "VITAKOSMOS"
+     ]
+    },
+    "expected": {
+     "vessels": 32,
+     "rows": 32,
+     "tons": 720033,
+     "names": [
+      "ADMIRAL REIWA",
+      "BELMONDO",
+      "CHRYSSA K",
+      "CL YELLOWSTONE",
+      "CONCORDIA",
+      "CSSC YUAN JING",
+      "CYTA",
+      "DARYA NEETI",
+      "DUCHESS LILY",
+      "GOLDEN FORTUNE",
+      "GUANG BO",
+      "HARILAOS JUNIOR",
+      "IONA ISLAND",
+      "MARKET PORTER",
+      "MERCURY ISLAND",
+      "MINOAN SKY",
+      "OKINAWA",
+      "PANAMAX CHRISTINA",
+      "RUBY",
+      "S RUMBA",
+      "SAKIZAYA UNICORN",
+      "SAPHIRA",
+      "SEAJOURNEY",
+      "SHUN FU FA",
+      "SSI AURORA",
+      "STAR DIAMOND",
+      "SYMI",
+      "TIDE JUPITER",
+      "VALIANT TOPAZ",
+      "VSG PIONEER",
+      "YANGZE 17",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 0,
+     "rows": 0
+    },
+    "alongside_any_operation": {
+     "vessels": 7,
+     "tons": 154285
+    },
+    "sailed_week": {
+     "week_start": "2026-12-07",
+     "tons": 248801,
+     "vessels": 14,
+     "positions": 14,
+     "list": [
+      {
+       "vessel": "INDIAN GOODWILL",
+       "port": "NECOCHEA",
+       "commodity": "corn",
+       "tons": 22752,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ALPHA PROGRESS",
+       "port": "NECOCHEA",
+       "commodity": "wheat",
+       "tons": 24186,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "PORT ALBERNI",
+       "port": "NECOCHEA",
+       "commodity": "barley",
+       "tons": 10030,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "JAHAN SISTERS I",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 11000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ANDREAS K",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 12000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "MTM NEW YORK",
+       "port": "BAHIA BLANCA",
+       "commodity": "sunflower_oil",
+       "tons": 10000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "LIBERTY BAY",
+       "port": "BAHIA BLANCA",
+       "commodity": "malt",
+       "tons": 9500,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "GIRASOLE RIVER",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 27000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "FJ DALIA",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "GREAT CLOVER",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "ELLAN MANX",
+       "port": "NECOCHEA",
+       "commodity": "corn",
+       "tons": 26433,
+       "charterer": null,
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "UMA NAREE",
+       "port": "NECOCHEA",
+       "commodity": "wheat",
+       "tons": 15400,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "ALPHA SPIRIT",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 16000,
+       "charterer": null,
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "LEMAN TRADER",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 24500,
+       "charterer": null,
+       "gone_by": "2026-12-11"
+      }
+     ]
+    },
+    "sailed_previous_week": {
+     "week_start": "2026-11-30",
+     "tons": 151200,
+     "vs_previous_pct": 65
+    },
+    "top_commodities": [
+     {
+      "name": "corn",
+      "tons": 120685,
+      "vessels": 5
+     },
+     {
+      "name": "wheat",
+      "tons": 98586,
+      "vessels": 6
+     },
+     {
+      "name": "barley",
+      "tons": 10030,
+      "vessels": 1
+     },
+     {
+      "name": "sunflower_oil",
+      "tons": 10000,
+      "vessels": 1
+     }
+    ],
+    "top_shippers": [
+     {
+      "name": "COFCO",
+      "tons": 24186
+     },
+     {
+      "name": "BUNGE",
+      "tons": 15400
+     }
+    ]
+   }
+  },
+  {
+   "id": "c230-argentina",
+   "circular": "Circ. 230",
+   "as_of": "2026-12-11",
+   "zone": "argentina",
+   "ports": [
+    "SAN LORENZO",
+    "ROSARIO",
+    "SAN NICOLAS",
+    "RAMALLO",
+    "LIMA",
+    "CAMPANA",
+    "ZARATE",
+    "PARANA GUAZU",
+    "BAHIA BLANCA",
+    "NECOCHEA"
+   ],
+   "smoke": false,
+   "hand_check": false,
+   "tags": [
+    "vessel_with_two_cargoes",
+    "vessel_at_two_terminals",
+    "arrival_date_after_report",
+    "vessel_discharging"
+   ],
+   "expected": {
+    "arrived": {
+     "vessels": 9,
+     "rows": 12,
+     "tons": 331000,
+     "names": [
+      "AGATTI ISLAND",
+      "CL YELLOWSTONE",
+      "DEANA",
+      "EKATERINI",
+      "FYNBOS GALAXY",
+      "GOLDEN FORTUNE",
+      "LADY SACHA",
+      "VALIANT TOPAZ",
+      "YANGZE 17"
+     ]
+    },
+    "alongside": {
+     "vessels": 28,
+     "rows": 34,
+     "tons": 726235,
+     "names": [
+      "ANDREAS PETRAKIS",
+      "BELMONDO",
+      "BOCHEM MUMBAI",
+      "BUNUN TREASURE",
+      "CAPTAIN ANDREAS",
+      "CRISTALLINA",
+      "DS SOFIE BULKER",
+      "GNG CONCORD 2",
+      "GRISEL N",
+      "HARILAOS JUNIOR",
+      "HONG FU",
+      "JAG PRANESH",
+      "MERCURY ISLAND",
+      "MILOS I",
+      "MINIMATA",
+      "MOONBEAM",
+      "NITAYA NAREE",
+      "OCEAN LORRY",
+      "OCEAN RELAY",
+      "QUEEN LILA",
+      "SANTA VALENTINA",
+      "SIROCCO",
+      "SPRING LOTUS",
+      "TIDE JUPITER",
+      "TREASURE STAR",
+      "V BROS",
+      "VITAKOSMOS",
+      "VITOSHA"
+     ]
+    },
+    "expected": {
+     "vessels": 122,
+     "rows": 174,
+     "tons": 3973608,
+     "names": [
+      "ADMIRAL REIWA",
+      "ADVENTURER",
+      "AEOLIA",
+      "AFRICAN ARROW",
+      "ALBERTO TOPIC",
+      "ALERCE",
+      "AMAR MERAY",
+      "AMARA",
+      "ANNELIESE",
+      "APOGEE ENDEAVOUR",
+      "APOGEE SPIRIT",
+      "AQUA ECO",
+      "ATLANTIC PRESTIGE",
+      "BC MIRABEL",
+      "BC PISTI",
+      "BELMONDO",
+      "BLUE BOSPORUS",
+      "BLUE HORIZON",
+      "BOCHEM HOUSTON",
+      "BOSTON TRADER",
+      "BOW OCELOT",
+      "CAPTAIN HADDOCK",
+      "CARNELIAN CONFIDENCE",
+      "CELERINA",
+      "CHICAGO HARMONY",
+      "CHIEF SEATTLE",
+      "CHRYSSA K",
+      "CL YELLOWSTONE",
+      "CONCORDIA",
+      "CRISTALLINA",
+      "CRYSTAL PIONEER",
+      "CSSC YUAN JING",
+      "CYTA",
+      "DARYA NEETI",
+      "DIAMANTI",
+      "DUCHESS LILY",
+      "EASTERN JUNIPER",
+      "EVER MAJESTY",
+      "FEDERAL TYNE",
+      "GENERAL GUISAN",
+      "GHALA",
+      "GINGA PANTHER",
+      "GINGA PUMA",
+      "GINGA THRESHER",
+      "GINGA TIGER",
+      "GOLDEN FORTUNE",
+      "GUANG BO",
+      "HARILAOS JUNIOR",
+      "HASAN J",
+      "INDEPENDENT",
+      "IOLCOS COMMANDER",
+      "IONA ISLAND",
+      "KARAMEL",
+      "KATANA GALAXY",
+      "LADY KATERINA",
+      "LILA SHANGHAI",
+      "MAERSK CYPRUS",
+      "MAERSK KATALIN",
+      "MARCOS DIAS",
+      "MARKET PORTER",
+      "MEGALOHARI",
+      "MERCURY ISLAND",
+      "MINOAN SKY",
+      "MTM BIG APPLE",
+      "MY LAMA",
+      "MYKONOS SEAS",
+      "MYTIKAS",
+      "ND MARITSA",
+      "NEW ENDEAVOR",
+      "NEW VENTURE",
+      "NORD COPENHAGEN",
+      "NORSE ZEALAND",
+      "OCEAN JEWEL",
+      "OCTONAUT",
+      "OKINAWA",
+      "ORIONIS",
+      "PANAMAX CHRISTINA",
+      "PETER S",
+      "POLESIE",
+      "PRINCE AMIN",
+      "PRINCESS LAYLA",
+      "REVENGER",
+      "RG CERES",
+      "RICHMOND PARK",
+      "ROYAL TOPAZ",
+      "RUBY",
+      "S NEPTUNE",
+      "S RUMBA",
+      "SAKIZAYA UNICORN",
+      "SANDPIPER",
+      "SANTA VENERA",
+      "SAPHIRA",
+      "SARUS CRANE",
+      "SC DIAMOND",
+      "SEAJOURNEY",
+      "SHU GUANG",
+      "SHUN FU FA",
+      "SOTKA",
+      "SPL ATACAMA",
+      "SSI AURORA",
+      "STAR DIAMOND",
+      "STELLAR ONTARIO",
+      "STELLAR TRADER",
+      "SUMMER LADY",
+      "SYMI",
+      "TCLC QUANZHOU",
+      "TIDE JUPITER",
+      "TIVOLI PARK",
+      "TOINY",
+      "TOMRIS",
+      "TORM ALEXANDRA",
+      "ULUSOY- 17",
+      "UM KANDA",
+      "UNITY LIGHT",
+      "VALIANT TOPAZ",
+      "VILLA DESTE",
+      "VSG PIONEER",
+      "WHITBY",
+      "YANGON",
+      "YANGZE 17",
+      "YUAN HAI QING HAN",
+      "ZY YULONG"
+     ]
+    },
+    "waiting": {
+     "vessels": 9,
+     "rows": 12
+    },
+    "alongside_any_operation": {
+     "vessels": 29,
+     "tons": 756235
+    },
+    "sailed_week": {
+     "week_start": "2026-12-07",
+     "tons": 1367458,
+     "vessels": 48,
+     "positions": 57,
+     "list": [
+      {
+       "vessel": "JAL PRERANA",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 25000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "MILOS I",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 50000,
+       "charterer": "LDC",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "FRANBO BRAVE",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 11000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "FRANBO BRAVE",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 6000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "OCEAN LORRY",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 44000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "SANTA VALENTINA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 41205,
+       "charterer": "LDC",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "V ISALOS",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 40000,
+       "charterer": "CJ INTERNATIONAL",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "RIZIK BEY",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 8000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "SEACON ATLANTA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 34500,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "GW OCEAN",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": "ADM",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "GW OCEAN",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 12000,
+       "charterer": "ADM",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "UMA NAREE",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 46200,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "MAJESTIC NESRIN",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ELLAN MANX",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 33577,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "PILION",
+       "port": "ROSARIO",
+       "commodity": "soybean_meal",
+       "tons": 38700,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "STAR VIRGINIA",
+       "port": "ROSARIO",
+       "commodity": "sorghum",
+       "tons": 40000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "AEOLIAN FORTUNE",
+       "port": "ROSARIO",
+       "commodity": "soybean_meal",
+       "tons": 50700,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "AZTECA",
+       "port": "ROSARIO",
+       "commodity": "malt",
+       "tons": 15000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ORIENT PEARL",
+       "port": "ROSARIO",
+       "commodity": "corn",
+       "tons": 30000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "NEW ISLAND",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "INDIAN GOODWILL",
+       "port": "NECOCHEA",
+       "commodity": "corn",
+       "tons": 22752,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ALPHA PROGRESS",
+       "port": "NECOCHEA",
+       "commodity": "wheat",
+       "tons": 24186,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "PORT ALBERNI",
+       "port": "NECOCHEA",
+       "commodity": "barley",
+       "tons": 10030,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "JAHAN SISTERS I",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 11000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "ANDREAS K",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 12000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "MTM NEW YORK",
+       "port": "BAHIA BLANCA",
+       "commodity": "sunflower_oil",
+       "tons": 10000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "LIBERTY BAY",
+       "port": "BAHIA BLANCA",
+       "commodity": "malt",
+       "tons": 9500,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "GIRASOLE RIVER",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 27000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "FJ DALIA",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "BERGE GALDHOPIGGEN",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 33000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "JERA",
+       "port": "SAN LORENZO",
+       "commodity": "camelina",
+       "tons": 18000,
+       "charterer": "LDC",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "SALVINIA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 9000,
+       "charterer": "MERA INTERNATIONAL",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "STAR EVELINA",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 22000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "STAR EVELINA",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 25500,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "CONCORDIA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 46000,
+       "charterer": "CARGILL",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "HANZE GENUA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": "ACA",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "HAFNIA AZOTIC",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 11000,
+       "charterer": "OLAM",
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "BERGE SNAEFELL",
+       "port": "ROSARIO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": null,
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "GREAT CLOVER",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 20000,
+       "charterer": null,
+       "gone_by": "2026-12-10"
+      },
+      {
+       "vessel": "AFRICAN JUNIPER",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 13000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "AFRICAN JUNIPER",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 4000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "GUANG BO",
+       "port": "SAN LORENZO",
+       "commodity": "soybeans",
+       "tons": 40000,
+       "charterer": "SYNGENTA",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "GURNET BAY",
+       "port": "SAN LORENZO",
+       "commodity": "corn",
+       "tons": 22000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "GURNET BAY",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_meal",
+       "tons": 10000,
+       "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "SOLAR SHERIDAN",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 18500,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "SOLAR SHERIDAN",
+       "port": "SAN LORENZO",
+       "commodity": "sunflower_oil",
+       "tons": 1000,
+       "charterer": "COFCO",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "SAPHIRA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 45000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "BOKA",
+       "port": "SAN LORENZO",
+       "commodity": "wheat",
+       "tons": 30000,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "MOUNT HIKURANGI",
+       "port": "ROSARIO",
+       "commodity": "soybean_meal",
+       "tons": 26475,
+       "charterer": "AGROHALL",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "LADY DIMITRA",
+       "port": "ROSARIO",
+       "commodity": "corn",
+       "tons": 33000,
+       "charterer": null,
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "SPRING LOTUS",
+       "port": "ROSARIO",
+       "commodity": "soybean_meal",
+       "tons": 25300,
+       "charterer": "LDC",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "SPRING LOTUS",
+       "port": "ROSARIO",
+       "commodity": "soy_hulls",
+       "tons": 9000,
+       "charterer": "LDC",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "ORIONIS",
+       "port": "ROSARIO",
+       "commodity": "soybean_oil",
+       "tons": 11000,
+       "charterer": "IFFCO",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "ELLAN MANX",
+       "port": "NECOCHEA",
+       "commodity": "corn",
+       "tons": 26433,
+       "charterer": null,
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "UMA NAREE",
+       "port": "NECOCHEA",
+       "commodity": "wheat",
+       "tons": 15400,
+       "charterer": "BUNGE",
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "ALPHA SPIRIT",
+       "port": "BAHIA BLANCA",
+       "commodity": "wheat",
+       "tons": 16000,
+       "charterer": null,
+       "gone_by": "2026-12-11"
+      },
+      {
+       "vessel": "LEMAN TRADER",
+       "port": "BAHIA BLANCA",
+       "commodity": "corn",
+       "tons": 24500,
+       "charterer": null,
+       "gone_by": "2026-12-11"
+      }
+     ]
+    },
+    "sailed_previous_week": {
+     "week_start": "2026-11-30",
+     "tons": 1131265,
+     "vs_previous_pct": 21
+    },
+    "top_commodities": [
+     {
+      "name": "wheat",
+      "tons": 521991,
+      "vessels": 17
+     },
+     {
+      "name": "corn",
+      "tons": 401762,
+      "vessels": 16
+     },
+     {
+      "name": "soybean_meal",
+      "tons": 225675,
+      "vessels": 9
+     },
+     {
+      "name": "soybean_oil",
+      "tons": 65500,
+      "vessels": 4
+     }
+    ],
+    "top_shippers": [
+     {
+      "name": "BUNGE",
+      "tons": 280100
+     },
+     {
+      "name": "LDC",
+      "tons": 143505
+     },
+     {
+      "name": "CARGILL",
+      "tons": 119200
+     }
+    ]
+   }
+  }
+ ]
+}

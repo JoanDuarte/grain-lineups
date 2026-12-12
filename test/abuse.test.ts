@@ -178,6 +178,9 @@ describe("abuse: CSV download", () => {
 describe("abuse: rate limit", () => {
   it("answers 429 past 60 requests a minute per IP on /api and 30 on /mcp, other IPs unaffected", async () => {
     const hit = (path: string, ip: string, method = "GET") => get(path, { method, headers: { "cf-connecting-ip": ip } }).then((r) => r.status);
+    // The limiter counts per clock minute (epoch = floor(now / 60 s)): a burst that straddles the minute is split in two counts.
+    const left = 60_000 - (Date.now() % 60_000);
+    if (left < 5_000) await new Promise((r) => setTimeout(r, left + 100));
     const api = await Promise.all(Array.from({ length: 70 }, () => hit("/api/note", "203.0.113.1")));
     expect(api.filter((s) => s === 200).length).toBe(60);
     expect(api.filter((s) => s === 429).length).toBe(10);
@@ -185,7 +188,7 @@ describe("abuse: rate limit", () => {
     const mcp = await Promise.all(Array.from({ length: 35 }, () => hit("/mcp", "203.0.113.3", "POST")));
     expect(mcp.filter((s) => s === 401).length).toBe(30); // no token: still counted, so guessing tokens is throttled too
     expect(mcp.filter((s) => s === 429).length).toBe(5);
-  });
+  }, 15_000);
 });
 
 describe("abuse: rejected reports are visible", () => {

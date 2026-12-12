@@ -100,6 +100,8 @@ export async function weeklyFlows(db: D1Database, a: { group_by?: FlowKey; ports
     measure: "tonnes that left the NABSA line-up while alongside (sailed), by week of the report that no longer lists them",
     weeks, rows,
     totals: Object.fromEntries(weeks.map((w) => [w, rows.reduce((s, r) => s + (r.by_week[w] ?? 0), 0)])),
+    // Vessels, each once per week: one that sailed with two cargoes is one vessel.
+    vessels: Object.fromEntries(weeks.map((w) => [w, new Set(ev.filter((e) => weekStart(e.on_date) === w).map((e) => e.vessel_key)).size])),
     magyp_loaded_by_week: Object.fromEntries([...magyp].sort()),
     coverage: { ...(await coverage(db)), note: "Weeks before the first stored report have no data. Comparisons need at least two weeks of reports." },
   };
