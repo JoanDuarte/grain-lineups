@@ -46,7 +46,7 @@ export async function buildFacts(db: D1Database, ports = GRAN_ROSARIO): Promise<
   for (const r of (c.rows ?? []).filter((x: Row) => x.days_of_lineup !== null).slice(0, 3))
     add(`${r.terminal}: ${n(r.queued_tons_7d)} t queued for the next 7 days against ${n(r.magyp_loaded_last_week)} t loaded last week (MAGyP), about ${r.days_of_lineup} days of line-up.`);
   const waiting = (c.rows ?? []).flatMap((r: Row) => r.waiting_now.map((w: Row) => ({ ...w, terminal: r.terminal }))).filter((w: Row) => w.days !== null).sort((a: Row, b: Row) => b.days - a.days);
-  if (waiting.length) add(`${waiting.length} vessels are waiting to berth; the longest wait is ${waiting[0].vessel} at ${waiting[0].terminal}, ${waiting[0].days} days since arrival on ${dm(waiting[0].since)}.`);
+  if (c.waiting_vessels) add(`${c.waiting_vessels} vessels are waiting to berth${waiting.length ? `; the longest wait is ${waiting[0].vessel} at ${waiting[0].terminal}, ${waiting[0].days} days since arrival on ${dm(waiting[0].since)}` : ""}.`);
 
   const mg = await latestReport(db, "magyp");
   if (mg) {

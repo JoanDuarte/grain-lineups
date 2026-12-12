@@ -39,6 +39,7 @@ grain-lineups reads it instead. Each edition becomes an immutable version (`nabs
 | [`/api/today`](https://grain-lineups.joanduarte.workers.dev/api/today) | The latest line-up, counts by status, cargo mix, and the changes since the previous report |
 | [`/api/river`](https://grain-lineups.joanduarte.workers.dev/api/river) | Terminals in river order with their vessels, days of line-up and who is waiting |
 | [`/api/week`](https://grain-lineups.joanduarte.workers.dev/api/week) | Tonnes sailed per week and the congestion signals |
+| [`/api/health`](https://grain-lineups.joanduarte.workers.dev/api/health) | Whether the data is current: 503 after three weekday runs without a new NABSA edition |
 | [`/api/note`](https://grain-lineups.joanduarte.workers.dev/api/note) · [`/api/reports`](https://grain-lineups.joanduarte.workers.dev/api/reports) | The weekly note with its facts · every stored version |
 
 ## What changed

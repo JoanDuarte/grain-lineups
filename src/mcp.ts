@@ -62,7 +62,7 @@ export function createServer(env: Env, opts: ServerOptions = {}) {
   }, async (a) => json(await Q.searchLineup(db, a)));
 
   server.registerTool("changes_since_last_report", {
-    description: "What changed between two versions of a source's line-up: new vessels, vessels gone (likely sailed if they were alongside), and ETA/ETB/ETF, tonnage, terminal, status or destination changes. Defaults to the latest NABSA report vs the one before it. 'Gran Rosario' = ports SAN LORENZO and ROSARIO.",
+    description: "What changed between two versions of a source's line-up: new vessels, vessels gone (likely sailed if they were alongside), and ETA/ETB/ETF, tonnage, terminal, status or destination changes. Each entry is a position (one vessel loading one commodity at one port); summary.*_vessels count vessels. Defaults to the latest NABSA report vs the one before it. 'Gran Rosario' = ports SAN LORENZO and ROSARIO.",
     inputSchema: z.object({
       source: str().optional().describe("Default nabsa"),
       ports: list().optional().describe("Only these ports, e.g. [\"SAN LORENZO\", \"ROSARIO\"] for Gran Rosario"),

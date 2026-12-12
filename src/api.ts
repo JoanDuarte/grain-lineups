@@ -1,5 +1,6 @@
 // JSON endpoints behind the web app. Read-only; same queries the MCP tools use.
 import { changesSinceLast, latestReport, listReports } from "./queries.ts";
+import { vesselKey } from "./core.ts";
 import { congestion, weeklyFlows, FLOW_KEYS, type FlowKey } from "./history.ts";
 import { GRAN_ROSARIO, riverOrder, terminalInfo } from "./terminals.ts";
 import { latestNote } from "./note.ts";
@@ -36,7 +37,18 @@ export const MAX_PORTS = 10;
 const portsParam = (url: URL) =>
   [...new Set((url.searchParams.get("ports") ?? GRAN_ROSARIO.join(",")).split(",").map((p) => p.trim().toUpperCase().slice(0, 40)).filter(Boolean))].slice(0, MAX_PORTS);
 
-async function today(db: D1Database, url: URL) {
+/**
+ * NABSA publishes every weekday and the cron fetches it at 21:00 UTC. From 21:30 UTC a weekday counts as missed if the
+ * latest stored edition is older than that day. One or two missed days can be public holidays; three is stale.
+ */
+export const STALE_AFTER = 3;
+export function missedWeekdays(asOf: string, now: number) {
+  let n = 0;
+  for (let t = Date.parse(asOf + "T21:30:00Z") + 86400000; t <= now; t += 86400000) if (new Date(t).getUTCDay() % 6) n++; // 0 and 6: Sunday, Saturday
+  return n;
+}
+
+async function today(db: D1Database, url: URL, now: number) {
   const ports = portsParam(url), all = url.searchParams.get("all") === "1";
   const rep = await latestReport(db, "nabsa");
   const rejected = await pendingRejection(db, "nabsa", rep as any);
@@ -60,7 +72,8 @@ async function today(db: D1Database, url: URL) {
       ...changed.filter((c: Row) => c.changes.tons).map((c: Row) => ({ kind: "tonnage", ...pick(c), was: c.changes.tons[0], now: c.changes.tons[1] })),
     ];
     const ref_updates = changed.filter((c: Row) => c.changes.eta_ref && !c.changes.eta_shift_days && !c.changes.etb).length;
-    const counts = Object.fromEntries(["sailed", "arrived", "new", "eta", "tonnage", "dropped"].map((k) => [k, list.filter((x) => x.kind === k).length]));
+    // Vessels, not list lines: a vessel that sailed with two cargoes has two lines in the list and counts once.
+    const counts = Object.fromEntries(["sailed", "arrived", "new", "eta", "tonnage", "dropped"].map((k) => [k, new Set(list.filter((x) => x.kind === k).map((x) => vesselKey(x.vessel))).size]));
     changes = { from_report: d.from_report, to_report: d.to_report, counts, ref_updates, list };
   }
   const mg = await latestReport(db, "magyp");
@@ -76,6 +89,7 @@ async function today(db: D1Database, url: URL) {
     rows: rows.sort((a, b) => ["berthed", "arrived", "expected", "unknown"].indexOf(a.status) - ["berthed", "arrived", "expected", "unknown"].indexOf(b.status)
       || riverOrder(a.port, a.terminal) - riverOrder(b.port, b.terminal) || String(a.eta ?? a.etb ?? "").localeCompare(String(b.eta ?? b.etb ?? ""))),
     changes, magyp, rejected,
+    stale: missedWeekdays(rep.as_of, now) >= STALE_AFTER ? { missed_weekdays: missedWeekdays(rep.as_of, now) } : null,
   };
 }
 const pick = (p: Row) => ({ vessel: p.vessel, port: p.port, terminal: p.terminal, commodity: p.commodity, tons: p.tons, eta: p.eta, etb: p.etb, destinations: p.destinations, charterer: p.charterer });
@@ -115,21 +129,32 @@ export async function handleApi(db: D1Database, url: URL, now = Date.now()): Pro
   const p = url.pathname;
   const groupBy = url.searchParams.get("group_by") ?? "terminal";
   if (p === "/api/week" && !Object.hasOwn(FLOW_KEYS, groupBy)) return Response.json({ error: `group_by must be one of ${Object.keys(FLOW_KEYS).join(", ")}` }, { status: 400, headers: HEADERS });
+  const at = p === "/api/health" && url.searchParams.has("at") ? Date.parse(url.searchParams.get("at")!) : now;
+  if (Number.isNaN(at)) return Response.json({ error: "at must be a time such as 2026-12-25T00:00:00Z" }, { status: 400, headers: HEADERS });
   const source = (url.searchParams.get("source") ?? "").slice(0, 40) || undefined;
   const key = JSON.stringify([p, portsParam(url).sort(), url.searchParams.get("all") === "1", groupBy, source]);
   const hit = cache.get(key);
-  if (hit && now - hit.at < TTL_MS) return new Response(hit.body, { headers: HEADERS });
-  const body =
-    p === "/api/today" ? await today(db, url)
-    : p === "/api/river" ? await river(db, url)
-    : p === "/api/week" ? { flows: await weeklyFlows(db, { group_by: groupBy as FlowKey, ports: portsParam(url) }), congestion: await congestion(db, { ports: portsParam(url) }) }
-    : p === "/api/note" ? (await latestNote(db)) ?? { note: null }
-    : p === "/api/reports" ? await listReports(db, source)
-    : null;
-  if (body === null) return null;
-  if (cache.size >= MAX_ENTRIES) cache.clear();
-  const text = JSON.stringify(body);
-  cache.set(key, { at: now, body: text });
-  return new Response(text, { headers: HEADERS });
+  let text = hit && now - hit.at < TTL_MS ? hit.body : null;
+  if (text === null) {
+    const body =
+      p === "/api/today" ? await today(db, url, now)
+      : p === "/api/river" ? await river(db, url)
+      : p === "/api/week" ? { flows: await weeklyFlows(db, { group_by: groupBy as FlowKey, ports: portsParam(url) }), congestion: await congestion(db, { ports: portsParam(url) }) }
+      : p === "/api/note" ? (await latestNote(db)) ?? { note: null }
+      : p === "/api/reports" ? await listReports(db, source)
+      : p === "/api/health" ? { latest: await latestReport(db, "nabsa").then((r) => r && { as_of: r.as_of, label: r.label, fetched_at: r.fetched_at }) }
+      : null;
+    if (body === null) return null;
+    if (cache.size >= MAX_ENTRIES) cache.clear();
+    text = JSON.stringify(body);
+    cache.set(key, { at: now, body: text });
+  }
+  if (p !== "/api/health") return new Response(text, { headers: HEADERS });
+  // Health: 503 once the data is stale (the "Stale data" workflow fails on it and GitHub emails the failure). Only the
+  // latest edition comes from the cache; the verdict is worked out on every request. ?at= asks about another moment.
+  const { latest } = JSON.parse(text);
+  const missed_weekdays = latest ? missedWeekdays(latest.as_of, at) : null;
+  const ok = missed_weekdays !== null && missed_weekdays < STALE_AFTER;
+  return Response.json({ ok, latest, missed_weekdays, stale_after: STALE_AFTER }, { status: ok ? 200 : 503, headers: { ...HEADERS, "cache-control": "no-store" } });
 }
 const HEADERS = { "content-type": "application/json", "cache-control": "public, max-age=60", "x-content-type-options": "nosniff" };

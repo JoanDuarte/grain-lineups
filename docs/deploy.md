@@ -93,7 +93,7 @@ Sign-in: set `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` as secrets
 
 Rate limit: Cloudflare's native Rate Limiting binding (`ratelimits` in `wrangler.jsonc`) limits each IP to 60 requests a minute on `/api/*` and 30 on `/mcp` and the OAuth endpoints (429 past it). In local `wrangler dev` it cuts off exactly; in production the count is approximate (per location), and a burst of ~70 requests (65 in parallel) got no 429. A firm limit needs a custom domain with a WAF rate-limiting rule.
 
-Checks: `/` and `/api/today` answer 200; `POST /mcp` answers 401 with a `resource_metadata` challenge; `/.well-known/oauth-authorization-server` answers JSON; `POST /ingest` answers 404.
+Checks: `/`, `/api/today` and `/api/health` answer 200 (`/api/health` answers 503 when no NABSA edition has arrived for three weekday runs); `POST /mcp` answers 401 with a `resource_metadata` challenge; `/.well-known/oauth-authorization-server` answers JSON; `POST /ingest` answers 404.
 
 Connect: claude.ai → Settings → Connectors → Add custom connector, URL `https://grain-lineups.joanduarte.workers.dev/mcp`; or `claude mcp add --transport http grain-lineups https://grain-lineups.joanduarte.workers.dev/mcp` and `/mcp` in Claude Code to sign in. Undo: `npx wrangler delete`.
 

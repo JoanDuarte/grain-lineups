@@ -59,7 +59,7 @@ All of these are tests (`npm test`, inside the Workers runtime). The parser comp
 - **The PDF parser is checked against an independent copy.** On two editions, our parse of NABSA's PDF matches an Excel copy of the same line-up on **568 of 569 rows** (vessel, cargo, tonnes). The test fails below 99 %.
 - **The weekly note can't invent numbers.** A model writes the note from numbered facts `[F1]…[Fn]`, and a validator rejects it if any number is missing from the fact it cites. It gets one retry with the problems listed; if it fails again, nothing is stored. Tests cover a note that passes, one that is fixed on retry, and one that keeps inventing.
 - **The diff is pinned to real editions.** The NABSA snapshots from 30 Nov to 4 Dec 2026 are committed. Ingest, diff, history, API and MCP tests run on them.
-- **The suite:** 70 tests. 7 of them need the non-redistributable raw files, so they skip on a clean clone and in CI.
+- **The suite:** 78 tests. 7 of them need the non-redistributable raw files, so they skip on a clean clone and in CI.
 
 ## Weekly note
 
@@ -125,12 +125,18 @@ Example lines:
 - **What never gets logged.** Tokens, IP addresses or headers. `test/observability.test.ts` checks this.
 - **Request ids.** Every response carries `x-request-id`, so a user's report can be matched to its log lines.
 
-**Alerts worth having.** Push the logs to the team's log tool with Logpush and set:
+**The alert that is wired: data went stale.** [`/api/health`](https://grain-lineups.joanduarte.workers.dev/api/health) answers 503 once three weekday runs have passed without a new NABSA edition (one or two missed days can be public holidays). The [Stale data workflow](../.github/workflows/stale-data.yml) calls it on weekdays at 22:37 UTC and fails on a 503, and GitHub notifies whoever last changed the workflow's schedule (or re-enabled the workflow) of the failed run. The page shows the same warning above the line-up. The check runs on GitHub, not in the cron Worker, because a cron that does not run cannot report its own silence.
+
+- To test it, run the workflow by hand with `at` set to a future time (`gh workflow run stale-data.yml -f at=2030-01-01T00:00:00Z`): the run must fail.
+- The notification depends on that person's GitHub settings for Actions (Settings, Notifications, Actions: email or web, failed runs only or all).
+- There is no holiday calendar. Three weekdays in a row without an edition raise the alert even when all three are holidays, as 24, 25 and 26 March 2027 will be.
+- GitHub disables scheduled workflows in a public repository after 60 days without repository activity; re-enable it with `gh workflow enable stale-data.yml`.
+
+**Other alerts worth having.** Push the logs to the team's log tool with Logpush and set:
 
 | Alert | Rule | Why |
 |---|---|---|
 | Source broke | `event=cron AND outcome=error` | A refused or unreadable publication: the history has a hole until it is fixed |
-| Data went stale | No `event=cron` with `new>0` for NABSA in 2 weekdays | NABSA keeps only 5 editions online, so each missed day is lost for good |
 | App failing | `outcome=error` above 1 % of `/api` or `/mcp` requests over 10 min | |
 | Sign-in broken | `route=/authorize AND status=503`, or a spike in `denied` on `/mcp` | IdP misconfigured, or a client hammering with bad tokens |
 | Slow | p95 `ms` on `/api/today` above 1 s | |
