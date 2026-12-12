@@ -56,7 +56,7 @@ async function today(db: D1Database, url: URL, now: number) {
   const rows = (await db.prepare(`SELECT port, terminal, terminal_raw, vessel, vessel_key, commodity, commodity_raw, commodity_group, operation, tons, status, eta, eta_ref, etb, etf, destination, charterer
       FROM lineup_rows WHERE report_id = ? AND port IN (${ports.map(() => "?").join(",")}) ${all ? "" : `AND ${AGRI}`}`).bind(rep.report_id, ...ports).all<Row>()).results;
   // The headline counts cargo being loaded, as the note and the River view do; with all=1 it counts every row listed.
-  const stat = (s: string) => { const xs = rows.filter((r) => r.status === s && (all || r.operation === "load")); return { vessels: new Set(xs.map((r) => r.vessel_key)).size, tons: Math.round(xs.reduce((a, r) => a + (r.tons ?? 0), 0)) }; };
+  const stat = (s: string) => { const xs = rows.filter((r) => r.status === s); return { vessels: new Set(xs.map((r) => r.vessel_key)).size, tons: Math.round(xs.reduce((a, r) => a + (r.tons ?? 0), 0)) }; };
   const d: Row = await changesSinceLast(db, "nabsa", undefined, undefined, ports);
   let changes = null;
   if (!d.error) {
