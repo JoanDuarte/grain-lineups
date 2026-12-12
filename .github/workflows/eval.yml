@@ -1,0 +1,80 @@
+# The weekly-note eval on pull requests (docs/evals.md).
+# - "eval (code)" always runs and calls no model: the fact sheets against evals/golden.json, and the graders.
+#   It is a required check on main.
+# - "eval (model smoke)" writes 5 notes with the prompt of the pull request and grades them, when the pull request
+#   touches the prompt, the facts or the eval. It needs the secret CLAUDE_CODE_OAUTH_TOKEN (`claude setup-token`);
+#   without it the job says so and passes. Pull requests from forks get no secrets, so there it never runs.
+name: Eval
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: eval-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  code:
+    name: eval (code)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run build:web
+      - run: npx vitest run test/eval.test.ts
+      - name: evals/golden.json is what scripts/build-golden.ts computes
+        run: node scripts/build-golden.ts && git diff --exit-code -- evals/golden.json
+
+  smoke:
+    name: eval (model smoke)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Does this pull request need the model?
+        id: scope
+        env:
+          TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --quiet "$BASE"...HEAD -- src/note.ts src/judge.ts src/history.ts src/queries.ts evals scripts/eval.ts .github/workflows/eval.yml; then
+            echo "::notice::This pull request does not touch the prompt, the facts or the eval: no model run needed."
+          elif [ -z "$TOKEN" ]; then
+            echo "::warning::The model smoke eval did not run: the secret CLAUDE_CODE_OAUTH_TOKEN is not set (docs/evals.md)."
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.scope.outputs.run
+        uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - if: steps.scope.outputs.run
+        # The version the eval was built and measured with.
+        run: npm ci && npm install -g @anthropic-ai/claude-code@2.1.341
+      - name: Write and grade 5 notes
+        if: steps.scope.outputs.run
+        id: eval
+        continue-on-error: true
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: node scripts/eval.ts smoke --summary smoke.md
+      - name: Comment the result on the pull request
+        if: steps.scope.outputs.run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          [ -f smoke.md ] || echo "### Weekly-note smoke eval could not run: see the job log." > smoke.md
+          gh pr comment "$PR" --body-file smoke.md --edit-last --create-if-none
+      - if: steps.eval.outcome == 'failure'
+        run: exit 1

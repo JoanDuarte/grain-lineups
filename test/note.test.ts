@@ -5,6 +5,7 @@ import { runAdapters, store } from "../src/ingest.ts";
 import { ADAPTERS } from "../src/adapters/index.ts";
 import { buildEvents } from "../src/history.ts";
 import { buildFacts, generateWeeklyNote, latestNote, validateNote, writeNote } from "../src/note.ts";
+import { judgeLatestNote } from "../src/judge.ts";
 import { derived, fixtureFetch } from "./helpers.ts";
 import { CIRC_230 as f } from "./circ230.ts";
 
@@ -104,5 +105,28 @@ describe("weekly note", () => {
     const r: any = await generateWeeklyNote(env.DB, { model: mock("Exports jumped 40% this week.") });
     expect(r).toMatchObject({ error: expect.stringMatching(/could not produce/), rejected_drafts: ["Exports jumped 40% this week.", "Exports jumped 40% this week."] });
     expect(await latestNote(env.DB)).toBeNull();
+  });
+
+  it("judges the published note once and keeps the verdict beside it; a judge that cannot be reached leaves it for the next run", async () => {
+    await load();
+    await env.DB.prepare("DELETE FROM weekly_notes").run();
+    expect(await judgeLatestNote(env.DB, { model: mock("never called") })).toBeNull(); // no note, nothing to judge
+    const facts = (await buildFacts(env.DB))!.facts;
+    await generateWeeklyNote(env.DB, { model: mock(`Gran Rosario line-up [F1]\n- ${facts[1].text} [F2]`) });
+    expect((await latestNote(env.DB))!.judge).toBeNull();
+
+    const down = new MockLanguageModelV4({ doGenerate: async () => { throw new Error("gateway timeout"); } });
+    expect(await judgeLatestNote(env.DB, { model: down })).toMatchObject({ error: expect.stringMatching(/gateway timeout/) });
+    expect(await judgeLatestNote(env.DB, {})).toMatchObject({ error: "AI_GATEWAY_API_KEY is not set" });
+    expect((await latestNote(env.DB))!.judge).toBeNull();
+
+    const verdict = { explanation: "The note says 12 vessels where F2 gives 9.", verdict: "incorrect" };
+    expect(await judgeLatestNote(env.DB, { model: mock(JSON.stringify(verdict)) })).toMatchObject({ ...verdict, judge_model: "anthropic/claude-opus-5.5", add_to_eval_suite: true });
+    expect((await latestNote(env.DB))!.judge).toMatchObject({ ...verdict, model: "anthropic/claude-opus-5.5" });
+    expect(await judgeLatestNote(env.DB, { model: mock("never called") })).toBeNull(); // judged: no second call
+
+    // A reply that is not the asked object is "unknown", stored like any verdict.
+    await env.DB.prepare("UPDATE weekly_notes SET judge_verdict = NULL").run();
+    expect(await judgeLatestNote(env.DB, { model: mock("I would rather not say.") })).toMatchObject({ verdict: "unknown", add_to_eval_suite: true });
   });
 });

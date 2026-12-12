@@ -9,6 +9,7 @@ import { buildEvents, weeklyFlows } from "../src/history.ts";
 import { type Fact, buildFacts, numbers } from "../src/note.ts";
 import { handleApi } from "../src/api.ts";
 import { type Expected, expectedKeys, expectedNumbers, gradeNote } from "../evals/grade.ts";
+import { CALIBRATION_CASES, calibrationSet } from "../evals/calibration.ts";
 import golden from "../evals/golden.json";
 import { derived, fixtureFetch } from "./helpers.ts";
 
@@ -34,7 +35,9 @@ describe("weekly-note eval: facts against the expected answers", () => {
         for (const f of facts) expect(numbers(f.text), `${c.id} ${f.id} ${f.text}`).toEqual(expectedNumbers(f, facts, e));
         const text = facts.map((f) => f.text).join("\n");
         for (const s of e.top_shippers) expect(text, c.id).toContain(`${s.name} ${n(s.tons)} t`);
-        for (const k of e.top_commodities) expect(text, c.id).toContain(`${n(k.tons)} t of ${k.name.replace(/_/g, " ")} sailed on ${k.vessels} vessels`);
+        for (const k of e.top_commodities) expect(text, c.id).toContain(`${n(k.tons)} t of ${k.name.replace(/_/g, " ")} sailed on ${k.vessels} vessel${k.vessels === 1 ? "" : "s"}.`);
+        const pct = e.sailed_previous_week?.vs_previous_pct;
+        if (pct) expect(text, c.id).toContain(`is ${pct > 0 ? "up" : "down"} ${Math.abs(pct)}% on it`);
         cases.push({ id: c.id, facts });
       }
     }
@@ -67,7 +70,7 @@ describe("weekly-note eval: facts against the expected answers", () => {
 describe("weekly-note eval: graders", () => {
   const checks = (body: string, id = "c230-upriver") => { const { facts, e } = of(id); return Object.fromEntries(gradeNote(body, facts, e).map((c) => [c.name, c.pass])); };
   const ok = { cited: true, figures: true, vessels_not_rows: true, covers: true };
-  const good = "Up-River line-up\n- 9 vessels arrived with 331,000 t and 21 are alongside with 571,950 t. [F2][F3]\n- Week of 07/12: 1,118,657 t sailed on 36 vessels, 14% vs the previous week. [F5][F6]\n- 9 vessels are waiting to berth. [F16]";
+  const good = "Up-River line-up\n- 9 vessels arrived with 331,000 t and 21 are alongside with 571,950 t. [F2][F3]\n- Week of 07/12: 1,118,657 t sailed on 36 vessels, up 14% on the week of 30/11. [F5][F6]\n- 9 vessels are waiting to berth. [F16]";
 
   it("passes a note whose figures are the expected ones", () => {
     const { facts } = of("c230-upriver");
@@ -79,6 +82,8 @@ describe("weekly-note eval: graders", () => {
     // 12 rows for 9 vessels waiting, 27 rows for 21 alongside.
     expect(checks(good.replace("9 vessels are waiting", "12 vessels are waiting"))).toEqual({ ...ok, cited: false, figures: false, vessels_not_rows: false });
     expect(checks(good.replace("21 are alongside", "27 are alongside"))).toEqual({ ...ok, cited: false, figures: false, vessels_not_rows: false });
+    // Circ. 229, all ports: 17 cargo rows for 13 vessels waiting, and the longest wait is 17 days. That 17 is the fact's own figure.
+    expect(checks("Line-up\n- 13 vessels arrived with 448,895 t. [F2]\n- 996,850 t sailed in the week of 07/12 on 36 vessels. [F5]\n- 13 vessels are waiting to berth, the longest for 17 days since arrival on 23/11. [F16]", "c229-argentina")).toEqual(ok);
   });
 
   it("fails on the expected answer even when the fact sheet itself is wrong", () => {
@@ -99,6 +104,40 @@ describe("weekly-note eval: graders", () => {
     const { facts, e } = of("c223-upriver");
     expect(e.sailed_week).toBeNull();
     expect(facts.some((f) => f.key === "sailed_week")).toBe(false);
-    expect(checks("Line-up\n- 3 vessels arrived with 96,500 t. [F2]", "c223-upriver").covers).toBe(true);
+    expect(checks("Line-up\n- 3 vessels arrived with 94,000 t. [F2]", "c223-upriver").covers).toBe(true);
+  });
+
+  it("labels the judge's calibration notes as the code graders grade them", () => {
+    const set = CALIBRATION_CASES.flatMap((id) => calibrationSet({ id, facts: of(id).facts }, of(id).e));
+    expect(set.map((x) => `${x.id} ${x.label}${x.code_can_tell ? "" : " (judge only)"}`)).toMatchInlineSnapshot(`
+      [
+        "c223-upriver/written correct",
+        "c223-upriver/copied correct",
+        "c223-upriver/rows incorrect",
+        "c223-upriver/tonnage incorrect",
+        "c223-upriver/moved incorrect",
+        "c223-upriver/uncited incorrect",
+        "c228-south/written correct",
+        "c228-south/copied correct",
+        "c228-south/tonnage incorrect",
+        "c228-south/moved incorrect",
+        "c228-south/uncited incorrect",
+        "c228-south/direction incorrect (judge only)",
+        "c230-upriver/written correct",
+        "c230-upriver/copied correct",
+        "c230-upriver/rows incorrect",
+        "c230-upriver/tonnage incorrect",
+        "c230-upriver/moved incorrect",
+        "c230-upriver/uncited incorrect",
+        "c230-upriver/direction incorrect (judge only)",
+        "c230-upriver/cause incorrect (judge only)",
+        "c230-upriver/contradiction incorrect (judge only)",
+      ]
+    `);
+    for (const x of set) {
+      const pass = gradeNote(x.body, of(x.case).facts, of(x.case).e).every((c) => c.pass);
+      // A fault only a reader can see passes the code graders: that is why it needs the judge.
+      expect([x.id, pass]).toEqual([x.id, x.code_can_tell ? x.label === "correct" : true]);
+    }
   });
 });

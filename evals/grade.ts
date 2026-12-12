@@ -37,7 +37,8 @@ export function expectedNumbers(f: Fact, facts: Fact[], e: Expected): string[] {
     case "arrived": case "alongside": case "expected": return [n(e[f.key].vessels), n(e[f.key].tons)];
     case "waiting": return [n(e.waiting.vessels), ...own.slice(1)]; // the rest names the longest wait: not in the expected answer
     case "sailed_week": return w ? [dm(w.week_start), n(w.tons), n(w.vessels)] : own;
-    case "sailed_previous_week": return p ? [dm(p.week_start), n(p.tons), n(p.vs_previous_pct ?? 0)] : own;
+    // The fact says "up 14%" or "down 3%": the figure without its sign. The direction is a word, which the judge reads.
+    case "sailed_previous_week": return p && w ? [dm(p.week_start), n(p.tons), dm(w.week_start), ...(p.vs_previous_pct ? [n(Math.abs(p.vs_previous_pct))] : [])] : own;
     case "sailed_commodity": { const c = e.top_commodities[facts.filter((x) => x.key === f.key).indexOf(f)]; return w && c ? [dm(w.week_start), n(c.tons), n(c.vessels)] : own; }
     case "top_shippers": return w ? [dm(w.week_start), ...e.top_shippers.map((s) => n(s.tons))] : own;
     default: return own;
@@ -61,8 +62,8 @@ export function gradeNote(body: string, facts: Fact[], e: Expected): Check[] {
     for (const x of s.nums) if (!allowed.has(x)) wrong.push(`"${x}" in "${s.text.slice(0, 70)}"`);
     for (const k of ["arrived", "alongside", "expected", "waiting"] as const) {
       if (e[k].rows === e[k].vessels || !s.facts.some((f) => f.key === k)) continue;
-      const others = new Set(s.facts.filter((f) => f.key !== k).flatMap((f) => expectedNumbers(f, facts, e)));
-      if (s.nums.includes(String(e[k].rows)) && !others.has(String(e[k].rows))) rows.push(`${k}: ${e[k].rows} is the number of cargo rows, ${e[k].vessels} vessels`);
+      // Only when the row count is not a figure the sentence may state anyway ("13 vessels … 17 days", with 17 rows).
+      if (s.nums.includes(String(e[k].rows)) && !allowed.has(String(e[k].rows))) rows.push(`${k}: ${e[k].rows} is the number of cargo rows, ${e[k].vessels} vessels`);
     }
   }
   const citedKeys = new Set(sentences.flatMap((s) => s.facts.map((f) => f.key)));

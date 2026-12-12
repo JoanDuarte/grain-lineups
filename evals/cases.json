@@ -125,7 +125,7 @@
    {
     "id": "F9",
     "key": "sailed_commodity",
-    "text": "Week of 30/11: 40,000 t of wheat sailed on 1 vessels."
+    "text": "Week of 30/11: 40,000 t of wheat sailed on 1 vessel."
    },
    {
     "id": "F10",
@@ -175,7 +175,7 @@
    {
     "id": "F6",
     "key": "sailed_commodity",
-    "text": "Week of 30/11: 23,000 t of wheat sailed on 1 vessels."
+    "text": "Week of 30/11: 23,000 t of wheat sailed on 1 vessel."
    },
    {
     "id": "F7",
@@ -375,12 +375,12 @@
    {
     "id": "F6",
     "key": "sailed_commodity",
-    "text": "Week of 30/11: 23,000 t of wheat sailed on 1 vessels."
+    "text": "Week of 30/11: 23,000 t of wheat sailed on 1 vessel."
    },
    {
     "id": "F7",
     "key": "sailed_commodity",
-    "text": "Week of 30/11: 20,000 t of barley sailed on 1 vessels."
+    "text": "Week of 30/11: 20,000 t of barley sailed on 1 vessel."
    },
    {
     "id": "F8",
@@ -655,12 +655,12 @@
    {
     "id": "F7",
     "key": "sailed_commodity",
-    "text": "Week of 30/11: 23,000 t of wheat sailed on 1 vessels."
+    "text": "Week of 30/11: 23,000 t of wheat sailed on 1 vessel."
    },
    {
     "id": "F8",
     "key": "sailed_commodity",
-    "text": "Week of 30/11: 20,000 t of barley sailed on 1 vessels."
+    "text": "Week of 30/11: 20,000 t of barley sailed on 1 vessel."
    },
    {
     "id": "F9",
@@ -940,12 +940,12 @@
    {
     "id": "F8",
     "key": "sailed_commodity",
-    "text": "Week of 30/11: 22,000 t of soybeans sailed on 1 vessels."
+    "text": "Week of 30/11: 22,000 t of soybeans sailed on 1 vessel."
    },
    {
     "id": "F9",
     "key": "sailed_commodity",
-    "text": "Week of 30/11: 20,000 t of barley sailed on 1 vessels."
+    "text": "Week of 30/11: 20,000 t of barley sailed on 1 vessel."
    },
    {
     "id": "F10",
@@ -1125,7 +1125,7 @@
    {
     "id": "F6",
     "key": "sailed_previous_week",
-    "text": "Week of 30/11: 980,065 t sailed, so the latest week is -38% vs the previous week."
+    "text": "Week of 30/11: 980,065 t sailed, so the week of 07/12 is down 38% on it."
    },
    {
     "id": "F7",
@@ -1145,7 +1145,7 @@
    {
     "id": "F10",
     "key": "sailed_commodity",
-    "text": "Week of 07/12: 40,000 t of sorghum sailed on 1 vessels."
+    "text": "Week of 07/12: 40,000 t of sorghum sailed on 1 vessel."
    },
    {
     "id": "F11",
@@ -1215,7 +1215,7 @@
    {
     "id": "F5",
     "key": "sailed_previous_week",
-    "text": "Week of 30/11: 151,200 t sailed, so the latest week is -3% vs the previous week."
+    "text": "Week of 30/11: 151,200 t sailed, so the week of 07/12 is down 3% on it."
    },
    {
     "id": "F6",
@@ -1230,12 +1230,12 @@
    {
     "id": "F8",
     "key": "sailed_commodity",
-    "text": "Week of 07/12: 10,030 t of barley sailed on 1 vessels."
+    "text": "Week of 07/12: 10,030 t of barley sailed on 1 vessel."
    },
    {
     "id": "F9",
     "key": "sailed_commodity",
-    "text": "Week of 07/12: 10,000 t of sunflower oil sailed on 1 vessels."
+    "text": "Week of 07/12: 10,000 t of sunflower oil sailed on 1 vessel."
    },
    {
     "id": "F10",
@@ -1305,7 +1305,7 @@
    {
     "id": "F6",
     "key": "sailed_previous_week",
-    "text": "Week of 30/11: 1,131,265 t sailed, so the latest week is -33% vs the previous week."
+    "text": "Week of 30/11: 1,131,265 t sailed, so the week of 07/12 is down 33% on it."
    },
    {
     "id": "F7",
@@ -1325,7 +1325,7 @@
    {
     "id": "F10",
     "key": "sailed_commodity",
-    "text": "Week of 07/12: 40,000 t of sorghum sailed on 1 vessels."
+    "text": "Week of 07/12: 40,000 t of sorghum sailed on 1 vessel."
    },
    {
     "id": "F11",
@@ -1415,7 +1415,7 @@
    {
     "id": "F6",
     "key": "sailed_previous_week",
-    "text": "Week of 30/11: 980,065 t sailed, so the latest week is -15% vs the previous week."
+    "text": "Week of 30/11: 980,065 t sailed, so the week of 07/12 is down 15% on it."
    },
    {
     "id": "F7",
@@ -1435,7 +1435,7 @@
    {
     "id": "F10",
     "key": "sailed_commodity",
-    "text": "Week of 07/12: 40,000 t of sorghum sailed on 1 vessels."
+    "text": "Week of 07/12: 40,000 t of sorghum sailed on 1 vessel."
    },
    {
     "id": "F11",
@@ -1505,7 +1505,7 @@
    {
     "id": "F5",
     "key": "sailed_previous_week",
-    "text": "Week of 30/11: 151,200 t sailed, so the latest week is 10% vs the previous week."
+    "text": "Week of 30/11: 151,200 t sailed, so the week of 07/12 is up 10% on it."
    },
    {
     "id": "F6",
@@ -1520,12 +1520,12 @@
    {
     "id": "F8",
     "key": "sailed_commodity",
-    "text": "Week of 07/12: 10,030 t of barley sailed on 1 vessels."
+    "text": "Week of 07/12: 10,030 t of barley sailed on 1 vessel."
    },
    {
     "id": "F9",
     "key": "sailed_commodity",
-    "text": "Week of 07/12: 10,000 t of sunflower oil sailed on 1 vessels."
+    "text": "Week of 07/12: 10,000 t of sunflower oil sailed on 1 vessel."
    },
    {
     "id": "F10",
@@ -1595,7 +1595,7 @@
    {
     "id": "F6",
     "key": "sailed_previous_week",
-    "text": "Week of 30/11: 1,131,265 t sailed, so the latest week is -12% vs the previous week."
+    "text": "Week of 30/11: 1,131,265 t sailed, so the week of 07/12 is down 12% on it."
    },
    {
     "id": "F7",
@@ -1615,7 +1615,7 @@
    {
     "id": "F10",
     "key": "sailed_commodity",
-    "text": "Week of 07/12: 40,000 t of sorghum sailed on 1 vessels."
+    "text": "Week of 07/12: 40,000 t of sorghum sailed on 1 vessel."
    },
    {
     "id": "F11",
@@ -1705,7 +1705,7 @@
    {
     "id": "F6",
     "key": "sailed_previous_week",
-    "text": "Week of 30/11: 980,065 t sailed, so the latest week is 14% vs the previous week."
+    "text": "Week of 30/11: 980,065 t sailed, so the week of 07/12 is up 14% on it."
    },
    {
     "id": "F7",
@@ -1795,7 +1795,7 @@
    {
     "id": "F5",
     "key": "sailed_previous_week",
-    "text": "Week of 30/11: 151,200 t sailed, so the latest week is 65% vs the previous week."
+    "text": "Week of 30/11: 151,200 t sailed, so the week of 07/12 is up 65% on it."
    },
    {
     "id": "F6",
@@ -1810,12 +1810,12 @@
    {
     "id": "F8",
     "key": "sailed_commodity",
-    "text": "Week of 07/12: 10,030 t of barley sailed on 1 vessels."
+    "text": "Week of 07/12: 10,030 t of barley sailed on 1 vessel."
    },
    {
     "id": "F9",
     "key": "sailed_commodity",
-    "text": "Week of 07/12: 10,000 t of sunflower oil sailed on 1 vessels."
+    "text": "Week of 07/12: 10,000 t of sunflower oil sailed on 1 vessel."
    },
    {
     "id": "F10",
@@ -1885,7 +1885,7 @@
    {
     "id": "F6",
     "key": "sailed_previous_week",
-    "text": "Week of 30/11: 1,131,265 t sailed, so the latest week is 21% vs the previous week."
+    "text": "Week of 30/11: 1,131,265 t sailed, so the week of 07/12 is up 21% on it."
    },
    {
     "id": "F7",

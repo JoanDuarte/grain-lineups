@@ -33,9 +33,14 @@ export async function buildFacts(db: D1Database, ports = GRAN_ROSARIO): Promise<
   if (wk) {
     add("sailed_week", `Week of ${dm(wk)}: ${n(f.totals[wk])} t sailed from ${where} on ${f.vessels[wk]} vessels (positions that left the line-up while alongside).`);
     const prev = f.weeks.at(-2);
-    if (prev) add("sailed_previous_week", `Week of ${dm(prev)}: ${n(f.totals[prev])} t sailed, so the latest week is ${f.totals[prev] ? Math.round(((f.totals[wk] - f.totals[prev]) / f.totals[prev]) * 100) : 0}% vs the previous week.`);
+    if (prev) {
+      // "up 14%" / "down 3%", and both weeks named: a signed "-3%" invites "down 3%", which is not the number in the fact.
+      const pct = f.totals[prev] ? Math.round(((f.totals[wk] - f.totals[prev]) / f.totals[prev]) * 100) : null;
+      const vs = pct === null ? `there is no comparison for the week of ${dm(wk)}` : `the week of ${dm(wk)} is ${pct ? `${pct > 0 ? "up" : "down"} ${Math.abs(pct)}% on it` : "level with it"}`;
+      add("sailed_previous_week", `Week of ${dm(prev)}: ${n(f.totals[prev])} t sailed, so ${vs}.`);
+    }
     else add("history", `Only one week of history is stored (since ${dm(f.coverage.first_report)}), so there is no week-on-week comparison yet.`);
-    for (const r of f.rows.slice(0, 4)) if (r.latest_week) add("sailed_commodity", `Week of ${dm(wk)}: ${n(r.latest_week)} t of ${label(r.commodity)} sailed on ${r.vessels_latest_week} vessels.`);
+    for (const r of f.rows.slice(0, 4)) if (r.latest_week) add("sailed_commodity", `Week of ${dm(wk)}: ${n(r.latest_week)} t of ${label(r.commodity)} sailed on ${r.vessels_latest_week} vessel${r.vessels_latest_week === 1 ? "" : "s"}.`);
     for (const key of ["charterer", "destination"] as const) {
       const g: Row = await weeklyFlows(db, { group_by: key, ports });
       const top = g.rows.filter((r: Row) => r[key] !== "UNKNOWN" && r.latest_week > 0).slice(0, 3); // a shipper of an earlier week is not a top shipper of this one
@@ -113,8 +118,10 @@ export function validateNote(body: string, facts: Fact[]): string[] {
   return problems;
 }
 
-const SYSTEM = `You write the weekly note of a grain freight and operations desk about Argentine Up-River ports.
-Use ONLY the facts given. After every sentence that contains a number, cite the fact(s) it comes from as [F#].
+// The eval (docs/evals.md) measures this prompt: a pull request that changes it runs the smoke eval.
+export const SYSTEM = `You write the weekly note of a grain freight and operations desk about the Argentine ports named in the facts.
+Use ONLY the facts given, and name ports and regions only as the facts name them.
+After every sentence that contains a number, cite the fact(s) it comes from as [F#]: the headline too, and each sentence of a bullet that has two.
 Copy numbers exactly as written in the facts (same rounding, same thousands separators, same sign, dates as dd/mm). Do not compute new numbers.
 If history is short, say so plainly. No forecasts, no prices, no adjectives about markets.
 Format: a one-line headline, then 4 to 6 short bullet points. English. At most 160 words.`;
@@ -157,5 +164,8 @@ export async function generateWeeklyNote(db: D1Database, opts: { apiKey?: string
 
 export async function latestNote(db: D1Database) {
   const r = await db.prepare("SELECT * FROM weekly_notes ORDER BY created_at DESC LIMIT 1").first<Row>();
-  return r ? { note_id: r.note_id, week_start: r.week_start, model: r.model, created_at: r.created_at, body: r.body, facts: JSON.parse(r.facts_json) as Fact[] } : null;
+  if (!r) return null;
+  // The judge's verdict on this note (src/judge.ts), null until the cron has judged it.
+  const judge = r.judge_verdict ? { model: r.judge_model, verdict: r.judge_verdict, explanation: r.judge_explanation, judged_at: r.judged_at } : null;
+  return { note_id: r.note_id, week_start: r.week_start, model: r.model, created_at: r.created_at, body: r.body, facts: JSON.parse(r.facts_json) as Fact[], judge };
 }
