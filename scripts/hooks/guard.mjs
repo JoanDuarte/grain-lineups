@@ -24,16 +24,26 @@ export function segments(command) {
     .filter(Boolean);
 }
 
-// `gh ... pr ... merge`, with flags anywhere: `gh -R o/x pr merge 3`, `gh --repo=x pr merge`, `gh pr --repo x merge 3`.
-// A flag's value is a bare word, so `pr` may be the first or second word after `gh`, and `merge` the first or second
-// word after `pr`. Later words do not count: `gh pr create --title fix merge` is not a merge.
+// gh flags that take a value as the next word. Written as `--flag=value` (or `-Rvalue`) they are one word.
+const GH_VALUED = new Set(['-R', '--repo', '--hostname', '-t', '--title', '-b', '--body', '-F', '--body-file', '-B', '--base',
+  '-H', '--head', '-s', '--search', '-S', '-l', '--label', '-a', '--assignee', '-m', '--milestone', '-A', '--author',
+  '--state', '-L', '--limit', '-q', '--jq', '-T', '--template', '--json']);
+
+// `gh ... pr ... merge`, with flags anywhere: drop every flag (and the value of a flag in GH_VALUED), then the first two
+// words left must be `pr merge`. So `gh -R o/x --repo o/y pr merge 3` is a merge and `gh pr list --search merge` is not.
+// Accepted limit: a valued flag missing from GH_VALUED, placed before `merge`, leaves its value in the way
+// (`gh pr --unknown v merge` passes). Add the flag to the set when one turns up.
 export function ghPrMerge(seg) {
-  const words = seg.split(/\s+/);
+  const words = seg.split(/\s+/).filter(Boolean);
   const gh = words.findIndex((w) => /(?:^|\/)gh$/.test(w));
   if (gh < 0) return false;
-  const bare = (from) => words.slice(from).map((w, i) => [w, from + i]).filter(([w]) => w && !w.startsWith('-'));
-  const pr = bare(gh + 1).slice(0, 2).find(([w]) => w === 'pr');
-  return Boolean(pr && bare(pr[1] + 1).slice(0, 2).some(([w]) => w === 'merge'));
+  const rest = [];
+  for (let i = gh + 1; i < words.length; i++) {
+    const w = words[i];
+    if (!w.startsWith('-')) rest.push(w);
+    else if (!w.includes('=') && GH_VALUED.has(w)) i++;
+  }
+  return rest[0] === 'pr' && rest[1] === 'merge';
 }
 
 function rule(raw) {
