@@ -53,18 +53,21 @@ export async function judgeNote(model: LanguageModel, facts: Fact[], body: strin
  * so the next run tries again. A verdict other than "correct" marks the note as a case for the eval suite.
  */
 export async function judgeLatestNote(db: D1Database, opts: { apiKey?: string; model?: LanguageModel }) {
-  const r = await db.prepare("SELECT note_id, model, facts_json, body, judge_verdict FROM weekly_notes ORDER BY created_at DESC LIMIT 1")
-    .first<{ note_id: string; model: string; facts_json: string; body: string; judge_verdict: string | null }>();
-  if (!r || r.judge_verdict) return null;
-  const judge_model = judgeModelFor(r.model);
-  const model = opts.model ?? (opts.apiKey ? createGateway({ apiKey: opts.apiKey })(judge_model) : null);
-  if (!model) return { note_id: r.note_id, error: "AI_GATEWAY_API_KEY is not set" };
+  let note_id: string | undefined;
+  // Nothing here may throw: the judge runs at the end of the cron and must not turn a good run into a failed one.
   try {
+    const r = await db.prepare("SELECT note_id, model, facts_json, body, judge_verdict FROM weekly_notes ORDER BY created_at DESC LIMIT 1")
+      .first<{ note_id: string; model: string; facts_json: string; body: string; judge_verdict: string | null }>();
+    if (!r || r.judge_verdict) return null;
+    note_id = r.note_id;
+    const judge_model = judgeModelFor(r.model);
+    const model = opts.model ?? (opts.apiKey ? createGateway({ apiKey: opts.apiKey })(judge_model) : null);
+    if (!model) return { note_id, error: "AI_GATEWAY_API_KEY is not set" };
     const v = await judgeNote(model, JSON.parse(r.facts_json), r.body);
     await db.prepare("UPDATE weekly_notes SET judge_model = ?, judge_verdict = ?, judge_explanation = ?, judged_at = ? WHERE note_id = ?")
-      .bind(judge_model, v.verdict, v.explanation, new Date().toISOString(), r.note_id).run();
-    return { note_id: r.note_id, judge_model, verdict: v.verdict, explanation: v.explanation, usage: v.usage, add_to_eval_suite: v.verdict !== "correct" };
+      .bind(judge_model, v.verdict, v.explanation, new Date().toISOString(), note_id).run();
+    return { note_id, judge_model, verdict: v.verdict, explanation: v.explanation, usage: v.usage, add_to_eval_suite: v.verdict !== "correct" };
   } catch (e) {
-    return { note_id: r.note_id, judge_model, error: String(e).slice(0, 300) };
+    return { note_id, error: String(e).slice(0, 300) };
   }
 }

@@ -31,7 +31,12 @@ The fact sheet the app builds for each case is stored in [`evals/cases.json`](..
 
 The judge was tried before it was trusted, on notes whose answer is known ([`evals/calibration.ts`](../evals/calibration.ts)): correct notes, notes with a fault the code also catches (a row count for a vessel count, a changed tonnage, two tonnages swapped, a number in no fact) and notes with a fault only a reader sees (a rise called a fall, an invented cause, "no vessel is waiting" beside a count of 9).
 
-CALIBRATION
+| judge | agrees with the code graders | catches what only a reader sees | unknown | cost per verdict |
+|---|---|---|---|---|
+| claude-opus-5-5 | 17 of 17 | 4 of 4 | 0 | $0.019 |
+| claude-sonnet-5-5 | 17 of 17 | 4 of 4 | 0 | $0.010 |
+
+That is 21 notes over three cases. Afterwards the rubric gained one line (a remark that the history is short is not a fault: the writer is asked to say so) and the previous-week fact was reworded, so the 9 notes of the case that has every kind of fault were judged again: both judges agreed on all 9 (6 of 6 and 3 of 3). The verdicts are in [`evals/results/calibration.jsonl`](../evals/results/calibration.jsonl).
 
 ## Run it
 
@@ -50,7 +55,30 @@ A full run of one model is 48 notes and about 100 calls. Set `EVAL_LEDGER` (a fi
 
 ## Results
 
-RESULTS
+Runs of 11 and 12 Dec 2026, floor of 95% correct notes ([`evals/results/report.md`](../evals/results/report.md) is the table as the script prints it).
+
+| model | notes | correct | accuracy | by run | attempts per note | cost per correct note | judged by, cost per note |
+|---|---|---|---|---|---|---|---|
+| claude-haiku-5-5 | 48 | 46 | 95.8% | 24/24, 22/24 | 1.25 | $0.0025 | Opus 5.5, $0.027 |
+| claude-sonnet-5-5 | 48 | 48 | 100% | 24/24, 24/24 | 1.10 | $0.024 | Opus 5.5, $0.028 |
+| claude-opus-5-5 | 24 | 24 | 100% | 24/24 | 1.04 | $0.035 | Sonnet 5.5, $0.017 |
+
+- **All three pass the floor.** Haiku is the cheapest that does, ten times cheaper than Sonnet, and it passes by one note: a third failure in 48 would put it at 93.8%.
+- **No note was wrong.** No note failed a code check and the judge failed none. Haiku's two failures are weeks with no note: the validator rejected both drafts, so the app would have stored nothing and kept showing the previous note.
+- **Half of the rejected drafts have one cause.** 20 first drafts were rejected (14 by Haiku, 5 by Sonnet, 1 by Opus). In 10 of them, and in three of the four drafts behind Haiku's two failures, the model wrote "N vessels are waiting to berth." as its own sentence and put the citation at the end of the next one, before the full stop. The validator accepts that citation for the whole bullet only when it comes after the full stop. Letting it cover the bullet in both places is the next change to try, with this eval to measure it.
+- **At one note a week the cost does not decide.** A year of notes is about $0.13 with Haiku, $1.30 with Sonnet and $1.80 with Opus; the judge on every note adds about $1.40 a year with Opus as judge.
+- Opus ran once, not twice: the calls come out of a shared subscription and its result would not change the choice. Haiku's cost includes a background call Claude Code makes to Haiku for itself (about 2,000 input and 400 output tokens in the one call measured), so it is an upper bound.
+
+The smoke eval was tried both ways with production's model: with the prompt as it is, 5 of 5 notes correct; with "No forecasts, no prices, no adjectives about markets" replaced by "Close with one line on what this means for freight next week", 0 of 5, each one failed by the judge for the forecast.
+
+**What the first runs changed.** The eval started on the prompt production had, and the failures were read before any model was compared ([`runs.jsonl`](../evals/results/runs.jsonl) keeps those runs under their own prompt id):
+
+- The prompt said the desk covers "Up-River ports", and two of the first three notes about other ports were headed "Up-River". It now says "the Argentine ports named in the facts".
+- Drafts were rejected for a number in the headline without a citation, and for a bullet of two sentences cited once. The prompt now asks for both.
+- The previous-week fact said "-3% vs the previous week"; the model wrote "down 3%", which is not the number in the fact, and the validator rejected it twice. The fact now says "down 3%" or "up 14%" and names both weeks.
+- A top shipper was listed with 0 t, and a week with one sailing said "1 vessels". Both fixed in the facts.
+- The page counted 22 vessels alongside where the note said 21: one was discharging wheat. The page now counts loading vessels, as the note does, and a discharging vessel that leaves is no longer counted as tonnes sailed.
+- The judge failed a note for saying the history is short, which the writer is asked to say. The rubric now says so.
 
 ## In pull requests
 

@@ -69,7 +69,8 @@ export function gradeNote(body: string, facts: Fact[], e: Expected): Check[] {
   const citedKeys = new Set(sentences.flatMap((s) => s.facts.map((f) => f.key)));
   const missing = [
     !["arrived", "alongside", "expected"].some((k) => citedKeys.has(k)) && "the line-up (arrived, alongside or expected)",
-    e.sailed_week && !citedKeys.has("sailed_week") && "the week's sailings",
+    // The week's total, cited to the week fact or, when one product was all that sailed, to that product's fact.
+    e.sailed_week && !citedKeys.has("sailed_week") && !sentences.some((s) => s.facts.some((f) => f.key === "sailed_commodity") && s.nums.includes(String(Math.round(e.sailed_week!.tons)))) && "the week's sailings",
   ].filter(Boolean);
   return [
     { name: "cited", pass: !problems.length, detail: problems.slice(0, 3).join("; ") },

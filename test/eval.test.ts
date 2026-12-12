@@ -98,6 +98,9 @@ describe("weekly-note eval: graders", () => {
     expect(checks(good.replace("331,000 t and 21 are alongside with 571,950 t. [F2][F3]", "571,950 t. [F2]"))).toEqual({ ...ok, cited: false, figures: false });
     expect(checks("Up-River line-up\n- 9 vessels arrived with 331,000 t. [F2]")).toEqual({ ...ok, covers: false });
     expect(checks("No data.")).toEqual({ ...ok, covers: false });
+    // Circ. 224, southern ports: one wheat cargo was all that sailed, so the product's fact gives the week's total.
+    expect(checks("Line-up\n- 7 vessels are alongside with 109,416 t. [F2]\n- In the week of 30/11, 23,000 t of wheat sailed on 1 vessel. [F6]", "c224-south")).toEqual(ok);
+    expect(checks(good.replace("- Week of 07/12: 1,118,657 t sailed on 36 vessels, up 14% on the week of 30/11. [F5][F6]", "- Week of 07/12: 423,405 t of wheat sailed on 12 vessels. [F7]"))).toEqual({ ...ok, covers: false });
   });
 
   it("asks for no sailings in the first stored edition, which has nothing to compare with", () => {

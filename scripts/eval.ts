@@ -38,12 +38,13 @@ const judgeId = sha8(JUDGE_SYSTEM + RUBRIC), promptId = `${sha8(SYSTEM)}-${judge
 
 type Tokens = { input_tokens: number; output_tokens: number };
 interface Call extends Tokens { model: string; stop_reason: string }
-class CapReached extends Error {}
+/** The job must stop: its call cap is reached, or the account's usage limit is (every further call would be refused). */
+class Stop extends Error {}
 
 function claude(args: string[], stdin: string): Promise<any> {
   const ledger = process.env.EVAL_LEDGER, max = Number(process.env.EVAL_MAX_CALLS ?? Infinity);
   if (ledger) {
-    if (lines(ledger).length >= max) throw new CapReached(`call cap reached: ${max} calls in ${ledger}`);
+    if (lines(ledger).length >= max) throw new Stop(`call cap reached: ${max} calls in ${ledger}`);
     appendFileSync(ledger, JSON.stringify({ at: new Date().toISOString(), model: args[args.indexOf("--model") + 1] }) + "\n");
   }
   return new Promise((resolve, reject) => {
@@ -67,10 +68,12 @@ export function cliModel(id: string, calls: Call[] = []): LanguageModel {
       const schema = o.responseFormat?.type === "json" ? o.responseFormat.schema : undefined;
       const r = await claude(["-p", "--model", id, "--effort", EFFORT[id] ?? "medium", "--system-prompt", of("system"), "--tools", "", "--setting-sources", "", "--strict-mcp-config",
         "--disable-slash-commands", "--no-session-persistence", "--output-format", "json", ...(schema ? ["--json-schema", JSON.stringify(schema)] : [])], of("user"));
-      const u = r.modelUsage?.[id];
-      if (r.is_error || !u) throw new Error(`claude -p did not answer with ${id}: ${String(r.result ?? r.subtype).slice(0, 300)} (models: ${Object.keys(r.modelUsage ?? {}).join(", ") || "none"})`);
-      // Every token the model read or wrote in the call. Claude Code adds about 1,000 input tokens of its own.
-      const call = { model: id, stop_reason: String(r.stop_reason), input_tokens: u.inputTokens + u.cacheReadInputTokens + u.cacheCreationInputTokens, output_tokens: u.outputTokens };
+      const u = r.usage, served = Object.keys(r.modelUsage ?? {});
+      if (r.is_error && /hit your .*limit|usage limit|rate limit/i.test(String(r.result))) throw new Stop(`usage limit: ${String(r.result).slice(0, 200)}`);
+      if (r.is_error || !u || !served.includes(id)) throw new Error(`claude -p did not answer with ${id}: ${String(r.result ?? r.subtype).slice(0, 300)} (models: ${served.join(", ") || "none"})`);
+      // The tokens of the answer itself (`usage`), where Claude Code adds about 1,000 input tokens of its own. Not
+      // `modelUsage`: that also counts a background call Claude Code makes to Haiku, which production never makes.
+      const call = { model: id, stop_reason: String(r.stop_reason), input_tokens: u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0), output_tokens: u.output_tokens };
       calls.push(call);
       // With a schema the answer comes as a tool call (stop_reason "tool_use"): what counts is that the object is there.
       const done = schema ? r.structured_output !== undefined : r.stop_reason === "end_turn";
@@ -111,7 +114,7 @@ async function runCase(c: Case, e: Expected, model: string, rep: number): Promis
     const outcome = checks.some((k) => !k.pass) ? "code_fail" : verdict.verdict;
     return { ...base, outcome, attempts: w.attempts, body: w.body, rejected_drafts: w.rejected_drafts, checks, judge: { model: judge, ...verdict }, usage: { ...usage, judge: ju } };
   } catch (err) {
-    if (err instanceof CapReached) throw err;
+    if (err instanceof Stop) throw err;
     return { ...base, outcome: "error", error: String(err).slice(0, 400) };
   }
 }
@@ -206,7 +209,15 @@ async function main() {
     console.log(out.join("\n"));
     writeFileSync(root + "evals/results/calibration.md", out.join("\n") + "\n");
   } else if (cmd === "report") {
-    const md = report(lines(v.out).filter((r: Run) => r.prompt === promptId && r.facts === factsId(cases.find((c) => c.id === r.case)!)));
+    // The last stored run of each note counts (a run that failed and was repeated is one note). Graded again with the
+    // graders as they are now: what a stored run keeps for good is the note and the judge's verdict.
+    const last = new Map<string, Run>();
+    for (const r of lines(v.out) as Run[]) if (r.prompt === promptId && r.facts === factsId(cases.find((c) => c.id === r.case)!)) last.set([r.case, r.model, r.rep].join("|"), r);
+    const md = report([...last.values()].map((r) => {
+      if (!r.body || !r.judge) return r;
+      const checks = gradeNote(r.body, cases.find((c) => c.id === r.case)!.facts, expected(r.case));
+      return { ...r, checks, outcome: checks.some((k) => !k.pass) ? "code_fail" : (r.judge.verdict as Outcome) };
+    }));
     console.log(md);
     writeFileSync(v.summary ?? root + "evals/results/report.md", md + "\n");
   } else {

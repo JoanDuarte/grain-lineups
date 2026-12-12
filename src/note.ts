@@ -31,7 +31,7 @@ export async function buildFacts(db: D1Database, ports = GRAN_ROSARIO): Promise<
   const f: Row = await weeklyFlows(db, { group_by: "commodity", ports });
   const wk = f.weeks.at(-1);
   if (wk) {
-    add("sailed_week", `Week of ${dm(wk)}: ${n(f.totals[wk])} t sailed from ${where} on ${f.vessels[wk]} vessels (positions that left the line-up while alongside).`);
+    add("sailed_week", `Week of ${dm(wk)}: ${n(f.totals[wk])} t sailed from ${where} on ${f.vessels[wk]} vessel${f.vessels[wk] === 1 ? "" : "s"} (positions that left the line-up while alongside).`);
     const prev = f.weeks.at(-2);
     if (prev) {
       // "up 14%" / "down 3%", and both weeks named: a signed "-3%" invites "down 3%", which is not the number in the fact.
