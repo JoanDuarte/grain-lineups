@@ -58,12 +58,15 @@ All of these are tests (`npm test`, inside the Workers runtime). The parser comp
 
 - **The PDF parser is checked against an independent copy.** On two editions, our parse of NABSA's PDF matches an Excel copy of the same line-up on **568 of 569 rows** (vessel, cargo, tonnes). The test fails below 99 %.
 - **The weekly note can't invent numbers.** A model writes the note from numbered facts `[F1]…[Fn]`, and a validator rejects it if any number is missing from the fact it cites. It gets one retry with the problems listed; if it fails again, nothing is stored. Tests cover a note that passes, one that is fixed on retry, and one that keeps inventing.
+- **The weekly note is measured.** 24 cases with expected answers worked out from the circulars, code graders for every figure, a second model as judge for what has shades, and a table of models by accuracy and cost per correct note: [evals.md](evals.md). The code half runs on every pull request and is required to merge.
 - **The diff is pinned to real editions.** The NABSA snapshots from 30 Nov to 4 Dec 2026 are committed. Ingest, diff, history, API and MCP tests run on them.
-- **The suite:** 78 tests. 7 of them need the non-redistributable raw files, so they skip on a clean clone and in CI.
+- **The suite:** 88 tests. 7 of them need the non-redistributable raw files, so they skip on a clean clone and in CI.
 
 ## Weekly note
 
 On Fridays a model writes a short note from numbered facts `[F1]…[Fn]` computed from the data. A validator rejects the note if any number in it is missing from the fact it cites. It gets one retry with the problems listed; if it fails again, nothing is stored. The cron logs every rejected draft.
+
+After it is stored, a second model judges the note against its fact sheet (nothing invented, nothing contradicted, the wording agrees with the figures). The verdict is logged, kept beside the note and returned by `/api/note`; a note judged incorrect becomes a case of the eval ([evals.md](evals.md#in-production)).
 
 A number must be in a fact cited in its own sentence. One exception: citations written after the end of a sentence (`A. B. [F1][F2]`) also cover the uncited sentences before them on that line, back to the previous cited sentence, because the model often writes two sentences and cites once at the end. Citations do not carry from one line to another, except a line that holds only citations, which belongs to the sentence above it. The check matches numbers, not meaning: a number passes if the covering facts contain it.
 
