@@ -27,7 +27,7 @@ const editions: Edition[] = readdirSync(dir).filter((n) => /^(nabsa_|circ\d)/.te
   const { report } = JSON.parse(readFileSync(new URL(n, dir), "utf8"));
   return { as_of: report.as_of, label: report.label, rows: report.rows.map((r: Raw) => {
     const c = normCommodity(r.commodity_raw);
-    return { ...r, key: vesselKey(r.vessel), commodity: c.commodity, agri: AGRI.has(c.group) };
+    return { ...r, key: vesselKey(r.vessel), commodity: c.commodity, agri: AGRI.has(c.group), unclassified: c.group === "unknown" };
   }) };
 }).sort((a, b) => a.as_of.localeCompare(b.as_of));
 
@@ -113,6 +113,10 @@ const cases = editions.flatMap((ed, n) => Object.entries(ZONES).map(([zone, port
 if (import.meta.main) {
   writeFileSync(new URL("../evals/golden.json", import.meta.url), JSON.stringify({
     about: "Expected answers of the weekly-note eval, computed from fixtures/derived by scripts/build-golden.ts. Do not edit by hand.",
+    // The one thing this script shares with the app is the cargo classifier (src/core.ts normCommodity). A cargo it does
+    // not know is in neither count, so it is listed here: a new entry shows in the diff and is a cargo to classify.
+    unclassified_loading_cargo: editions.flatMap((ed) => ed.rows.filter((r) => r.unclassified && r.operation === "load")
+      .map((r) => ({ circular: ed.label, port: r.port, vessel: r.vessel, commodity_raw: r.commodity_raw, tons: r.tons }))),
     cases,
   }, null, 1) + "\n");
   const tally: Record<string, number> = {};

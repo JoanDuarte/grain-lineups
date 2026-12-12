@@ -1,5 +1,28 @@
 {
  "about": "Expected answers of the weekly-note eval, computed from fixtures/derived by scripts/build-golden.ts. Do not edit by hand.",
+ "unclassified_loading_cargo": [
+  {
+   "circular": "Circ. 228",
+   "port": "SAN LORENZO",
+   "vessel": "BOW OCELOT",
+   "commodity_raw": "OLEIN",
+   "tons": 5715
+  },
+  {
+   "circular": "Circ. 229",
+   "port": "SAN LORENZO",
+   "vessel": "BOW OCELOT",
+   "commodity_raw": "OLEIN",
+   "tons": 5715
+  },
+  {
+   "circular": "Circ. 230",
+   "port": "SAN LORENZO",
+   "vessel": "BOW OCELOT",
+   "commodity_raw": "OLEIN",
+   "tons": 5715
+  }
+ ],
  "cases": [
   {
    "id": "c223-upriver",

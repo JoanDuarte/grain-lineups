@@ -86,7 +86,7 @@ export function App() {
             <div>
               <div className="text-[13px] opacity-80">Vessel line-up · grains &amp; oilseed products</div>
               <h1 className="mt-1.5 text-[34px] leading-[1.05] font-[650] tracking-[-0.02em] md:text-[44px]">{title}</h1>
-              <div className="mt-2 text-[13px] opacity-80">NABSA {rep.label} · {dmy(rep.as_of)} · fetched {new Date(rep.fetched_at).toLocaleString("en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</div>
+              <div className="mt-2 text-[13px] opacity-80">NABSA {rep.label} · {dmy(rep.as_of)} · fetched {new Date(rep.fetched_at).toLocaleString("en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}{data.all ? "" : " · vessels loading"}</div>
             </div>
             <div className="flex flex-wrap gap-x-10 gap-y-4">
               {(["berthed", "arrived", "expected"] as const).map((s) => (

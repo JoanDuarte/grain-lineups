@@ -31,26 +31,31 @@ Check every sentence of the note against the facts it cites and against the othe
 /** A different model from the one that wrote the note: the same model tends to agree with itself. */
 export const judgeModelFor = (writer: string) => (writer.includes("opus") ? "anthropic/claude-sonnet-5.5" : "anthropic/claude-opus-5.5");
 
-export async function judgeNote(model: LanguageModel, facts: Fact[], body: string): Promise<Verdict & { usage: { input_tokens: number; output_tokens: number } }> {
+/**
+ * `no_verdict` marks an "unknown" that the judge did not give: its reply was cut short or was not the asked object.
+ * Callers treat it as a failed call (the eval sets it apart, the cron tries again), not as the judge being unsure.
+ */
+export async function judgeNote(model: LanguageModel, facts: Fact[], body: string): Promise<Verdict & { no_verdict?: true; usage: { input_tokens: number; output_tokens: number } }> {
   const prompt = `<facts>\n${facts.map((f) => `[${f.id}] ${f.text}`).join("\n")}\n</facts>\n\n<note>\n${body}\n</note>\n\n<rubric>\n${RUBRIC}\n</rubric>`;
   const usage = { input_tokens: 0, output_tokens: 0 };
   try {
     const r = await generateText({ model, system: JUDGE_SYSTEM, prompt, output: Output.object({ schema: Verdict }) });
     usage.input_tokens = r.usage.inputTokens ?? 0; usage.output_tokens = r.usage.outputTokens ?? 0;
-    // A reply cut short (token limit, refusal) is not a verdict.
-    if (r.finishReason !== "stop") return { verdict: "unknown", explanation: `The judge did not finish its reply (${r.finishReason}).`, usage };
+    // A reply cut short (token limit, refusal) is not a verdict. Any other finish reason is fine if the object is there:
+    // providers that return structured output as a tool call do not finish with "stop".
+    if (r.finishReason === "length" || r.finishReason === "content-filter") return { verdict: "unknown", explanation: `The judge did not finish its reply (${r.finishReason}).`, no_verdict: true, usage };
     return { ...r.output, usage };
   } catch (e) {
     // A reply that is not the asked object is the judge failing to decide. Anything else (network, credentials) is not a verdict: the caller sees the error.
     if (!NoObjectGeneratedError.isInstance(e)) throw e;
-    return { verdict: "unknown", explanation: `The judge gave no usable verdict: ${String(e).slice(0, 300)}`, usage };
+    return { verdict: "unknown", explanation: `The judge gave no usable verdict: ${String(e).slice(0, 300)}`, no_verdict: true, usage };
   }
 }
 
 /**
  * Judges the published note (the latest stored one) if it has no verdict yet and stores the verdict beside it.
- * Returns null when there is nothing to judge. If the judge could not be reached the note stays without a verdict,
- * so the next run tries again. A verdict other than "correct" marks the note as a case for the eval suite.
+ * Returns null when there is nothing to judge. If the judge could not be reached, or its reply was cut short or was
+ * not a verdict, the note stays without one and the next run tries again. A verdict other than "correct" marks the note as a case for the eval suite.
  */
 export async function judgeLatestNote(db: D1Database, opts: { apiKey?: string; model?: LanguageModel }) {
   let note_id: string | undefined;
@@ -64,7 +69,9 @@ export async function judgeLatestNote(db: D1Database, opts: { apiKey?: string; m
     const model = opts.model ?? (opts.apiKey ? createGateway({ apiKey: opts.apiKey })(judge_model) : null);
     if (!model) return { note_id, error: "AI_GATEWAY_API_KEY is not set" };
     const v = await judgeNote(model, JSON.parse(r.facts_json), r.body);
-    await db.prepare("UPDATE weekly_notes SET judge_model = ?, judge_verdict = ?, judge_explanation = ?, judged_at = ? WHERE note_id = ?")
+    if (v.no_verdict) return { note_id, judge_model, error: v.explanation }; // not stored: the next run asks again
+    // "IS NULL": if two runs judged at once, the first verdict stays.
+    await db.prepare("UPDATE weekly_notes SET judge_model = ?, judge_verdict = ?, judge_explanation = ?, judged_at = ? WHERE note_id = ? AND judge_verdict IS NULL")
       .bind(judge_model, v.verdict, v.explanation, new Date().toISOString(), note_id).run();
     return { note_id, judge_model, verdict: v.verdict, explanation: v.explanation, usage: v.usage, add_to_eval_suite: v.verdict !== "correct" };
   } catch (e) {

@@ -71,8 +71,10 @@ export function cliModel(id: string, calls: Call[] = []): LanguageModel {
       const u = r.usage, served = Object.keys(r.modelUsage ?? {});
       if (r.is_error && /hit your .*limit|usage limit|rate limit/i.test(String(r.result))) throw new Stop(`usage limit: ${String(r.result).slice(0, 200)}`);
       if (r.is_error || !u || !served.includes(id)) throw new Error(`claude -p did not answer with ${id}: ${String(r.result ?? r.subtype).slice(0, 300)} (models: ${served.join(", ") || "none"})`);
-      // The tokens of the answer itself (`usage`), where Claude Code adds about 1,000 input tokens of its own. Not
-      // `modelUsage`: that also counts a background call Claude Code makes to Haiku, which production never makes.
+      // The tokens of the answer itself (`usage`), where Claude Code adds about 1,000 input tokens of its own. Cached
+      // input counts as plain input: production sends no cache. Not `modelUsage`, which also counts a background call
+      // Claude Code makes to Haiku. (The Haiku and Sonnet runs stored on 11-12 Dec 2026 were taken from `modelUsage`:
+      // the same for Sonnet, and for Haiku that call is inside its figures.)
       const call = { model: id, stop_reason: String(r.stop_reason), input_tokens: u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0), output_tokens: u.output_tokens };
       calls.push(call);
       // With a schema the answer comes as a tool call (stop_reason "tool_use"): what counts is that the object is there.
@@ -110,7 +112,8 @@ async function runCase(c: Case, e: Expected, model: string, rep: number): Promis
     if (!("body" in w) || !w.body) return { ...base, outcome: "no_note", attempts: 2, body: null, rejected_drafts: w.rejected_drafts, usage };
     const checks = gradeNote(w.body, c.facts, e);
     const judge = cliId(judgeModelFor(model));
-    const { usage: ju, ...verdict } = await judgeNote(cliModel(judge), c.facts, w.body);
+    const { usage: ju, no_verdict, ...verdict } = await judgeNote(cliModel(judge), c.facts, w.body);
+    if (no_verdict) return { ...base, outcome: "error", error: `judge (${judge}): ${verdict.explanation}`, body: w.body, usage: { ...usage, judge: ju } };
     const outcome = checks.some((k) => !k.pass) ? "code_fail" : verdict.verdict;
     return { ...base, outcome, attempts: w.attempts, body: w.body, rejected_drafts: w.rejected_drafts, checks, judge: { model: judge, ...verdict }, usage: { ...usage, judge: ju } };
   } catch (err) {
@@ -194,7 +197,7 @@ async function main() {
     const done = new Set(lines(file).filter(mine).map((r) => `${r.judge}|${r.id}`));
     const set = CALIBRATION_CASES.filter((id) => cases.some((c) => c.id === id)).flatMap((id) => calibrationSet(cases.find((c) => c.id === id)!, expected(id)));
     const jobs = v.judges.split(",").flatMap((judge) => set.filter((x) => !done.has(`${judge}|${x.id}`)).map((x) => async () => {
-      const { usage, ...verdict } = await judgeNote(cliModel(judge), cases.find((c) => c.id === x.case)!.facts, x.body);
+      const { usage, no_verdict: _, ...verdict } = await judgeNote(cliModel(judge), cases.find((c) => c.id === x.case)!.facts, x.body);
       appendFileSync(file, JSON.stringify({ judge, rubric: judgeId, facts: factsId(cases.find((c) => c.id === x.case)!), id: x.id, label: x.label, code_can_tell: x.code_can_tell, why: x.why, ...verdict, usage }) + "\n");
       console.log(`${judge} ${x.id}: ${verdict.verdict} (labelled ${x.label})`);
     }));

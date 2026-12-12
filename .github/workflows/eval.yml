@@ -1,9 +1,11 @@
 # The weekly-note eval on pull requests (docs/evals.md).
 # - "eval (code)" always runs and calls no model: the fact sheets against evals/golden.json, and the graders.
 #   It is a required check on main.
-# - "eval (model smoke)" writes 5 notes with the prompt of the pull request and grades them, when the pull request
-#   touches the prompt, the facts or the eval. It needs the secret CLAUDE_CODE_OAUTH_TOKEN (`claude setup-token`);
-#   without it the job says so and passes. Pull requests from forks get no secrets, so there it never runs.
+# - "eval (model smoke)" writes 5 notes with the prompt of the pull request and grades them, unless the pull request
+#   only touches the docs or the page. It needs the secret CLAUDE_CODE_OAUTH_TOKEN (`claude setup-token`); without it
+#   the job says so in a comment and passes. Pull requests from forks get no secrets, so there it never runs.
+#   The step that runs the eval executes the pull request's code with that secret: only branches of this repository
+#   reach it, that is, people who can already push.
 name: Eval
 on:
   pull_request:
@@ -45,11 +47,16 @@ jobs:
         env:
           TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           BASE: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
         run: |
-          if git diff --quiet "$BASE"...HEAD -- src/note.ts src/judge.ts src/history.ts src/queries.ts evals scripts/eval.ts .github/workflows/eval.yml; then
-            echo "::notice::This pull request does not touch the prompt, the facts or the eval: no model run needed."
+          # Anything but the docs and the page can change the facts or the call to the model (parsers, fixtures, packages).
+          if git diff --quiet "$BASE"...HEAD -- . ':!docs' ':!web' ':!*.md'; then
+            echo "::notice::This pull request only touches the docs or the page: no model run needed."
           elif [ -z "$TOKEN" ]; then
             echo "::warning::The model smoke eval did not run: the secret CLAUDE_CODE_OAUTH_TOKEN is not set (docs/evals.md)."
+            echo "### Weekly-note smoke eval did not run: the secret \`CLAUDE_CODE_OAUTH_TOKEN\` is not set, so no model has read the prompt and the facts of this pull request ($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/docs/evals.md#in-pull-requests)." > smoke.md
+            gh pr comment "$PR" --body-file smoke.md --edit-last --create-if-none || true  # a fork's token cannot comment
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi

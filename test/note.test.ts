@@ -125,8 +125,11 @@ describe("weekly note", () => {
     expect((await latestNote(env.DB))!.judge).toMatchObject({ ...verdict, model: "anthropic/claude-opus-5.5" });
     expect(await judgeLatestNote(env.DB, { model: mock("never called") })).toBeNull(); // judged: no second call
 
-    // A reply that is not the asked object is "unknown", stored like any verdict.
+    // "unknown" from the judge is a verdict and is stored. A reply that is not the asked object is not: the next run asks again.
     await env.DB.prepare("UPDATE weekly_notes SET judge_verdict = NULL").run();
-    expect(await judgeLatestNote(env.DB, { model: mock("I would rather not say.") })).toMatchObject({ verdict: "unknown", add_to_eval_suite: true });
+    expect(await judgeLatestNote(env.DB, { model: mock("I would rather not say.") })).toMatchObject({ error: expect.stringMatching(/no usable verdict/) });
+    expect((await latestNote(env.DB))!.judge).toBeNull();
+    expect(await judgeLatestNote(env.DB, { model: mock(JSON.stringify({ explanation: "F6 does not say which week.", verdict: "unknown" })) })).toMatchObject({ verdict: "unknown", add_to_eval_suite: true });
+    expect((await latestNote(env.DB))!.judge).toMatchObject({ verdict: "unknown" });
   });
 });

@@ -103,7 +103,7 @@ Each of these is kept as a test.
 
 ## Engineering
 
-Each NABSA edition is an immutable version (`report_id = {source}:{as_of}:{sha12}`); the diff between two versions answers "what changed", and the real NABSA editions of 30 Nov to 4 Dec 2026 are committed: the ingest, diff, history, API and MCP tests run on them. On Fridays a model writes a weekly note from numbered facts, and a validator rejects it if any number is missing from the fact it cites. An eval of 24 cases measures the note and chose its model ([docs/evals.md](docs/evals.md)). The PDF parser matches an independent Excel copy on 568 of 569 rows.
+Each NABSA edition is an immutable version (`report_id = {source}:{as_of}:{sha12}`); the diff between two versions answers "what changed", and the real NABSA editions of 30 Nov to 4 Dec 2026 are committed: the ingest, diff, history, API and MCP tests run on them. On Fridays a model writes a weekly note from numbered facts, and a validator rejects it if any number is missing from the fact it cites. An eval of 24 cases measures the note and compares the models that can write it ([docs/evals.md](docs/evals.md)). The PDF parser matches an independent Excel copy on 568 of 569 rows.
 Pipeline, [Run it](docs/engineering.md#run-it), evaluation, security, [Observability](docs/engineering.md#observability), development and limits: [docs/engineering.md](docs/engineering.md). Sources and what we may republish: [docs/sources.md](docs/sources.md). Deploying: [docs/deploy.md](docs/deploy.md).
 
 ## How this was built

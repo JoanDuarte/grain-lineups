@@ -1,4 +1,5 @@
-# Alert: fails when the deployed app has gone three weekday runs without a new NABSA edition (/api/health answers 503),
+# Alert: fails when the judge has failed the published weekly note (/api/note), or
+# when the deployed app has gone three weekday runs without a new NABSA edition (/api/health answers 503),
 # and GitHub notifies whoever last changed the schedule below. The cron Worker cannot report its own silence, so the check runs here.
 name: Stale data
 on:
@@ -23,3 +24,11 @@ jobs:
           args=()
           if [ -n "$AT" ]; then args=(--get --data-urlencode "at=$AT"); fi
           curl --silent --show-error --fail-with-body --retry 2 --retry-delay 20 "${args[@]}" https://grain-lineups.joanduarte.workers.dev/api/health
+      # The cron's judge grades the published note (docs/evals.md). A verdict other than "correct" is a case to add to
+      # the eval while NABSA still has that circular online (it keeps the last five).
+      - name: The judge did not fail the published weekly note
+        if: always()
+        run: |
+          verdict=$(curl --silent --show-error --fail --retry 2 --retry-delay 20 https://grain-lineups.joanduarte.workers.dev/api/note | jq -r '.judge.verdict // "not judged yet"')
+          echo "judge verdict: $verdict"
+          [ "$verdict" = "correct" ] || [ "$verdict" = "not judged yet" ]

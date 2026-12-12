@@ -82,6 +82,9 @@ describe("weekly-note eval: graders", () => {
     // 12 rows for 9 vessels waiting, 27 rows for 21 alongside.
     expect(checks(good.replace("9 vessels are waiting", "12 vessels are waiting"))).toEqual({ ...ok, cited: false, figures: false, vessels_not_rows: false });
     expect(checks(good.replace("21 are alongside", "27 are alongside"))).toEqual({ ...ok, cited: false, figures: false, vessels_not_rows: false });
+    // A count in words is graded too: the app's validator reads digits only, so "cited" still passes.
+    expect(checks(good.replace("9 vessels are waiting", "Twelve vessels are waiting"))).toEqual({ ...ok, figures: false, vessels_not_rows: false });
+    expect(checks(good.replace("9 vessels are waiting", "Nine vessels are waiting").replace("21 are alongside", "twenty-one vessels are alongside"))).toEqual(ok);
     // Circ. 229, all ports: 17 cargo rows for 13 vessels waiting, and the longest wait is 17 days. That 17 is the fact's own figure.
     expect(checks("Line-up\n- 13 vessels arrived with 448,895 t. [F2]\n- 996,850 t sailed in the week of 07/12 on 36 vessels. [F5]\n- 13 vessels are waiting to berth, the longest for 17 days since arrival on 23/11. [F16]", "c229-argentina")).toEqual(ok);
   });
@@ -133,6 +136,7 @@ describe("weekly-note eval: graders", () => {
         "c230-upriver/moved incorrect",
         "c230-upriver/uncited incorrect",
         "c230-upriver/direction incorrect (judge only)",
+        "c230-upriver/swapped incorrect (judge only)",
         "c230-upriver/cause incorrect (judge only)",
         "c230-upriver/contradiction incorrect (judge only)",
       ]

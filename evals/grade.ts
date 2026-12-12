@@ -13,6 +13,14 @@ export interface Expected {
 }
 export interface Check { name: string; pass: boolean; detail?: string }
 
+// "Twelve vessels are waiting": a count of vessels in words is graded like one in digits. The app's validator reads
+// digits only, so without this a row count written as a word would pass every code check. Up to ninety-nine.
+const UNITS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+const TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+const WORDS = new RegExp(`\\b(?:(${TENS.join("|")})(?:[- ](${UNITS.slice(1, 10).join("|")}))?|(${UNITS.join("|")}))(?=\\s+(?:more\\s+|further\\s+|other\\s+)?vessels?\\b)`, "gi");
+export const countsInDigits = (text: string) => text.replace(WORDS, (_, tens?: string, unit?: string, small?: string) =>
+  String(small ? UNITS.indexOf(small.toLowerCase()) : (TENS.indexOf(tens!.toLowerCase()) + 2) * 10 + (unit ? UNITS.indexOf(unit.toLowerCase()) : 0)));
+
 const dm = (d: string) => `${Number(d.slice(8, 10))}/${Number(d.slice(5, 7))}`; // as numbers() writes a date
 const COUNTS = { arrived: "arrived", alongside: "alongside", expected: "expected" } as const;
 
@@ -48,13 +56,14 @@ export function expectedNumbers(f: Fact, facts: Fact[], e: Expected): string[] {
 /**
  * Grades a note against the expected answer. Each check is one property:
  * - cited: every number is copied from a fact cited in its sentence (the app's own validator);
- * - figures: every number in a sentence is the expected figure of a fact that sentence cites;
+ * - figures: every number in a sentence is the expected figure of a fact that sentence cites. A sentence that cites
+ *   two facts may swap their figures and still pass: which figure goes with which subject is for the judge;
  * - vessels_not_rows: where a vessel has two cargo rows, the note gives the count of vessels, not of rows;
  * - covers: the note reports the line-up and, when there is one, the week's sailings.
  */
 export function gradeNote(body: string, facts: Fact[], e: Expected): Check[] {
   const byId = new Map(facts.map((f) => [f.id, f]));
-  const sentences = citedSentences(body).map((s) => ({ ...s, nums: stated(s.text), facts: s.cited.map((id) => byId.get(id)).filter((f) => !!f) }));
+  const sentences = citedSentences(body).map((s) => ({ ...s, nums: stated(countsInDigits(s.text)), facts: s.cited.map((id) => byId.get(id)).filter((f) => !!f) }));
   const problems = validateNote(body, facts);
   const wrong: string[] = [], rows: string[] = [];
   for (const s of sentences) {

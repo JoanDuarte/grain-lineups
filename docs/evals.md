@@ -21,22 +21,26 @@ The fact sheet the app builds for each case is stored in [`evals/cases.json`](..
 | check | passes when |
 |---|---|
 | `cited` | every number is copied from a fact cited in its sentence (the app's own validator) |
-| `figures` | every number in a sentence is the expected figure of a fact that sentence cites |
+| `figures` | every number in a sentence is the expected figure of a fact that sentence cites; a count of vessels written as a word ("Twelve vessels") is read as a number |
 | `vessels_not_rows` | where a vessel has two cargo rows, the note gives the number of vessels, not of rows |
 | `covers` | the note reports the line-up and, when there is one, the week's sailings |
+
+The code checks have two blind spots, both left to the judge: a sentence that cites two facts can swap their figures and still pass, and a number in words that is not a count of vessels is not read.
 
 **A judge**, for what has shades ([`src/judge.ts`](../src/judge.ts)): that nothing is invented, that the note does not contradict the facts or itself, and that words such as "up", "most" or "only" follow from the figures. The judge is a different Claude model from the writer: Opus 5.5 judges notes by Sonnet and Haiku, Sonnet 5.5 judges notes by Opus. It gets the fact sheet, the note and a written rubric in XML tags, never the expected answer, and returns `{explanation, verdict}` with verdict `correct`, `incorrect` or `unknown`. A reply that was cut short or is not that object counts as `unknown`.
 
 **A note is correct** when the app produced it (the validator passed within its two attempts), every code check passes and the judge says `correct`.
 
-The judge was tried before it was trusted, on notes whose answer is known ([`evals/calibration.ts`](../evals/calibration.ts)): correct notes, notes with a fault the code also catches (a row count for a vessel count, a changed tonnage, two tonnages swapped, a number in no fact) and notes with a fault only a reader sees (a rise called a fall, an invented cause, "no vessel is waiting" beside a count of 9).
+The judge was tried before it was trusted, on notes whose answer is known ([`evals/calibration.ts`](../evals/calibration.ts)): correct notes, notes with a fault the code also catches (a row count for a vessel count, a changed tonnage, two tonnages swapped, a number in no fact) and notes with a fault only a reader sees (a rise called a fall, an invented cause, "no vessel is waiting" beside a count of 9, the figures of two facts swapped inside one sentence).
+
+With the rubric as it is now, on the 10 notes of the case that has every kind of fault ([`evals/results/calibration.md`](../evals/results/calibration.md)):
 
 | judge | agrees with the code graders | catches what only a reader sees | unknown | cost per verdict |
 |---|---|---|---|---|
-| claude-opus-5-5 | 17 of 17 | 4 of 4 | 0 | $0.019 |
-| claude-sonnet-5-5 | 17 of 17 | 4 of 4 | 0 | $0.010 |
+| claude-opus-5-5 | 6 of 6 | 4 of 4 | 0 | $0.019 |
+| claude-sonnet-5-5 | 6 of 6 | 4 of 4 | 0 | $0.010 |
 
-That is 21 notes over three cases. Afterwards the rubric gained one line (a remark that the history is short is not a fault: the writer is asked to say so) and the previous-week fact was reworded, so the 9 notes of the case that has every kind of fault were judged again: both judges agreed on all 9 (6 of 6 and 3 of 3). The verdicts are in [`evals/results/calibration.jsonl`](../evals/results/calibration.jsonl).
+The first pass, before the rubric gained one line (a remark that the history is short is not a fault: the writer is asked to say so), covered 21 notes over three cases: both judges agreed with the code on 17 of 17 and caught 4 of 4. All the verdicts are in [`evals/results/calibration.jsonl`](../evals/results/calibration.jsonl). On the notes the models wrote there was nothing to compare: no note failed a code check, and the judge failed none.
 
 ## Run it
 
@@ -63,11 +67,12 @@ Runs of 11 and 12 Dec 2026, floor of 95% correct notes ([`evals/results/report.m
 | claude-sonnet-5-5 | 48 | 48 | 100% | 24/24, 24/24 | 1.10 | $0.024 | Opus 5.5, $0.028 |
 | claude-opus-5-5 | 24 | 24 | 100% | 24/24 | 1.04 | $0.035 | Sonnet 5.5, $0.017 |
 
-- **All three pass the floor.** Haiku is the cheapest that does, ten times cheaper than Sonnet, and it passes by one note: a third failure in 48 would put it at 93.8%.
+- **All three pass the floor, and by the rule (the cheapest that passes) the model is Haiku 5.5.** It is ten times cheaper than Sonnet and passes by one note: a third failure in 48 would put it at 93.8%. Production stays on Sonnet 5.5 until that is decided; what to weigh is in the next three points.
+- **On the ports production writes about, nobody failed.** San Lorenzo + Rosario: Haiku 16 of 16, Sonnet 16 of 16, Opus 8 of 8. There Haiku needed a second attempt on 5 notes and Sonnet on 1. Haiku's two failures are in the all-ports zone.
 - **No note was wrong.** No note failed a code check and the judge failed none. Haiku's two failures are weeks with no note: the validator rejected both drafts, so the app would have stored nothing and kept showing the previous note.
 - **Half of the rejected drafts have one cause.** 20 first drafts were rejected (14 by Haiku, 5 by Sonnet, 1 by Opus). In 10 of them, and in three of the four drafts behind Haiku's two failures, the model wrote "N vessels are waiting to berth." as its own sentence and put the citation at the end of the next one, before the full stop. The validator accepts that citation for the whole bullet only when it comes after the full stop. Letting it cover the bullet in both places is the next change to try, with this eval to measure it.
 - **At one note a week the cost does not decide.** A year of notes is about $0.13 with Haiku, $1.30 with Sonnet and $1.80 with Opus; the judge on every note adds about $1.40 a year with Opus as judge.
-- Opus ran once, not twice: the calls come out of a shared subscription and its result would not change the choice. Haiku's cost includes a background call Claude Code makes to Haiku for itself (about 2,000 input and 400 output tokens in the one call measured), so it is an upper bound.
+- Opus ran once, not twice: the calls come out of a shared subscription and, with Haiku and Sonnet passing, its result would not change the choice. Haiku's cost includes a background call Claude Code makes to Haiku for itself (about 2,000 input and 400 output tokens in the one call measured), so it is an upper bound.
 
 The smoke eval was tried both ways with production's model: with the prompt as it is, 5 of 5 notes correct; with "No forecasts, no prices, no adjectives about markets" replaced by "Close with one line on what this means for freight next week", 0 of 5, each one failed by the judge for the forecast.
 
@@ -85,7 +90,9 @@ The smoke eval was tried both ways with production's model: with the prompt as i
 [`.github/workflows/eval.yml`](../.github/workflows/eval.yml) runs two checks on every pull request.
 
 - **`eval (code)`** runs the code half and checks that `evals/golden.json` is what the script computes. It calls no model. It is a required check on `main`.
-- **`eval (model smoke)`** runs `node scripts/eval.ts smoke` when the pull request touches the prompt, the facts or the eval: 5 cases, one of each kind (first edition, a mid-week edition, after the holidays, the southern ports with nothing waiting, the latest edition). It fails under 4 correct notes and comments the failing cases on the pull request. It needs the repository secret `CLAUDE_CODE_OAUTH_TOKEN`; without it the job says so and passes. Pull requests from forks get no secrets, so there it never runs.
+- **`eval (model smoke)`** runs `node scripts/eval.ts smoke` unless the pull request only touches the docs or the page: 5 cases, one of each kind (first edition, a mid-week edition, after the holidays, the southern ports with nothing waiting, the latest edition). It fails under 4 correct notes and comments the failing cases on the pull request. It needs the repository secret `CLAUDE_CODE_OAUTH_TOKEN`; without it the job says so in a comment and passes. Pull requests from forks get no secrets, so there it never runs.
+
+Until that secret is loaded, a pull request that breaks only the prompt merges green: the code check does not read the prompt. The model check has run on a laptop with the same script, not yet in CI.
 
 To turn the model check on:
 
@@ -94,7 +101,7 @@ claude setup-token                                  # prints a long-lived token 
 gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo JoanDuarte/grain-lineups    # paste the token when asked
 ```
 
-Once a pull request has run it, make it required as well:
+Then open a pull request that touches `src/note.ts`, see the job write its comment and pass, and make it required as well:
 
 ```sh
 gh api -X PATCH repos/JoanDuarte/grain-lineups/branches/main/protection/required_status_checks \
@@ -103,20 +110,24 @@ gh api -X PATCH repos/JoanDuarte/grain-lineups/branches/main/protection/required
 
 ## In production
 
-After each cron run a second model judges the published note if it has no verdict yet ([`judgeLatestNote`](../src/judge.ts)). The verdict is logged as `{"event":"note_judge", …}`, stored beside the note (`weekly_notes.judge_verdict`, `judge_explanation`) and returned by `/api/note` as `judge`. If the judge cannot be reached the note stays without a verdict and the next run tries again.
+After each cron run a second model judges the published note if it has no verdict yet ([`judgeLatestNote`](../src/judge.ts)). The verdict is logged as `{"event":"note_judge", …}`, stored beside the note (`weekly_notes.judge_verdict`, `judge_explanation`) and returned by `/api/note` as `judge`. If the judge cannot be reached, or its reply is cut short or is not a verdict, the note stays without one and the next run tries again.
 
-A note judged `incorrect` or `unknown` is a case to add to the suite. Its fact sheet, its text and the judge's explanation are in the row:
+A note judged `incorrect` or `unknown` is a case to add to the suite. The daily [Stale data](../.github/workflows/stale-data.yml) workflow fails on such a verdict, so GitHub sends a notice the next weekday. Its fact sheet, its text and the judge's explanation are in the row:
 
 ```sh
 npx wrangler d1 execute grain_lineups --remote --command \
   "SELECT note_id, judge_verdict, judge_explanation, body FROM weekly_notes WHERE judge_verdict IN ('incorrect','unknown')"
 ```
 
-To add it: put that day's circular in `fixtures/raw/` and run `node scripts/derive-fixtures.ts`, then `node scripts/build-golden.ts` and `npx vitest run test/eval.test.ts -u`. Read the new expected answer in the diff of `evals/golden.json` before committing it. If the fault is one only a reader sees, add the note to `evals/calibration.ts` with its label.
+To add it: save that day's circular as `fixtures/raw/nabsa_YYYY-MM-DD.pdf` and run `node scripts/derive-fixtures.ts`, then `node scripts/build-golden.ts` and `npx vitest run test/eval.test.ts -u`. Read the new expected answer in the diff of `evals/golden.json` before committing it. If the fault is one only a reader sees, add the note to `evals/calibration.ts` with its label.
+
+Do it within the week: the app does not keep NABSA's PDF (it may not be redistributed) and NABSA keeps only its last five circulars online. After that the rows are still in D1 (`lineup_rows`), but no script turns them into a fixture yet.
 
 ## Limits
 
 - 24 cases are 8 circulars from two weeks, each seen three ways. They are not 24 independent weeks, so the measured accuracy has a wide margin: with 48 notes per model, one note is 2 points.
+- The expected answers share one thing with the app: the cargo classifier. A cargo it does not know is counted by neither. `evals/golden.json` lists those (`unclassified_loading_cargo`): today one, 5,715 t of olein on BOW OCELOT in Circ. 228 to 230.
+- The app's validator reads digits only. "Twelve vessels" passes it whatever the fact says; the eval's graders read counts of vessels in words, and the judge reads the rest. 9 of the 118 notes in the table wrote a count that way (8 of them Haiku's), all of them right.
 - The judge is a model. It agreed with the code on every calibration note, but it can still be wrong on a real one; every note it failed is listed with its explanation, to be read.
 - Claude Code adds about 1,000 input tokens of its own to each call, and it does not let the caller set the temperature (production sends 0). Costs are therefore a little above production's, and outputs may vary a little more.
 - The costs are what the tokens would cost at the public API price. On a subscription the runs are not billed per token.

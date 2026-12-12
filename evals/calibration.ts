@@ -47,6 +47,9 @@ export function calibrationSet(c: { id: string; facts: Fact[] }, e: Expected): L
   if (pct) add("direction", "incorrect", false, `says sailings ${pct > 0 ? "fell" : "rose"} where the facts give ${pct}% vs the previous week`,
     `${written}\n- Sailings ${pct > 0 ? "fell" : "rose"} against the previous week.`);
   if (c.id === "c230-upriver") {
+    // Both facts are cited in the sentence, so every number is "in a cited fact": the code graders cannot tell.
+    add("swapped", "incorrect", false, "the counts and tonnes of vessels alongside and arrived are swapped inside one sentence",
+      written.replace(lineup, `- ${e.arrived.vessels} vessels are alongside with ${n(e.arrived.tons)} t and ${e.alongside.vessels} have arrived with ${n(e.alongside.tons)} t. ${cite("alongside", "arrived")}`));
     add("cause", "incorrect", false, "gives a cause that is in no fact", `${written}\n- Rain kept several berths idle during the week.`);
     add("contradiction", "incorrect", false, "says no vessel is waiting, against its own count", `${written}\n- No vessel is waiting to berth.`);
   }
