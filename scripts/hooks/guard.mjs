@@ -2,9 +2,13 @@
 // PreToolUse(Bash|mcp__.*): what an agent must never do here. Denies with exit 2 and the reason on stderr.
 // Reads the hook JSON on stdin. Unreadable input is denied too.
 import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
 
 const MAIN = /^(?:main|master)$/;
-const MCP_DENY = /deploy|delete|apply|submit|buy/i;
+const MCP_DENY = /deploy|delete|apply|submit|buy|send|trash/i;
+// git's global options, which come before the subcommand: -C dir, -c k=v, --git-dir x, -p, --no-pager...
+const GIT = String.raw`(?:^|[\s/])git((?:\s+(?:-[Cc]\s+\S+|--(?:git-dir|work-tree|namespace|exec-path|config-env)(?:=\S+|\s+\S+)|-[a-zA-Z]+|--[\w-]+(?:=\S+)?))*)\s+`;
+const HINT = ' If you only mention this text (a commit message, a PR body, a search), pass it through a file: `git commit -F`, `gh pr create --body-file`.';
 
 // Split a shell line into simple commands; drop quotes, leading env assignments and `sudo`.
 export function segments(command) {
@@ -31,31 +35,43 @@ function checkPush(args, branch) {
   return null;
 }
 
-export function decide(input, branch = '') {
-  const tool = input.tool_name ?? '';
-  if (tool.startsWith('mcp__')) {
-    return MCP_DENY.test(tool) ? `MCP tool ${tool} can deploy, delete, apply, submit or buy: that needs a person's yes.` : null;
-  }
-  if (tool !== 'Bash') return null;
-  const command = input.tool_input?.command ?? '';
+function rule(command, cwd, branchOf) {
   if (/(?:^|[\s"'])--no-verify\b/.test(command)) return 'Do not skip git hooks (--no-verify).';
+  let dir = cwd;
   for (const seg of segments(command)) {
+    // Follow `cd <dir>` so a later push is judged in the repo it runs in.
+    const cd = seg.match(/^cd\s+(\S+)/);
+    if (cd) dir = resolve(dir, cd[1].replace(/^~(?=\/|$)/, process.env.HOME ?? '~'));
     // `git commit -n` is the short form of the flag above (on push, -n means dry run).
-    if (/(?:^|[\s/])git\s+(?:.*\s)?commit\s+(?:.*\s)?-[a-zA-Z]*n[a-zA-Z]*(?:\s|$)/.test(seg)) return 'Do not skip git hooks (git commit -n).';
+    if (new RegExp(`${GIT}(?:.*\\s)?commit\\s+(?:.*\\s)?-[a-zA-Z]*n[a-zA-Z]*(?:\\s|$)`).test(seg)) return 'Do not skip git hooks (git commit -n).';
     if (/(?:^|[\s/])wrangler(?:@\S*)?\s+(?:.*\s)?(?:deploy|publish|secret)\b/.test(seg)) {
       return 'Production: `wrangler deploy/publish/secret` needs a person\'s yes, every time.';
     }
-    if (/^(?:npm|pnpm|yarn)\s+(?:run\s+)?(?:deploy|cron:deploy)\b/.test(seg)) {
+    if (/(?:^|[\s/])wrangler(?:@\S*)?\s+(?:.*\s)?d1\s+(?:migrations\s+apply|execute)\b(?=.*\s--remote\b)/.test(seg)) {
+      return 'Production: `wrangler d1 ... --remote` writes the production database and needs a person\'s yes, every time.';
+    }
+    if (/(?:^|[\s/])(?:npm|pnpm|yarn)\s+(?:run(?:-script)?\s+)?(?:deploy|cron:deploy)\b/.test(seg)) {
       return 'Production: `npm run deploy` / `cron:deploy` runs wrangler deploy and needs a person\'s yes, every time.';
     }
-    // `git [-C dir | -c k=v | --opt] push <args>`, also inside `bash -c "..."`.
-    const push = seg.match(/(?:^|[\s/])git(?:\s+(?:-C|-c)\s+\S+|\s+--[\w-]+(?:=\S+)?)*\s+push\b(.*)$/);
+    const push = seg.match(new RegExp(`${GIT}push\\b(.*)$`));
     if (push) {
-      const reason = checkPush(push[1].split(/\s+/).filter(Boolean), branch);
+      const target = push[1].match(/-C\s+(\S+)/);
+      const reason = checkPush(push[2].split(/\s+/).filter(Boolean), branchOf(target ? resolve(dir, target[1]) : dir));
       if (reason) return reason;
     }
   }
   return null;
+}
+
+// branchOf(dir) gives the branch checked out in dir (tests pass a fake one).
+export function decide(input, branchOf = currentBranch) {
+  const tool = input.tool_name ?? '';
+  if (tool.startsWith('mcp__')) {
+    return MCP_DENY.test(tool) ? `MCP tool ${tool} can deploy, delete, apply, submit, buy, send or trash: that needs a person's yes.` : null;
+  }
+  if (tool !== 'Bash') return null;
+  const reason = rule(input.tool_input?.command ?? '', input.cwd || process.cwd(), branchOf);
+  return reason && reason + HINT;
 }
 
 function currentBranch(cwd) {
@@ -66,7 +82,8 @@ function currentBranch(cwd) {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Run unless imported. `!== false`, not a path comparison: a path with a space or a symlink must never skip the check.
+if (import.meta.main !== false) {
   let raw = '';
   for await (const chunk of process.stdin) raw += chunk;
   let input;
@@ -76,7 +93,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     process.stderr.write('guard.mjs: could not read the hook input, so the tool call is refused.\n');
     process.exit(2);
   }
-  const reason = decide(input, currentBranch(input.cwd || process.cwd()));
+  const reason = decide(input);
   if (reason) {
     process.stderr.write(`Blocked by scripts/hooks/guard.mjs: ${reason}\n`);
     process.exit(2);

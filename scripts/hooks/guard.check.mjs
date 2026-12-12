@@ -1,9 +1,14 @@
 // node --test scripts/hooks/guard.check.mjs (part of `npm run check`). Not *.test.*: vitest would run it inside workerd.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { decide } from './guard.mjs';
 
-const bash = (command) => ({ tool_name: 'Bash', tool_input: { command } });
+const bash = (command, cwd = '/repo') => ({ tool_name: 'Bash', tool_input: { command }, cwd });
+const on = (branch) => () => branch;
 
 test('denied', () => {
   const cases = [
@@ -13,6 +18,11 @@ test('denied', () => {
     ['git push', 'main'],
     ['git push origin HEAD', 'main'],
     ['git -C . push origin main', 'feature'],
+    ['git -p push origin main', 'feature'],
+    ['git --no-pager push origin main', 'feature'],
+    ['git --git-dir=.git push origin main', 'feature'],
+    ['git --git-dir .git --work-tree . push origin main', 'feature'],
+    ['git -c push.default=current push origin main', 'feature'],
     ['git push --force origin feature', 'feature'],
     ['git push -f origin feature', 'feature'],
     ['git push -uf origin feature', 'feature'],
@@ -24,18 +34,34 @@ test('denied', () => {
     ['git push --no-verify origin feature', 'feature'],
     ['git commit -n -m x', 'feature'],
     ['git commit -anm x', 'feature'],
+    ['git -C sub commit -n -m x', 'feature'],
     ['npx wrangler deploy', 'feature'],
     ['wrangler publish', 'feature'],
     ['npx wrangler secret put OIDC_CLIENT_SECRET', 'feature'],
     ['npx wrangler deploy -c wrangler.cron.jsonc --dry-run', 'feature'],
+    ['npx wrangler d1 migrations apply DB --remote', 'feature'],
+    ['npx wrangler d1 execute grain_lineups --remote --command "DELETE FROM rows"', 'feature'],
     ['npm run deploy', 'feature'],
     ['npm run cron:deploy', 'feature'],
+    ['bash -c "npm run deploy"', 'feature'],
+    ['env X=1 npm run deploy', 'feature'],
     ['npm test && npx wrangler deploy', 'feature'],
     ['bash -c "git push origin main"', 'feature'],
   ];
-  for (const [command, branch] of cases) assert.ok(decide(bash(command), branch), `should deny: ${command} on ${branch}`);
-  for (const name of ['mcp__cf__workers_deploy', 'mcp__x__delete_artifact', 'mcp__plugin_y__apply_migration', 'mcp__z__submit_form', 'mcp__s__buy'])
+  for (const [command, branch] of cases) assert.ok(decide(bash(command), on(branch)), `should deny: ${command} on ${branch}`);
+  for (const name of ['mcp__cf__workers_deploy', 'mcp__x__delete_artifact', 'mcp__plugin_y__apply_migration', 'mcp__z__submit_form',
+    'mcp__s__buy', 'mcp__claude_ai_Gmail__send_message', 'mcp__claude_ai_Google_Drive__trash_file'])
     assert.ok(decide({ tool_name: name, tool_input: {} }), `should deny: ${name}`);
+  assert.match(decide(bash('npm run deploy'), on('feature')), /--body-file/, 'deny message carries the hint');
+});
+
+test('the branch comes from where the push runs', () => {
+  const branches = { '/repo': 'feature', '/other': 'main', '/repo/sub': 'main' };
+  const branchOf = (dir) => branches[dir] ?? '';
+  assert.equal(decide(bash('git push'), branchOf), null);
+  assert.ok(decide(bash('cd /other && git push'), branchOf), 'cd into a repo on main');
+  assert.ok(decide(bash('git -C /other push'), branchOf), '-C a repo on main');
+  assert.ok(decide(bash('git -C sub push origin HEAD'), branchOf), '-C relative to cwd');
 });
 
 test('allowed', () => {
@@ -49,10 +75,37 @@ test('allowed', () => {
     'git push',
     'npx wrangler deployments list',
     'npx wrangler dev src/local.ts',
+    'npx wrangler d1 migrations apply DB --local',
+    'npx wrangler d1 execute grain_lineups --local --file x.sql',
     'rm -f x && tail -f log',
     'npm run check',
   ];
-  for (const command of cases) assert.equal(decide(bash(command), 'feature'), null, `should allow: ${command}`);
+  for (const command of cases) assert.equal(decide(bash(command), on('feature')), null, `should allow: ${command}`);
   assert.equal(decide({ tool_name: 'mcp__x__list_artifacts', tool_input: {} }), null);
   assert.equal(decide({ tool_name: 'Read', tool_input: {} }), null);
+});
+
+// The guard as Claude Code runs it, from a checkout whose path has a space, directly and through a symlink.
+test('runs and denies from a path with a space and behind a symlink', () => {
+  const root = mkdtempSync(join(tmpdir(), 'guard check '));
+  try {
+    const repo = join(root, 'repo with space');
+    cpSync(new URL('.', import.meta.url).pathname, join(repo, 'scripts/hooks'), { recursive: true });
+    symlinkSync(repo, join(root, 'link'));
+    const hook = JSON.parse(readFileSync(new URL('../../.claude/settings.json', import.meta.url), 'utf8'))
+      .hooks.PreToolUse[0].hooks[0].command;
+    for (const dir of [repo, join(root, 'link')]) {
+      const run = (command, viaHook) => spawnSync(viaHook ? 'bash' : process.execPath,
+        viaHook ? ['-c', hook] : [join(dir, 'scripts/hooks/guard.mjs')],
+        { input: JSON.stringify(bash(command, dir)), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: dir } });
+      for (const viaHook of [false, true]) {
+        const denied = run('git push origin main', viaHook);
+        assert.equal(denied.status, 2, `deny from ${dir} (hook: ${viaHook}): ${denied.stderr}`);
+        assert.match(denied.stderr, /Blocked by scripts\/hooks\/guard\.mjs/);
+        assert.equal(run('git status', viaHook).status, 0, `allow from ${dir} (hook: ${viaHook})`);
+      }
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
