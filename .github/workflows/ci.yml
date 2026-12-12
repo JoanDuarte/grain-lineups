@@ -1,4 +1,4 @@
-# Lint, typecheck and tests on every push and pull request. No deploy from CI: deploying needs Joan's go-ahead (docs/deploy.md).
+# Lint, typecheck and tests (`npm run check`) on every push and pull request. No deploy from CI: deploying needs Joan's go-ahead (docs/deploy.md).
 name: CI
 on:
   push:
@@ -19,7 +19,6 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      # Builds web/dist, then runs the suite inside workerd. Clean clone: tests that need fixtures/raw/ (not redistributable) skip.
-      - run: npm test
+      # Lint, typecheck, then the suite (builds web/dist and runs inside workerd; tests that need fixtures/raw/, not
+      # redistributable, skip on a clean clone), then the agent guard's test. The same command agents run locally.
+      - run: npm run check
