@@ -73,6 +73,11 @@ export function App() {
           {rep ? ` Showing the last good one, ${rep.label ?? ""} of ${dmy(rep.as_of)}.` : ""}
         </p>
       )}
+      {data?.stale && (
+        <p role="status" className="mx-4 mt-6 rounded-md border border-destructive/40 px-4 py-3 text-[13px] text-destructive md:mx-10">
+          No new NABSA edition for {data.stale.missed_weekdays} weekdays. Showing {rep.label ?? "the last one"} of {dmy(rep.as_of)}; the line-up may have changed since.
+        </p>
+      )}
       {data && !rep && <p className="px-4 py-6 text-muted-foreground md:px-10">No NABSA report stored yet. Run the ingest (README, “Try it locally”).</p>}
 
       {rep && (

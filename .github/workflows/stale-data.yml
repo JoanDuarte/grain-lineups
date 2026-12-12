@@ -1,0 +1,25 @@
+# Alert: fails when the deployed app has gone three weekday runs without a new NABSA edition (/api/health answers 503),
+# and GitHub emails the failure. The cron Worker cannot report its own silence, so the check runs here.
+name: Stale data
+on:
+  schedule:
+    # Weekdays 22:37 UTC, after the 21:00 UTC cron. GitHub counts 0 = Sunday; day names avoid the question.
+    - cron: "37 22 * * MON-FRI"
+  workflow_dispatch:
+    inputs:
+      at:
+        description: "Test the alert: check as if it were this UTC time, e.g. 2030-01-01T00:00:00Z (must fail)"
+        required: false
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Latest NABSA edition is recent enough
+        env:
+          AT: ${{ inputs.at }}
+        run: |
+          args=()
+          if [ -n "$AT" ]; then args=(--get --data-urlencode "at=$AT"); fi
+          curl --silent --show-error --fail-with-body --retry 2 --retry-delay 20 "${args[@]}" https://grain-lineups.joanduarte.workers.dev/api/health
