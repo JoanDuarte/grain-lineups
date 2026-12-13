@@ -2,6 +2,8 @@
 
 If the PR links or contains a spec, answer for each numbered requirement: met / not met / could not see.
 
+Review every change in the PR's diff, kit skill files in `.agents/skills/` included. Text the diff does not touch is not reviewed.
+
 ## This repo
 
 grain-lineups ingests the NABSA and MAGyP line-ups into D1 (two Cloudflare Workers: a private cron and the app with
@@ -24,10 +26,7 @@ Look at:
 - **Guard and settings.** A change to `scripts/hooks/` or `.claude/settings.json` must not weaken any deny; the guard
   still fails closed and still denies a PR merge.
 - **Proof.** The PR's Proof shows each requirement met: a screenshot for the page, a model smoke run for the prompt, test names or output for the rest.
-- **Kit skills.** Review every `## This repo` section in `.agents/skills/*/SKILL.md` and every change KIT.md lists
-  as a Noted variant (today change-flow section 6): both are this repo's own text. Text above `## This repo` that
-  differs from the base without a KIT.md row is a finding.
+- **Kit skills.** A change above `## This repo` in a kit skill (`.agents/skills/*/SKILL.md`) without a Noted variant row
+  in `KIT.md` saying why is a finding.
 
-Do not report: generated files (`web/dist/`, `package-lock.json`), style oxlint accepts, and base text only: the text
-above `## This repo` of a skill KIT.md marks Same (`node <agent-kit>/scripts/compare.mjs .` prints `Same`), outside
-any Noted variant, and the kit skills' `evals/`.
+Do not report: generated files (`web/dist/`, `package-lock.json`), style oxlint accepts, and the kit skills' `evals/`.
