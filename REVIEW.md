@@ -24,7 +24,10 @@ Look at:
 - **Guard and settings.** A change to `scripts/hooks/` or `.claude/settings.json` must not weaken any deny; the guard
   still fails closed and still denies a PR merge.
 - **Proof.** The PR's Proof shows each requirement met: a screenshot for the page, a model smoke run for the prompt, test names or output for the rest.
+- **Kit skills.** Review every `## This repo` section in `.agents/skills/*/SKILL.md` and every change KIT.md lists
+  as a Noted variant (today change-flow section 6): both are this repo's own text. Text above `## This repo` that
+  differs from the base without a KIT.md row is a finding.
 
-Do not report: generated files (`web/dist/`, `package-lock.json`), style
-oxlint accepts, the text above `## This repo` in `.agents/skills/*/SKILL.md` and the
-kit skills' `evals/` (both are the base's, see `KIT.md`). Each skill's `## This repo` is this repo's own: review it.
+Do not report: generated files (`web/dist/`, `package-lock.json`), style oxlint accepts, and base text only: the text
+above `## This repo` of a skill KIT.md marks Same (`node <agent-kit>/scripts/compare.mjs .` prints `Same`), outside
+any Noted variant, and the kit skills' `evals/`.

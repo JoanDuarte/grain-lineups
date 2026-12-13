@@ -105,7 +105,7 @@ Then open a pull request that touches `src/note.ts`, see the job write its comme
 
 ```sh
 gh api -X PATCH repos/JoanDuarte/grain-lineups/branches/main/protection/required_status_checks \
-  -f 'contexts[]=eval (code)' -f 'contexts[]=eval (model smoke)'
+  -f 'contexts[]=check' -f 'contexts[]=eval (code)' -f 'contexts[]=eval (model smoke)'
 ```
 
 ## In production
