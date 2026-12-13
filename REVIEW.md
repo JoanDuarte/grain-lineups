@@ -16,15 +16,14 @@ Look at:
   `fixtures/derived/williams_*` may be committed.
 - **The number check.** A change to the weekly note's prompt or facts (`src/note.ts`) keeps the validator as strict as
   before; a PR that loosens the validator, the graders (`evals/grade.ts`) or the golden answers (`evals/golden.json`)
-  to get green is a finding. Say whether the PR touches the prompt and whether `eval (model smoke)` ran on it.
-- **Versions, not overwrites.** A new content is a new `report_id`; stored versions and events are never rewritten. A
-  migration is a new file in `migrations/`, never an edit to an old one.
-- **Production.** Nothing in the PR deploys, sets a secret or runs the cron; `wrangler*.jsonc` changes say why. The
+  to get green is a finding. Say whether the PR touches the prompt and whether a model read it: `eval (model smoke)` only runs
+  when its secret is set, otherwise the PR needs a local smoke run's output (`docs/evals.md`).
+- **Versions, not overwrites.** A new content is a new `report_id`; stored versions and events are never rewritten.
+- **Production.** Nothing in the PR deploys, sets a secret or runs the cron. The
   cron Worker stays private (`workers_dev: false`, no routes; `docs/deploy.md`).
 - **Guard and settings.** A change to `scripts/hooks/` or `.claude/settings.json` must not weaken any deny; the guard
   still fails closed and still denies a PR merge.
-- **Proof.** The PR's Proof shows each requirement met: a screenshot for the page, the model-smoke comment for the
-  prompt, test names or output for the rest.
+- **Proof.** The PR's Proof shows each requirement met: a screenshot for the page, a model smoke run for the prompt, test names or output for the rest.
 
-Do not report: generated files (`web/dist/`, `evals/results/`, `package-lock.json`), style
+Do not report: generated files (`web/dist/`, `package-lock.json`), style
 oxlint accepts, the kit skills in `.agents/skills/` (their text above `## This repo` is the base's, see `KIT.md`).
