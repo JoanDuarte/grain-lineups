@@ -80,8 +80,10 @@ must stay known moves to the area's own document in the same PR.
 - It is launched by **whoever commissioned the work**, not by the author.
 - The request is fixed: `/code-review <PR number> --comment`. Nobody adds text: what
   review must know about this repo lives in `REVIEW.md` (read from the main branch).
-- The result is **one PR comment**: review comments on the last commit, or a comment
-  saying nothing was found. "Review done" means that comment exists.
+- The result is on the PR, posted by the reviewer itself: review comments on the last
+  commit, or, when it finds nothing (`/code-review --comment` then posts nothing), one
+  PR comment `Clean review: no findings on <sha>`. "Review done" means one of those
+  exists for the last commit.
 - The author does not review their own PR, and does not run the review for it.
 
 ## 7. Merge and close
@@ -99,4 +101,4 @@ A two-line fix still does: build and prove, open the PR, a person merges.
 - Checks: `npm run check` runs them all: `npm run lint` (oxlint), `npm run typecheck`, `npm test` (vitest inside workerd; tests that need `fixtures/raw/` skip on a clean clone) and `node --test scripts/hooks/guard.check.mjs scripts/eval.check.mjs`. CI runs the same command (`.github/workflows/ci.yml`, check `check`); `eval (code)` (`.github/workflows/eval.yml`) is the other required check on main.
 - A big change's files go in `changes/<topic>/` at the repo root.
 - Proof a person looks at: for the page (`web/`), a screenshot of `npm run dev` on localhost:8787; for the weekly note's prompt or facts, the `eval (model smoke)` result on the PR; while the secret `CLAUDE_CODE_OAUTH_TOKEN` is not set that job does not run (it says so in a comment), so the proof is the output of a smoke run on a laptop (`EVAL_MAX_CALLS=15 node scripts/eval.ts smoke`, which spends the subscription: agree the cap with Joan first; `docs/evals.md`). If it fails the number check, fix the prompt or the facts, never the validator; for anything else, the test names and command output in the PR's Proof.
-- Who merges: the person who opened the PR, in GitHub. Nobody else has to review or approve (main requires 0 approvals; required checks `check` and `eval (code)`). Agents never merge. Deploying to Cloudflare, secrets and the weekly cron need a person's yes each time (`docs/deploy.md`); a merge does not deploy (deploys stay manual, `docs/deploy.md`).
+- Who merges: the person whose GitHub account opened the PR (also when an agent opened it with that person's login), in GitHub. No person has to review or approve (main requires 0 approvals). The clean review is an agent review (`/code-review`), launched by whoever commissioned the work. Agents never merge. Deploying to Cloudflare, secrets and the weekly cron need a person's yes each time (`docs/deploy.md`); a merge does not deploy (deploys stay manual, `docs/deploy.md`).

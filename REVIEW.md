@@ -26,4 +26,5 @@ Look at:
 - **Proof.** The PR's Proof shows each requirement met: a screenshot for the page, a model smoke run for the prompt, test names or output for the rest.
 
 Do not report: generated files (`web/dist/`, `package-lock.json`), style
-oxlint accepts, the kit skills in `.agents/skills/` (their text above `## This repo` is the base's, see `KIT.md`).
+oxlint accepts, the text above `## This repo` in `.agents/skills/*/SKILL.md` and the
+kit skills' `evals/` (both are the base's, see `KIT.md`). Each skill's `## This repo` is this repo's own: review it.
