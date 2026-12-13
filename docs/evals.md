@@ -105,7 +105,7 @@ Then open a pull request that touches `src/note.ts`, see the job write its comme
 
 ```sh
 gh api -X PATCH repos/JoanDuarte/grain-lineups/branches/main/protection/required_status_checks \
-  -f 'contexts[]=eval (code)' -f 'contexts[]=eval (model smoke)'
+  -f 'contexts[]=check' -f 'contexts[]=eval (code)' -f 'contexts[]=eval (model smoke)'
 ```
 
 ## In production
@@ -125,6 +125,7 @@ Do it within the week: the app does not keep NABSA's PDF (it may not be redistri
 
 ## Limits
 
+- This page is the weekly-note eval only. The skill evals in `.agents/skills/*/evals/` are not run here: they run in the base repo `JoanDuarte/agent-kit`, where their graders match `agent-kit:<skill>` (`KIT.md`).
 - 24 cases are 8 circulars from two weeks, each seen three ways. They are not 24 independent weeks, so the measured accuracy has a wide margin: with 48 notes per model, one note is 2 points.
 - The expected answers share one thing with the app: the cargo classifier. A cargo it does not know is counted by neither. `evals/golden.json` lists those (`unclassified_loading_cargo`): today one, 5,715 t of olein on BOW OCELOT in Circ. 228 to 230.
 - The app's validator reads digits only. "Twelve vessels" passes it whatever the fact says; the eval's graders read counts of vessels in words, and the judge reads the rest. 9 of the 118 notes in the table wrote a count that way (8 of them Haiku's), all of them right.

@@ -7,4 +7,6 @@ Commands: `npm run lint` · `npm run typecheck` · `npm test` · all of them plu
 
 Production (Cloudflare deploy, secrets, the weekly cron) needs a person's yes, every time.
 
+Every code change follows the `change-flow` skill: intent, spec, plan, a PR with Proof (`.github/pull_request_template.md`).
+
 Agents never merge. A person merges in GitHub.
