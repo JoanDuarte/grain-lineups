@@ -54,6 +54,11 @@ describe("weekly note", () => {
     expect(validateNote("Sailings fell -11% [F2]. Week of 30/11: 196,000 t [F1]. Line-up of 04/12 [F1].", facts)).toEqual([]);
     expect(validateNote("Sailings fell \u221211% [F2].", facts)).toEqual([]); // typographic minus
     expect(validateNote("Sailings rose 11% [F2].", facts)[0]).toMatch(/"11"/); // sign dropped
+    expect(validateNote("Sailings fell \u201315% [F3].", [...facts, { id: "F3", text: "Week of 07/12 is up 15% on the previous week." }])[0]).toMatch(/"-15"/);
+    expect(validateNote("Gran Rosario \u2013 up 15% [F3].", [...facts, { id: "F3", text: "Week of 07/12 is up 15% on the previous week." }])).toEqual([]);
+    expect(validateNote("Circ. 223\u2013230 [F4].", [...facts, { id: "F4", text: "Circulars 223 and 230." }])).toEqual([]);
+    expect(validateNote("", facts).length).toBeGreaterThan(0);
+    expect(validateNote("   \n\t  ", facts).length).toBeGreaterThan(0);
     expect(validateNote("30 vessels are waiting [F1].", facts)[0]).toMatch(/"30"/); // 30 only exists inside 30/11
     expect(validateNote("2026 was a record [F1].", facts)[0]).toMatch(/"2026"/);
     expect(validateNote("Week-on-week 196,000 t [F1].", facts)).toEqual([]); // a hyphen is not a minus
@@ -104,6 +109,10 @@ describe("weekly note", () => {
     await env.DB.prepare("DELETE FROM weekly_notes").run(); // storage is shared across the tests of a file
     const r: any = await generateWeeklyNote(env.DB, { model: mock("Exports jumped 40% this week.") });
     expect(r).toMatchObject({ error: expect.stringMatching(/could not produce/), rejected_drafts: ["Exports jumped 40% this week.", "Exports jumped 40% this week."] });
+    expect(await latestNote(env.DB)).toBeNull();
+
+    const empty: any = await generateWeeklyNote(env.DB, { model: mock("", "   ") });
+    expect(empty).toMatchObject({ error: expect.stringMatching(/could not produce/), rejected_drafts: ["", "   "] });
     expect(await latestNote(env.DB)).toBeNull();
   });
 
