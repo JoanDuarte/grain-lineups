@@ -33,11 +33,15 @@ export interface Jwks { keys: (JsonWebKey & { kid?: string })[] }
 export interface IdTokenCheck { issuer: string; clientId: string; nonce: string; jwks: Jwks; now?: number }
 
 export async function verifyIdToken(idToken: string, c: IdTokenCheck): Promise<Record<string, unknown>> {
-  const [h, p, s] = idToken.split(".");
-  if (!h || !p || !s) throw new Error("malformed id_token");
+  const parts = idToken.split(".");
+  if (parts.length !== 3 || parts.some((x) => !x)) throw new Error("malformed id_token");
+  const [h, p, s] = parts;
   const header = json(b64url(h));
   const claims = json(b64url(p));
-  const jwk = c.jwks.keys.find((k) => k.kid === header.kid);
+  if (!header || typeof header !== "object" || Array.isArray(header) || !claims || typeof claims !== "object" || Array.isArray(claims)) {
+    throw new Error("malformed id_token");
+  }
+  const jwk = typeof header.kid === "string" && header.kid ? c.jwks.keys.find((k) => k.kid === header.kid) : undefined;
   if (header.alg !== "RS256" || !jwk) throw new Error("id_token: unknown key or algorithm");
   const key = await crypto.subtle.importKey("jwk", { kty: jwk.kty, n: jwk.n, e: jwk.e }, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
   if (!(await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64url(s), new TextEncoder().encode(`${h}.${p}`)))) throw new Error("id_token: bad signature");
@@ -47,6 +51,7 @@ export async function verifyIdToken(idToken: string, c: IdTokenCheck): Promise<R
   if (!aud.includes(c.clientId)) throw new Error("id_token: wrong audience");
   if (typeof claims.exp !== "number" || claims.exp < now - 60) throw new Error("id_token: expired");
   if (claims.nonce !== c.nonce) throw new Error("id_token: wrong nonce");
+  if (typeof claims.sub !== "string" || !claims.sub.trim()) throw new Error("id_token: missing sub");
   return claims;
 }
 
@@ -103,14 +108,22 @@ async function authorizeRoutes(req: Request, env: AuthEnv & { OAUTH_PROVIDER: OA
         return new Response(consentPage(details, consent.handle, dev), { headers: consent.headers });
       }
       if (req.method !== "POST") return text(405, "method not allowed");
-      const form = await req.formData();
-      const handle = String(form.get("handle"));
+      let form: FormData;
+      try {
+        form = await req.formData();
+      } catch {
+        return text(400, "invalid form body");
+      }
+      const handle = form.get("handle");
+      if (typeof handle !== "string" || !handle) return text(400, "missing handle");
       const decision = String(form.get("decision"));
-      if (decision === "deny" || (decision !== "approve" && !(dev && (decision === "read" || decision === "admin")))) {
+      const validDev = dev && (decision === "read" || decision === "admin");
+      const validOidc = Boolean(oidc) && decision === "approve";
+      if (!validDev && !validOidc) {
         return new Response(null, { status: 302, headers: (await oauth.denyConsent(req, handle)).headers });
       }
       const approved = await oauth.approveConsent(req, handle);
-      if (decision !== "approve") return grant(oauth, approved.request, `dev-${decision}`, decision as Role, approved.headers);
+      if (validDev) return grant(oauth, approved.request, `dev-${decision}`, decision as Role, approved.headers);
       const d = await discover(oidc!.issuer);
       const verifier = crypto.randomUUID() + crypto.randomUUID();
       const nonce = crypto.randomUUID();
