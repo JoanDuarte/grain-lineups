@@ -229,6 +229,86 @@ export function checkWebApiUsage(root) {
   return errors;
 }
 
+function githubSlug(heading) {
+  return heading
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .toLowerCase()
+    .trim()
+    .replace(/[^\p{L}\p{N} -]/gu, "")
+    .replace(/ /g, "-");
+}
+
+function markdownAnchors(file) {
+  const text = readFileSync(file, "utf8").replace(/```[\s\S]*?```/g, "");
+  const counts = new Map();
+  const anchors = new Set();
+  for (const m of text.matchAll(/^#{1,6}\s+(.+?)\s*#*$/gm)) {
+    const base = githubSlug(m[1]);
+    const n = counts.get(base) ?? 0;
+    counts.set(base, n + 1);
+    anchors.add(n === 0 ? base : `${base}-${n}`);
+  }
+  return anchors;
+}
+
+/** Check relative markdown links and #anchors across repo-owned docs resolve to real files and headings. */
+export function checkMarkdownLinks(root) {
+  const errors = [];
+  const docFiles = [
+    ...["README.md", "AGENTS.md", "REVIEW.md"].map((f) => path.join(root, f)).filter(existsSync),
+    ...walkFiles(path.join(root, "docs"), [".md"]),
+    ...walkFiles(path.join(root, ".agents/skills/verify-grain-lineups"), [".md"]),
+  ];
+  const anchorCache = new Map();
+  const getAnchors = (f) => {
+    if (!anchorCache.has(f)) anchorCache.set(f, markdownAnchors(f));
+    return anchorCache.get(f);
+  };
+
+  for (const file of docFiles) {
+    const rel = path.relative(root, file).replace(/\\/g, "/");
+    const body = readFileSync(file, "utf8").replace(/```[\s\S]*?```/g, "").replace(/`[^`]+`/g, "");
+    const targets = [
+      ...[...body.matchAll(/!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)].map((m) => m[1]),
+      ...[...body.matchAll(/<(?:a|img)\b[^>]*(?:href|src)="([^"]+)"/g)].map((m) => m[1]),
+    ];
+    for (const raw of targets) {
+      if (!raw || /^(?:https?:|mailto:|data:)/i.test(raw)) continue;
+      const [filePart, anchor] = raw.split("#");
+      const target = filePart ? path.resolve(path.dirname(file), filePart) : file;
+      if (!existsSync(target)) {
+        errors.push(`${rel} links to missing target "${raw}"; update or remove the link.`);
+        continue;
+      }
+      if (anchor && target.endsWith(".md") && !getAnchors(target).has(anchor)) {
+        errors.push(`${rel} links to missing heading "#${anchor}" in ${path.relative(root, target).replace(/\\/g, "/")}.`);
+      }
+    }
+  }
+  return errors;
+}
+
+/** Check docs/engineering.md MCP tools table matches the non-admin tools registered in src/mcp.ts. */
+export function checkMcpToolsDocs(root) {
+  const mcpFile = path.join(root, "src/mcp.ts");
+  const docFile = path.join(root, "docs/engineering.md");
+  if (!existsSync(mcpFile) || !existsSync(docFile)) return [];
+  const mcpText = stripJsComments(readFileSync(mcpFile, "utf8")).split("if (opts.admin")[0];
+  const codeTools = [...mcpText.matchAll(/server\.registerTool\(\s*["']([^"']+)["']/g)].map((m) => m[1]);
+  const docText = readFileSync(docFile, "utf8");
+  const section = docText.match(/## MCP tools\s*\n([\s\S]*?)(?:\n## |$)/)?.[1] ?? "";
+  const docTools = [...section.matchAll(/^\|\s*`([a-z0-9_]+)`\s*\|/gm)].map((m) => m[1]);
+  const errors = [];
+  for (const t of codeTools) {
+    if (!docTools.includes(t)) errors.push(`src/mcp.ts registers read tool "${t}" missing from docs/engineering.md#mcp-tools.`);
+  }
+  for (const t of docTools) {
+    if (!codeTools.includes(t)) errors.push(`docs/engineering.md#mcp-tools lists "${t}", which is not registered as a read tool in src/mcp.ts.`);
+  }
+  return errors;
+}
+
 if (import.meta.main !== false) {
   test("wrangler configs enforce source boundaries, private cron, and named weekdays", () => {
     assert.deepEqual(checkWranglerConfigs(REPO_ROOT), []);
@@ -278,5 +358,13 @@ if (import.meta.main !== false) {
     await new Promise((r) => setTimeout(r, 10));
     assert.deepEqual(updates, [{ path: "/api/week?group_by=commodity", data: { group: "commodity" }, error: null }]);
     cancelB();
+  });
+
+  test("repo-owned docs have no broken relative links or missing anchors", () => {
+    assert.deepEqual(checkMarkdownLinks(REPO_ROOT), []);
+  });
+
+  test("docs/engineering.md MCP tools table stays in sync with src/mcp.ts", () => {
+    assert.deepEqual(checkMcpToolsDocs(REPO_ROOT), []);
   });
 }
