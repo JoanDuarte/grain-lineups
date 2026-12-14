@@ -73,6 +73,8 @@ export const country = (s: unknown) => { const c = clean(s); return c ? COUNTRY_
 
 export const vesselKey = (name: string) => name.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
+const AGRI_GROUPS = new Set(["grain", "oilseed_product", "other_agri"]);
+export const isAgriGroup = (group: string) => AGRI_GROUPS.has(group);
 export const agriSql = (alias = "") => `${alias}commodity_group IN ('grain','oilseed_product','other_agri')`;
 
 export function distinctVesselNames(rows: { vessel: string; vessel_key?: string | null }[]): string[] {

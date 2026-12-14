@@ -23,7 +23,7 @@ async function limited(req: Request, limiter: RateLimit | undefined) {
 const tooMany = () => Response.json({ error: "too many requests" }, { status: 429, headers: { "retry-after": "60" } });
 
 export function makeApp(registry: Record<string, Adapter>) {
-  const adapters = (ids: string) => ids.split(",").map((s) => s.trim()).filter((id) => id in registry).map((id) => registry[id]);
+  const adapters = (ids: string) => ids.split(",").map((s) => s.trim()).filter((id) => Object.hasOwn(registry, id)).map((id) => registry[id]);
   const mcp: ExportedHandler<AppEnv> = {
     fetch(req, env, ctx) {
       const role = ((ctx as ExecutionContext & { props?: AuthProps }).props)?.role;
