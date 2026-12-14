@@ -3,7 +3,8 @@ import { env } from "cloudflare:workers";
 import { runAdapters, store } from "../src/ingest.ts";
 import { ADAPTERS } from "../src/adapters/index.ts";
 import { buildEvents, congestion, weekStart, weeklyFlows } from "../src/history.ts";
-import { derived, fixtureFetch } from "./helpers.ts";
+import { derived, fixture, fixtureFetch } from "./helpers.ts";
+import { parseWeekly } from "../src/adapters/magyp.ts";
 
 const NOW = new Date("2026-12-04T22:00:00Z");
 
@@ -73,5 +74,49 @@ describe("history", () => {
     expect(lady).toMatchObject({ since: "2026-11-23", days: 12 });
     expect(lady).not.toHaveProperty("since_doubtful");
     expect(waiting.every((w: any) => w.days === null || w.days >= 0)).toBe(true);
+  });
+
+  it("normalizes commodity aliases in weeklyFlows and deduplicates magyp_loaded_by_week across versions", async () => {
+    await load();
+    const ports = ["SAN LORENZO", "ROSARIO"];
+    const canonical: any = await weeklyFlows(env.DB, { group_by: "commodity", ports, commodity: "soybean_meal" });
+    expect(canonical.rows.length).toBeGreaterThan(0);
+    for (const alias of ["soybean meal", "SBM", "HARINA DE SOJA"]) {
+      const r: any = await weeklyFlows(env.DB, { group_by: "commodity", ports, commodity: alias });
+      expect(r.rows, alias).toEqual(canonical.rows);
+      expect(r.totals, alias).toEqual(canonical.totals);
+    }
+    const wheatCanonical: any = await weeklyFlows(env.DB, { ports, commodity: "wheat" });
+    const wheatUpper: any = await weeklyFlows(env.DB, { ports, commodity: "WHEAT" });
+    expect(wheatUpper.rows).toEqual(wheatCanonical.rows);
+
+    const allBefore: any = await weeklyFlows(env.DB, { ports });
+    const loadedBefore = allBefore.magyp_loaded_by_week["2026-11-23"].tons;
+    const wkBytes = await fixture("magyp_cargados_anunciados.xlsx");
+    const wk = parseWeekly(wkBytes);
+    const secondVersion = {
+      ...wk,
+      as_of: "2026-12-01",
+      totals: wk.totals!.map((t, i) => (i === wk.totals!.length - 1 && t.kind === "announced" ? { ...t, tons: t.tons + 1 } : t)),
+    };
+    const stored = await store(env, ADAPTERS.magyp, [{ file: { url: "https://magyp.example/wk2.xlsx", bytes: wkBytes, contentType: "application/octet-stream", ext: "xlsx" }, reports: [secondVersion] }], new Date("2026-12-05T22:00:00Z"));
+    expect(stored).toMatchObject([{ status: "new" }]);
+
+    const allAfter: any = await weeklyFlows(env.DB, { ports });
+    expect(allAfter.magyp_loaded_by_week["2026-11-23"].tons).toBeCloseTo(loadedBefore, 3);
+    const wheatAfter: any = await weeklyFlows(env.DB, { ports, commodity: "WHEAT" });
+    expect(wheatAfter.magyp_loaded_by_week["2026-11-23"].tons).toBeLessThan(loadedBefore);
+    expect(wheatAfter.magyp_loaded_by_week["2026-11-23"].tons).toBeGreaterThan(0);
+  });
+
+  it("treats explicit empty ports: [] as matching zero ports in weeklyFlows and congestion", async () => {
+    await load();
+    const f: any = await weeklyFlows(env.DB, { ports: [] });
+    expect(f.weeks).toEqual([]);
+    expect(f.rows).toEqual([]);
+    expect(f.magyp_loaded_by_week).toEqual({});
+    const c: any = await congestion(env.DB, { ports: [] });
+    expect(c.waiting_vessels).toBe(0);
+    expect(c.rows).toEqual([]);
   });
 });
