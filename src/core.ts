@@ -76,6 +76,8 @@ export const vesselKey = (name: string) => name.toUpperCase().replace(/[^A-Z0-9]
 const AGRI_GROUPS = new Set(["grain", "oilseed_product", "other_agri"]);
 export const isAgriGroup = (group: string) => AGRI_GROUPS.has(group);
 export const agriSql = (alias = "") => `${alias}commodity_group IN ('grain','oilseed_product','other_agri')`;
+export const portFilterSql = (ports: string[] | undefined, col = "port") =>
+  ports === undefined ? "" : ports.length ? `AND ${col} IN (${ports.map(() => "?").join(",")})` : "AND 0";
 
 export function distinctVesselNames(rows: { vessel: string; vessel_key?: string | null }[]): string[] {
   const seen = new Map<string, string>();

@@ -1,5 +1,5 @@
 import { changesSinceLast, latestReport, listReports } from "./queries.ts";
-import { agriSql, countVessels, distinctVesselNames, isAgriGroup } from "./core.ts";
+import { agriSql, countVessels, distinctVesselNames, isAgriGroup, portFilterSql } from "./core.ts";
 import { congestion, weeklyFlows, FLOW_KEYS, type FlowKey } from "./history.ts";
 import { GRAN_ROSARIO, riverOrder, terminalInfo } from "./terminals.ts";
 import { latestNote } from "./note.ts";
@@ -58,7 +58,7 @@ async function today(db: D1Database, url: URL, now: number) {
   const rejected = await pendingRejection(db, "nabsa", rep as any);
   if (!rep) return { ports, report: null, rejected };
   const rows = (await db.prepare(`SELECT port, terminal, terminal_raw, vessel, vessel_key, commodity, commodity_raw, commodity_group, operation, tons, status, eta, eta_ref, etb, etf, destination, charterer
-      FROM lineup_rows WHERE report_id = ? AND port IN (${ports.map(() => "?").join(",")}) ${all ? "" : `AND ${AGRI}`}`).bind(rep.report_id, ...ports).all<Row>()).results;
+      FROM lineup_rows WHERE report_id = ? ${portFilterSql(ports)} ${all ? "" : `AND ${AGRI}`}`).bind(rep.report_id, ...ports).all<Row>()).results;
   const stat = (s: string) => { const xs = rows.filter((r) => r.status === s && (all || r.operation === "load")); return { vessels: countVessels(xs), tons: Math.round(xs.reduce((a, r) => a + (r.tons ?? 0), 0)) }; };
   const d: Row = await changesSinceLast(db, "nabsa", undefined, undefined, ports);
   let changes = null;
@@ -81,7 +81,7 @@ async function today(db: D1Database, url: URL, now: number) {
   const mg = await latestReport(db, "magyp");
   const magyp = mg ? {
     as_of: mg.as_of,
-    rows: (await db.prepare(`SELECT port, commodity_raw, tons FROM port_totals WHERE report_id = ? AND kind = 'next_15_days' AND commodity <> 'total' AND port IN (${ports.map(() => "?").join(",")})`)
+    rows: (await db.prepare(`SELECT port, commodity_raw, tons FROM port_totals WHERE report_id = ? AND kind = 'next_15_days' AND commodity <> 'total' ${portFilterSql(ports)}`)
       .bind(mg.report_id, ...ports).all<Row>()).results,
   } : null;
   return {
@@ -102,7 +102,7 @@ async function river(db: D1Database, url: URL) {
   if (!rep) return { ports, report: null, terminals: [] };
   type RiverRow = { port: string; terminal: string | null; vessel: string; vessel_key: string; status: string; commodity: string; tons: number | null };
   const rows = (await db.prepare(`SELECT port, terminal, vessel, vessel_key, status, commodity, tons FROM lineup_rows WHERE report_id = ? AND operation = 'load' AND ${AGRI}
-      AND port IN (${ports.map(() => "?").join(",")})`).bind(rep.report_id, ...ports).all<RiverRow>()).results;
+      ${portFilterSql(ports)}`).bind(rep.report_id, ...ports).all<RiverRow>()).results;
   const cg: Row = await congestion(db, { ports });
   const sig = new Map<string, Row>((cg.rows ?? []).map((r: Row) => [r.terminal, r]));
   const by = new Map<string, RiverRow[]>();

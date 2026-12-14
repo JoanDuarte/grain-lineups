@@ -65,7 +65,7 @@ export function createServer(env: Env, opts: ServerOptions = {}) {
       ports: list().optional().describe("Only these ports, e.g. [\"SAN LORENZO\", \"ROSARIO\"] for Gran Rosario"),
       to_report_id: str().optional(), from_report_id: str().optional(),
     }),
-  }, async ({ source, ports, to_report_id, from_report_id }) => json(await Q.changesSinceLast(db, source, to_report_id, from_report_id, ports?.map((p) => p.toUpperCase()))));
+  }, async ({ source, ports, to_report_id, from_report_id }) => json(await Q.changesSinceLast(db, source, to_report_id, from_report_id, up(ports))));
 
   server.registerTool("totals", {
     description: "Tonnage and vessel counts in a line-up grouped by commodity, destination, port, charterer, terminal or status (optionally a second level). Grains and oilseed products only unless grains_only=false.",
@@ -97,7 +97,7 @@ export function createServer(env: Env, opts: ServerOptions = {}) {
   }, async ({ as_of }) => json(await Q.reconcileWithMagyp(db, as_of)));
 
   const ports = list().optional().describe("Default [\"SAN LORENZO\", \"ROSARIO\"] (Gran Rosario). Others: BAHIA BLANCA, NECOCHEA, …");
-  const up = (p?: string[]) => p?.map((x) => x.toUpperCase());
+  const up = (p?: string[]) => p?.map((x) => x.trim().toUpperCase()).filter(Boolean);
 
   server.registerTool("lineup_window", {
     description: "Which vessels load a commodity in the next N days (e.g. soybean meal, next 7 days): alongside + at anchorage + ETA within N days of the latest NABSA report. compare_to=previous_week adds the same window from the report a week earlier. ETAs refer to different points (eta_ref: recalada = pilot station, roads, port), so an ETA is not a berthing date.",

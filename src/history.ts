@@ -1,4 +1,4 @@
-import { agriSql, countVessels } from "./core.ts";
+import { agriSql, commodityCode, countVessels, portFilterSql } from "./core.ts";
 import { MONTH_TYPO_MIN_SHIFT_DAYS, type Position, diffReports } from "./queries.ts";
 
 type Row = Record<string, any>;
@@ -48,9 +48,10 @@ export type FlowKey = keyof typeof FLOW_KEYS;
 
 export async function weeklyFlows(db: D1Database, a: { group_by?: FlowKey; ports?: string[]; commodity?: string; weeks?: number; grains_only?: boolean } = {}) {
   const g = FLOW_KEYS[a.group_by ?? "commodity"];
+  const commodity = a.commodity ? commodityCode(a.commodity) : undefined;
   const where = ["kind = 'sailed'", "source = 'nabsa'"]; const binds: unknown[] = [];
-  if (a.ports?.length) { where.push(`port IN (${a.ports.map(() => "?").join(",")})`); binds.push(...a.ports); }
-  if (a.commodity) { where.push("commodity = ?"); binds.push(a.commodity); }
+  if (a.ports !== undefined) { where.push(a.ports.length ? `port IN (${a.ports.map(() => "?").join(",")})` : "0"); binds.push(...a.ports); }
+  if (commodity) { where.push("commodity = ?"); binds.push(commodity); }
   if (a.grains_only ?? true) where.push(agriSql());
   const ev = (await db.prepare(`SELECT on_date, ${g} AS k, tons, vessel_key FROM lineup_events WHERE ${where.join(" AND ")}`).bind(...binds).all<Row>()).results;
   const weeks = [...new Set(ev.map((e) => weekStart(e.on_date)))].sort().slice(-(a.weeks ?? 8));
@@ -71,8 +72,22 @@ export async function weeklyFlows(db: D1Database, a: { group_by?: FlowKey; ports
       vessels_latest_week: last ? cell.get(`${last}|${k}`)?.vessels.size ?? 0 : 0 };
   }).sort((x, y) => y.latest_week - x.latest_week);
 
-  const mg = (await db.prepare(`SELECT period, port, terminal, commodity, SUM(tons) AS tons FROM port_totals WHERE kind = 'loaded'
-      ${a.ports?.length ? `AND port IN (${a.ports.map(() => "?").join(",")})` : ""} GROUP BY period, port, terminal, commodity`).bind(...(a.ports ?? [])).all<Row>()).results;
+  const mgWhere = ["t.kind = 'loaded'"];
+  const mgBinds: unknown[] = [];
+  if (a.ports !== undefined) { mgWhere.push(a.ports.length ? `t.port IN (${a.ports.map(() => "?").join(",")})` : "0"); mgBinds.push(...a.ports); }
+  if (commodity) { mgWhere.push("t.commodity = ?"); mgBinds.push(commodity); }
+  const mg = (await db.prepare(`WITH latest_period AS (
+      SELECT pt.period, pt.report_id,
+        ROW_NUMBER() OVER (PARTITION BY pt.period ORDER BY r.as_of DESC, r.fetched_at DESC, r.report_id DESC) AS rn
+      FROM (SELECT DISTINCT period, report_id FROM port_totals WHERE kind = 'loaded') pt
+      JOIN reports r ON r.report_id = pt.report_id
+      WHERE r.source = 'magyp_weekly'
+    )
+    SELECT t.period, SUM(t.tons) AS tons
+    FROM port_totals t
+    JOIN latest_period lp ON lp.report_id = t.report_id AND lp.period = t.period AND lp.rn = 1
+    WHERE ${mgWhere.join(" AND ")}
+    GROUP BY t.period`).bind(...mgBinds).all<Row>()).results;
   // MAGyP's weeks run Tuesday to Monday; each is filed under the ISO week its period starts in, with the period kept.
   const magyp = new Map<string, { period: string; tons: number }>();
   for (const m of mg) {
@@ -93,13 +108,14 @@ export async function weeklyFlows(db: D1Database, a: { group_by?: FlowKey; ports
 export async function congestion(db: D1Database, a: { ports?: string[] } = {}) {
   const rep = await db.prepare("SELECT * FROM reports WHERE source = 'nabsa' ORDER BY as_of DESC, fetched_at DESC LIMIT 1").first<Row>();
   if (!rep) return { error: "no NABSA report" };
-  const inPorts = a.ports?.length ? `AND port IN (${a.ports.map(() => "?").join(",")})` : "";
+  const inPorts = portFilterSql(a.ports);
+  const inPortsL = portFilterSql(a.ports, "l.port");
   const P = a.ports ?? [];
   const now = (await db.prepare(`SELECT port, terminal, vessel, vessel_key, status, eta, eta_ref, tons FROM lineup_rows WHERE report_id = ? AND operation = 'load' AND ${agriSql()} ${inPorts}`)
     .bind(rep.report_id, ...P).all<Row>()).results;
 
   const seen = (await db.prepare(`SELECT l.vessel_key, l.port, l.terminal, l.status, l.eta, l.etb, r.as_of FROM lineup_rows l JOIN reports r USING (report_id)
-      WHERE r.source = 'nabsa' AND l.status IN ('arrived','berthed') AND ${agriSql("l.")} ${inPorts.replace("port", "l.port")}`).bind(...P).all<Row>()).results;
+      WHERE r.source = 'nabsa' AND l.status IN ('arrived','berthed') AND ${agriSql("l.")} ${inPortsL}`).bind(...P).all<Row>()).results;
   const arrivedOn = new Map<string, string>(), berthedOn = new Map<string, { d: string; terminal: string }>();
   for (const s of seen) {
     const k = `${s.vessel_key}|${s.port}`;
@@ -116,7 +132,7 @@ export async function congestion(db: D1Database, a: { ports?: string[] } = {}) {
     const t = `${k.split("|")[1]} / ${b.terminal}`; waits.set(t, [...(waits.get(t) ?? []), days(arr, b.d)]);
   }
 
-  const mgRep = await db.prepare("SELECT report_id FROM reports WHERE source = 'magyp_weekly' ORDER BY as_of DESC LIMIT 1").first<Row>();
+  const mgRep = await db.prepare("SELECT report_id FROM reports WHERE source = 'magyp_weekly' ORDER BY as_of DESC, fetched_at DESC LIMIT 1").first<Row>();
   const pace = new Map<string, { tons: number; period: string }>();
   if (mgRep) for (const m of (await db.prepare(`SELECT port, terminal, period, SUM(tons) AS tons FROM port_totals WHERE report_id = ? AND kind = 'loaded' ${inPorts} GROUP BY port, terminal, period`)
     .bind(mgRep.report_id, ...P).all<Row>()).results) pace.set(`${m.port} / ${m.terminal}`, { tons: m.tons, period: m.period });
