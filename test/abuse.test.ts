@@ -75,6 +75,39 @@ describe("abuse: public API", () => {
     expect(calls).toBeGreaterThan(first);
   });
 
+  it("ignores unused route query params in the cache key so they cannot bypass or wipe cached routes", async () => {
+    clearApiCache();
+    let calls = 0;
+    const db = new Proxy(env.DB, { get: (t, k) => (k === "prepare" ? (...a: [string]) => (calls++, t.prepare(...a)) : (t as any)[k]?.bind?.(t) ?? (t as any)[k]) });
+    const t0 = 2_000_000_000;
+    await handleApi(db, new URL("http://x/api/today"), t0);
+    await handleApi(db, new URL("http://x/api/river"), t0);
+    await handleApi(db, new URL("http://x/api/note"), t0);
+    await handleApi(db, new URL("http://x/api/health"), t0);
+    const warmed = calls;
+    expect(warmed).toBeGreaterThan(0);
+    for (let i = 0; i < 210; i++) {
+      await handleApi(db, new URL(`http://x/api/today?group_by=g${i}&source=s${i}`), t0 + 1000);
+      await handleApi(db, new URL(`http://x/api/river?group_by=g${i}&source=s${i}&all=1`), t0 + 1000);
+      await handleApi(db, new URL(`http://x/api/note?ports=P${i}&group_by=g${i}&source=s${i}&all=1`), t0 + 1000);
+      await handleApi(db, new URL(`http://x/api/health?ports=P${i}&group_by=g${i}&source=s${i}&all=1`), t0 + 1000);
+    }
+    expect(calls).toBe(warmed);
+    await handleApi(db, new URL("http://x/api/river"), t0 + 2000);
+    expect(calls).toBe(warmed);
+  });
+
+  it("ignores Object.prototype keys in /ingest?sources=", async () => {
+    const app = makeApp({ nabsa: ADAPTERS.nabsa });
+    const res = await app.fetch(
+      new Request("http://localhost/ingest?sources=toString,constructor,__proto__", { method: "POST", headers: { authorization: "Bearer test-ingest" } }),
+      { ...env, INGEST_TOKEN: "test-ingest" } as any,
+      {} as ExecutionContext,
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual([]);
+  });
+
   it("sends nosniff and a cache lifetime on JSON", async () => {
     const res = await get("/api/note");
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
