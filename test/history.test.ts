@@ -119,4 +119,16 @@ describe("history", () => {
     expect(c.waiting_vessels).toBe(0);
     expect(c.rows).toEqual([]);
   });
+
+  it("merges multi-terminal same-commodity positions by status precedence so berthed parcels sail regardless of row order", async () => {
+    await load();
+    const nesrin = (await env.DB.prepare("SELECT on_date, kind, terminal, tons FROM lineup_events WHERE vessel = 'NESRIN AKSOY' ORDER BY on_date, kind").all<any>()).results;
+    expect(nesrin.some((e) => e.on_date === "2026-12-01" && e.kind === "berthed")).toBe(false);
+
+    const [c228] = await derived("circ228_");
+    await store(env, ADAPTERS.nabsa, [c228.fetched], new Date("2026-12-09T22:00:00Z"));
+    await buildEvents(env.DB);
+    const jipro = (await env.DB.prepare("SELECT on_date, kind, terminal, tons FROM lineup_events WHERE vessel = 'JIPRO NEFTIS' AND on_date = '2026-12-09'").all<any>()).results;
+    expect(jipro).toEqual([{ on_date: "2026-12-09", kind: "sailed", terminal: "VICENTIN", tons: 20000 }]);
+  });
 });
