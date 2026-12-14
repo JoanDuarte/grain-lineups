@@ -1120,12 +1120,12 @@
    {
     "id": "F5",
     "key": "sailed_week",
-    "text": "Week of 07/12: 605,882 t sailed from SAN LORENZO + ROSARIO on 18 vessels (positions that left the line-up while alongside)."
+    "text": "Week of 07/12: 625,882 t sailed from SAN LORENZO + ROSARIO on 19 vessels (positions that left the line-up while alongside)."
    },
    {
     "id": "F6",
     "key": "sailed_previous_week",
-    "text": "Week of 30/11: 980,065 t sailed, so the week of 07/12 is down 38% on it."
+    "text": "Week of 30/11: 980,065 t sailed, so the week of 07/12 is down 36% on it."
    },
    {
     "id": "F7",
@@ -1145,12 +1145,12 @@
    {
     "id": "F10",
     "key": "sailed_commodity",
-    "text": "Week of 07/12: 40,000 t of sorghum sailed on 1 vessel."
+    "text": "Week of 07/12: 45,000 t of soybean oil sailed on 2 vessels."
    },
    {
     "id": "F11",
     "key": "top_shippers",
-    "text": "Week of 07/12, top shippers by tonnes sailed: BUNGE 109,200 t; LDC 91,205 t; CARGILL 73,200 t."
+    "text": "Week of 07/12, top shippers by tonnes sailed: LDC 111,205 t; BUNGE 109,200 t; CARGILL 73,200 t."
    },
    {
     "id": "F12",
@@ -1300,12 +1300,12 @@
    {
     "id": "F5",
     "key": "sailed_week",
-    "text": "Week of 07/12: 752,350 t sailed from SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA on 27 vessels (positions that left the line-up while alongside)."
+    "text": "Week of 07/12: 772,350 t sailed from SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA on 28 vessels (positions that left the line-up while alongside)."
    },
    {
     "id": "F6",
     "key": "sailed_previous_week",
-    "text": "Week of 30/11: 1,131,265 t sailed, so the week of 07/12 is down 33% on it."
+    "text": "Week of 30/11: 1,131,265 t sailed, so the week of 07/12 is down 32% on it."
    },
    {
     "id": "F7",
@@ -1325,12 +1325,12 @@
    {
     "id": "F10",
     "key": "sailed_commodity",
-    "text": "Week of 07/12: 40,000 t of sorghum sailed on 1 vessel."
+    "text": "Week of 07/12: 45,000 t of soybean oil sailed on 2 vessels."
    },
    {
     "id": "F11",
     "key": "top_shippers",
-    "text": "Week of 07/12, top shippers by tonnes sailed: BUNGE 109,200 t; LDC 91,205 t; CARGILL 73,200 t."
+    "text": "Week of 07/12, top shippers by tonnes sailed: LDC 111,205 t; BUNGE 109,200 t; CARGILL 73,200 t."
    },
    {
     "id": "F12",
@@ -1410,12 +1410,12 @@
    {
     "id": "F5",
     "key": "sailed_week",
-    "text": "Week of 07/12: 830,382 t sailed from SAN LORENZO + ROSARIO on 26 vessels (positions that left the line-up while alongside)."
+    "text": "Week of 07/12: 850,382 t sailed from SAN LORENZO + ROSARIO on 27 vessels (positions that left the line-up while alongside)."
    },
    {
     "id": "F6",
     "key": "sailed_previous_week",
-    "text": "Week of 30/11: 980,065 t sailed, so the week of 07/12 is down 15% on it."
+    "text": "Week of 30/11: 980,065 t sailed, so the week of 07/12 is down 13% on it."
    },
    {
     "id": "F7",
@@ -1435,12 +1435,12 @@
    {
     "id": "F10",
     "key": "sailed_commodity",
-    "text": "Week of 07/12: 40,000 t of sorghum sailed on 1 vessel."
+    "text": "Week of 07/12: 56,000 t of soybean oil sailed on 3 vessels."
    },
    {
     "id": "F11",
     "key": "top_shippers",
-    "text": "Week of 07/12, top shippers by tonnes sailed: BUNGE 189,700 t; CARGILL 119,200 t; LDC 109,205 t."
+    "text": "Week of 07/12, top shippers by tonnes sailed: BUNGE 189,700 t; LDC 129,205 t; CARGILL 119,200 t."
    },
    {
     "id": "F12",
@@ -1590,12 +1590,12 @@
    {
     "id": "F5",
     "key": "sailed_week",
-    "text": "Week of 07/12: 996,850 t sailed from SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA on 36 vessels (positions that left the line-up while alongside)."
+    "text": "Week of 07/12: 1,016,850 t sailed from SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA on 37 vessels (positions that left the line-up while alongside)."
    },
    {
     "id": "F6",
     "key": "sailed_previous_week",
-    "text": "Week of 30/11: 1,131,265 t sailed, so the week of 07/12 is down 12% on it."
+    "text": "Week of 30/11: 1,131,265 t sailed, so the week of 07/12 is down 10% on it."
    },
    {
     "id": "F7",
@@ -1615,12 +1615,12 @@
    {
     "id": "F10",
     "key": "sailed_commodity",
-    "text": "Week of 07/12: 40,000 t of sorghum sailed on 1 vessel."
+    "text": "Week of 07/12: 56,000 t of soybean oil sailed on 3 vessels."
    },
    {
     "id": "F11",
     "key": "top_shippers",
-    "text": "Week of 07/12, top shippers by tonnes sailed: BUNGE 189,700 t; CARGILL 119,200 t; LDC 109,205 t."
+    "text": "Week of 07/12, top shippers by tonnes sailed: BUNGE 189,700 t; LDC 129,205 t; CARGILL 119,200 t."
    },
    {
     "id": "F12",
@@ -1700,12 +1700,12 @@
    {
     "id": "F5",
     "key": "sailed_week",
-    "text": "Week of 07/12: 1,118,657 t sailed from SAN LORENZO + ROSARIO on 36 vessels (positions that left the line-up while alongside)."
+    "text": "Week of 07/12: 1,138,657 t sailed from SAN LORENZO + ROSARIO on 37 vessels (positions that left the line-up while alongside)."
    },
    {
     "id": "F6",
     "key": "sailed_previous_week",
-    "text": "Week of 30/11: 980,065 t sailed, so the week of 07/12 is up 14% on it."
+    "text": "Week of 30/11: 980,065 t sailed, so the week of 07/12 is up 16% on it."
    },
    {
     "id": "F7",
@@ -1725,12 +1725,12 @@
    {
     "id": "F10",
     "key": "sailed_commodity",
-    "text": "Week of 07/12: 65,500 t of soybean oil sailed on 4 vessels."
+    "text": "Week of 07/12: 85,500 t of soybean oil sailed on 5 vessels."
    },
    {
     "id": "F11",
     "key": "top_shippers",
-    "text": "Week of 07/12, top shippers by tonnes sailed: BUNGE 264,700 t; LDC 143,505 t; CARGILL 119,200 t."
+    "text": "Week of 07/12, top shippers by tonnes sailed: BUNGE 264,700 t; LDC 163,505 t; CARGILL 119,200 t."
    },
    {
     "id": "F12",
@@ -1880,12 +1880,12 @@
    {
     "id": "F5",
     "key": "sailed_week",
-    "text": "Week of 07/12: 1,367,458 t sailed from SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA on 48 vessels (positions that left the line-up while alongside)."
+    "text": "Week of 07/12: 1,387,458 t sailed from SAN LORENZO + ROSARIO + SAN NICOLAS + RAMALLO + LIMA + CAMPANA + ZARATE + PARANA GUAZU + BAHIA BLANCA + NECOCHEA on 49 vessels (positions that left the line-up while alongside)."
    },
    {
     "id": "F6",
     "key": "sailed_previous_week",
-    "text": "Week of 30/11: 1,131,265 t sailed, so the week of 07/12 is up 21% on it."
+    "text": "Week of 30/11: 1,131,265 t sailed, so the week of 07/12 is up 23% on it."
    },
    {
     "id": "F7",
@@ -1905,12 +1905,12 @@
    {
     "id": "F10",
     "key": "sailed_commodity",
-    "text": "Week of 07/12: 65,500 t of soybean oil sailed on 4 vessels."
+    "text": "Week of 07/12: 85,500 t of soybean oil sailed on 5 vessels."
    },
    {
     "id": "F11",
     "key": "top_shippers",
-    "text": "Week of 07/12, top shippers by tonnes sailed: BUNGE 280,100 t; LDC 143,505 t; CARGILL 119,200 t."
+    "text": "Week of 07/12, top shippers by tonnes sailed: BUNGE 280,100 t; LDC 163,505 t; CARGILL 119,200 t."
    },
    {
     "id": "F12",

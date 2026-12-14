@@ -53,6 +53,8 @@ const pickReport = (r: Row) => ({ report_id: r.report_id, source: r.source, as_o
 
 export type Position = { key: string; vessel: string; vessel_key: string; port: string; commodity: string; group: string; terminal: string | null; charterer: string | null; operation: string | null; tons: number; status: string; eta: string | null; eta_ref: string | null; etb: string | null; etf: string | null; destinations: string[] };
 
+const STATUS_RANK: Record<string, number> = { unknown: 0, expected: 1, arrived: 2, berthed: 3 };
+
 async function positions(db: D1Database, reportId: string): Promise<Map<string, Position>> {
   const rows = (await db.prepare("SELECT * FROM lineup_rows WHERE report_id = ? ORDER BY seq").bind(reportId).all()).results as Row[];
   const m = new Map<string, Position>();
@@ -63,6 +65,15 @@ async function positions(db: D1Database, reportId: string): Promise<Map<string, 
       p.tons += r.tons ?? 0;
       if (r.destination && !p.destinations.includes(r.destination)) p.destinations.push(r.destination);
       p.charterer ??= r.charterer;
+      if ((STATUS_RANK[r.status] ?? 0) > (STATUS_RANK[p.status] ?? 0)) {
+        p.status = r.status;
+        p.terminal = r.terminal;
+        p.operation = r.operation;
+        p.eta = r.eta;
+        p.eta_ref = r.eta_ref;
+        p.etb = r.etb;
+        p.etf = r.etf;
+      }
     } else {
       m.set(key, { key, vessel: r.vessel, vessel_key: r.vessel_key, port: r.port, commodity: r.commodity, group: r.commodity_group, terminal: r.terminal, charterer: r.charterer, operation: r.operation, tons: r.tons ?? 0, status: r.status, eta: r.eta, eta_ref: r.eta_ref, etb: r.etb, etf: r.etf, destinations: r.destination ? [r.destination] : [] });
     }
