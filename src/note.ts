@@ -1,5 +1,3 @@
-// Weekly note: the Worker builds a fact sheet from the data, a model writes the note citing [F#] after every number,
-// and a validator rejects the note if any number is not in the facts it cites. Nothing unverified is stored.
 import { createGateway, generateText, type LanguageModel } from "ai";
 import { latestReport } from "./queries.ts";
 import { congestion, weekStart, weeklyFlows } from "./history.ts";
@@ -7,7 +5,6 @@ import { GRAN_ROSARIO } from "./terminals.ts";
 import { agriSql, sha256 } from "./core.ts";
 
 type Row = Record<string, any>;
-/** `key` says what a fact is about ("arrived", "waiting", "sailed_week"…): the eval graders use it to find the sentence that reports each figure. The model never sees it. */
 export interface Fact { id: string; text: string; key?: string }
 export const DEFAULT_NOTE_MODEL = "anthropic/claude-sonnet-5.5";
 
@@ -15,7 +12,6 @@ const n = (x: number) => Math.round(x).toLocaleString("en-US");
 const dm = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 const label = (c: string) => c.replace(/_/g, " ");
 
-/** Everything the note may say, as numbered one-line facts. */
 export async function buildFacts(db: D1Database, ports = GRAN_ROSARIO): Promise<{ week_start: string; facts: Fact[] } | null> {
   const rep = await latestReport(db, "nabsa");
   if (!rep) return null;
@@ -34,7 +30,6 @@ export async function buildFacts(db: D1Database, ports = GRAN_ROSARIO): Promise<
     add("sailed_week", `Week of ${dm(wk)}: ${n(f.totals[wk])} t sailed from ${where} on ${f.vessels[wk]} vessel${f.vessels[wk] === 1 ? "" : "s"} (positions that left the line-up while alongside).`);
     const prev = f.weeks.at(-2);
     if (prev) {
-      // "up 14%" / "down 3%", and both weeks named: a signed "-3%" invites "down 3%", which is not the number in the fact.
       const pct = f.totals[prev] ? Math.round(((f.totals[wk] - f.totals[prev]) / f.totals[prev]) * 100) : null;
       const vs = pct === null ? `there is no comparison for the week of ${dm(wk)}` : `the week of ${dm(wk)} is ${pct ? `${pct > 0 ? "up" : "down"} ${Math.abs(pct)}% on it` : "level with it"}`;
       add("sailed_previous_week", `Week of ${dm(prev)}: ${n(f.totals[prev])} t sailed, so ${vs}.`);
@@ -43,7 +38,7 @@ export async function buildFacts(db: D1Database, ports = GRAN_ROSARIO): Promise<
     for (const r of f.rows.slice(0, 4)) if (r.latest_week) add("sailed_commodity", `Week of ${dm(wk)}: ${n(r.latest_week)} t of ${label(r.commodity)} sailed on ${r.vessels_latest_week} vessel${r.vessels_latest_week === 1 ? "" : "s"}.`);
     for (const key of ["charterer", "destination"] as const) {
       const g: Row = await weeklyFlows(db, { group_by: key, ports });
-      const top = g.rows.filter((r: Row) => r[key] !== "UNKNOWN" && r.latest_week > 0).slice(0, 3); // a shipper of an earlier week is not a top shipper of this one
+      const top = g.rows.filter((r: Row) => r[key] !== "UNKNOWN" && r.latest_week > 0).slice(0, 3);
       if (top.length) add(key === "charterer" ? "top_shippers" : "top_destinations", `Week of ${dm(wk)}, top ${key === "charterer" ? "shippers" : "destinations"} by tonnes sailed: ${top.map((r: Row) => `${r[key]} ${n(r.latest_week)} t`).join("; ")}.`);
     }
   }
@@ -62,8 +57,6 @@ export async function buildFacts(db: D1Database, ports = GRAN_ROSARIO): Promise<
   return { week_start: weekStart(rep.as_of), facts };
 }
 
-// A date stays whole ("30/11" does not vouch for 30 or 11; "04/12/2026" also gives "4/12"), and a minus counts
-// unless it is a hyphen after a word or number ("-11%" is not 11; "2026-12" is not -12).
 export const numbers = (s: string) =>
   (s.replace(/\u2212/g, "-").match(/\d+(?:\/\d+)+|(?:(?<!\w)-)?\d[\d,]*(?:\.\d+)?/g) ?? []).flatMap((x) => {
     if (!x.includes("/")) return [String(Number(x.replace(/,/g, "")))];
@@ -71,18 +64,10 @@ export const numbers = (s: string) =>
     return d.length === 3 ? [d.join("/"), d.slice(0, 2).join("/")] : [d.join("/")];
   });
 
-/**
- * The note cut into sentences, each with the facts it cites. Citations written after the end of a sentence
- * ("A. B. [F1][F2]") also cover the uncited sentences before them on that line, back to the previous cited
- * sentence: a bullet cited once at its end.
- */
 export function citedSentences(body: string): { text: string; cited: string[] }[] {
   const sentences: { text: string; line: number; closed: boolean; cited: string[] }[] = [];
   body.split(/\n+/).forEach((text, line) => {
-    // The full stop of an abbreviation does not end a sentence ("NABSA Circ. 230", "14% vs. the previous week").
     for (const p of text.split(/(?<=[.!?])(?<!\b(?:Circ|vs|approx)\.)\s+/i).map((s) => s.trim()).filter(Boolean)) {
-      // "… 196,000 t. [F2]": citations right after the full stop belong to the sentence before them. From the line
-      // above only when the line holds nothing else; "[F2] More text" on a new line cites its own sentence.
       const prev = sentences.at(-1);
       const group = prev && p.match(/^(\[F\d+\][\s,;]*)+/)?.[0];
       const lead = group && (prev.line === line || group.length === p.length) ? group : undefined;
@@ -101,10 +86,8 @@ export function citedSentences(body: string): { text: string; cited: string[] }[
   return sentences.map(({ text, cited }) => ({ text, cited }));
 }
 const own = (text: string) => [...text.matchAll(/\[(F\d+)\]/g)].map((m) => m[1]);
-/** The numbers a sentence states, citations left out. */
 export const stated = (text: string) => numbers(text.replace(/\[F\d+\]/g, ""));
 
-/** Every number in the note must appear in a fact cited in the same sentence. Returns the problems found. */
 export function validateNote(body: string, facts: Fact[]): string[] {
   const byId = new Map(facts.map((f) => [f.id, f]));
   const problems: string[] = [];
@@ -118,7 +101,6 @@ export function validateNote(body: string, facts: Fact[]): string[] {
   return problems;
 }
 
-// The eval (docs/evals.md) measures this prompt: a pull request that changes it runs the smoke eval.
 export const SYSTEM = `You write the weekly note of a grain freight and operations desk about the Argentine ports named in the facts.
 Use ONLY the facts given, and name ports and regions only as the facts name them.
 After every sentence that contains a number, cite the fact(s) it comes from as [F#]: the headline too, and each sentence of a bullet that has two.
@@ -130,7 +112,6 @@ export async function writeNote(model: LanguageModel, facts: Fact[]) {
   const sheet = facts.map((f) => `[${f.id}] ${f.text}`).join("\n");
   let feedback = "";
   const drafts: string[] = [];
-  // Tokens of every attempt, rejected drafts included: they are paid for too.
   const usage = { input_tokens: 0, output_tokens: 0 };
   for (let attempt = 1; attempt <= 2; attempt++) {
     const r = await generateText({ model, system: SYSTEM, prompt: `Facts:\n${sheet}${feedback}`, temperature: 0 });
@@ -141,7 +122,6 @@ export async function writeNote(model: LanguageModel, facts: Fact[]) {
     drafts.push(text);
     feedback = `\n\nYour previous draft was rejected:\n- ${problems.slice(0, 10).join("\n- ")}\nRewrite it so every number is copied from a cited fact.`;
   }
-  // The rejected drafts go to the caller (the cron logs them): without them a rejection cannot be explained afterwards.
   return { error: "the model could not produce a note whose numbers all match the cited facts", feedback, rejected_drafts: drafts, usage };
 }
 
@@ -154,7 +134,7 @@ export async function generateWeeklyNote(db: D1Database, opts: { apiKey?: string
   const factsJson = JSON.stringify(built.facts);
   const noteId = `${built.week_start}:${(await sha256(new TextEncoder().encode(factsJson))).slice(0, 12)}`;
   const existing = await db.prepare("SELECT note_id FROM weekly_notes WHERE note_id = ?").bind(noteId).first();
-  if (existing) return { note_id: noteId, status: "unchanged" }; // same facts, same note: no new model call
+  if (existing) return { note_id: noteId, status: "unchanged" };
   const out = await writeNote(model, built.facts);
   if ("error" in out) return out;
   await db.prepare("INSERT INTO weekly_notes (note_id, week_start, model, facts_json, body, created_at) VALUES (?,?,?,?,?,?)")
@@ -165,7 +145,6 @@ export async function generateWeeklyNote(db: D1Database, opts: { apiKey?: string
 export async function latestNote(db: D1Database) {
   const r = await db.prepare("SELECT * FROM weekly_notes ORDER BY created_at DESC LIMIT 1").first<Row>();
   if (!r) return null;
-  // The judge's verdict on this note (src/judge.ts), null until the cron has judged it.
   const judge = r.judge_verdict ? { model: r.judge_model, verdict: r.judge_verdict, explanation: r.judge_explanation, judged_at: r.judged_at } : null;
   return { note_id: r.note_id, week_start: r.week_start, model: r.model, created_at: r.created_at, body: r.body, facts: JSON.parse(r.facts_json) as Fact[], judge };
 }

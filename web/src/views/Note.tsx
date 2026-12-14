@@ -2,7 +2,6 @@ import { Fragment } from "react";
 import { dm } from "@/format";
 import { useApi } from "@/lib/use-api";
 
-/** Weekly note: every number cites a fact [F#]; hovering a citation shows the fact. */
 export function Note() {
   const { data: d, error, loading } = useApi("/api/note");
   if (error) return <p className="text-destructive">{error}</p>;

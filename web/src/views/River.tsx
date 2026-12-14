@@ -3,7 +3,6 @@ import { CargoBar } from "@/components/cargo";
 import { dm, t } from "@/format";
 import { useApi } from "@/lib/use-api";
 
-/** Terminals in river order (downstream), grouped by town. A schematic, not a map: no coordinates or km marks. */
 export function River({ ports }: { ports: string }) {
   const { data: d, error } = useApi(`/api/river?ports=${encodeURIComponent(ports)}`);
   if (error) return <p className="text-destructive">{error}</p>;

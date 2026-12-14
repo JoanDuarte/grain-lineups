@@ -1,5 +1,3 @@
-// Terminal registry: river order and town for the river view. Order is upstream to downstream, following the port
-// table BCR publishes (bcr.com.ar "Buques a la carga"), used here only as a reference for geography, not as data.
 /** NABSA files Timbúes and PGSM under San Lorenzo, and Arroyo Seco, Gral. Lagos and VGG under Rosario. */
 export const GRAN_ROSARIO = ["SAN LORENZO", "ROSARIO"];
 
@@ -19,7 +17,9 @@ export const TERMINALS: TerminalInfo[] = [
   ...T("ROSARIO", "Gral. Lagos – Arroyo Seco", [["LDC GENERAL LAGOS", "Louis Dreyfus"], ["LDC GENERAL LAGOS LIQUIDS", "Louis Dreyfus"], ["ADM ARROYO SECO", "ADM"]]),
 ];
 
+const UNKNOWN_TERMINAL_ORDER = 1000;
+const ROSARIO_UNKNOWN_OFFSET = 100;
 const index = new Map(TERMINALS.map((t, i) => [`${t.port}|${t.terminal}`, i]));
-/** Sort key along the river; unknown terminals go after the known ones of their port. */
-export const riverOrder = (port: string, terminal: string | null) => index.get(`${port}|${terminal}`) ?? 1000 + (port === "ROSARIO" ? 100 : 0);
+export const riverOrder = (port: string, terminal: string | null) =>
+  index.get(`${port}|${terminal}`) ?? UNKNOWN_TERMINAL_ORDER + (port === "ROSARIO" ? ROSARIO_UNKNOWN_OFFSET : 0);
 export const terminalInfo = (port: string, terminal: string | null): TerminalInfo => TERMINALS[index.get(`${port}|${terminal}`) ?? -1] ?? { port, terminal: terminal ?? "?", town: port };

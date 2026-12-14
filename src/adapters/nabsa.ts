@@ -1,14 +1,12 @@
-// NABSA daily vessel line-up (PDF exported from Excel). The site keeps the latest ("update") plus four prior
-// editions; fetching all five backfills history and is idempotent thanks to the sha256 check in ingest.
 import { getDocumentProxy } from "unpdf";
 import { type Adapter, type Fetched, type LineupRow, type ParsedReport, type Status, clean, country as place, etaRef, getBytes, monthNumber, normPort, parseDayMonth } from "../core.ts";
 
 const BASE = "https://www.nabsa.com.ar/assets/";
-export const NABSA_FILES = ["vessel_update", "vessel_prior1", "vessel_prior2", "vessel_prior3", "vessel_prior4"];
+const CURRENT_EDITION_FILE = "vessel_update";
+export const NABSA_FILES = [CURRENT_EDITION_FILE, "vessel_prior1", "vessel_prior2", "vessel_prior3", "vessel_prior4"];
 
 type Item = { x: number; w: number; y: number; s: string };
 
-/** Group text items into visual lines, top to bottom, across pages. */
 async function pdfLines(bytes: Uint8Array): Promise<Item[][]> {
   const pdf = await getDocumentProxy(new Uint8Array(bytes)); // pdf.js detaches the buffer; keep the caller's copy
   const out: Item[][] = [];
@@ -56,7 +54,6 @@ export async function parseNabsaPdf(bytes: Uint8Array): Promise<ParsedReport> {
   if (!header) throw new Error("NABSA: header row not found");
   const hx = (name: string) => { const h = header.find((i) => i.s === name); if (!h) throw new Error(`NABSA: column ${name} missing`); return h.x; };
   const terminalX = hx("Terminal"), vesselX = hx("Vessel");
-  // Columns after "Ops" are placed by x position (cells can be empty or wrap onto the next line).
   const TAIL = [["tons", hx("Tons")], ["commodity_raw", hx("Commodity")], ["destination", hx("Destination")], ["origin", hx("Origin")], ["charterer", hx("Charterer")]] as const;
   type TailKey = (typeof TAIL)[number][0];
   const tailCells = (items: Item[]) => {
@@ -71,7 +68,6 @@ export async function parseNabsaPdf(bytes: Uint8Array): Promise<ParsedReport> {
         const cut = ((TAIL[i + 1][1] - it.x) / it.w) * it.s.length - (it.s.length - text.length);
         const spaces = [...text.matchAll(/ /g)].map((m) => m.index!);
         const at = spaces.reduce((a, b) => (Math.abs(b - cut) < Math.abs(a - cut) ? b : a));
-        // Only split if the next word really starts in the next column; otherwise it is just a long value.
         const charW = it.w / it.s.length, offset = it.s.length - text.length;
         if (it.x + (offset + at + 1) * charW < TAIL[i + 1][1] - 3 * charW) break;
         out[TAIL[i][0]] = text.slice(0, at).trim();
@@ -83,13 +79,14 @@ export async function parseNabsaPdf(bytes: Uint8Array): Promise<ParsedReport> {
     return out;
   };
 
+  const isWrappedContinuationLine = (line: Item[]) => line[0].x > vesselX + 40 && line.every((i) => i.x >= TAIL[0][1] - 10);
+  const isNonRowLine = (line: Item[]) => line[0].x >= terminalX - 10 || line.length < 3;
+
   const rows: LineupRow[] = [];
   let last: LineupRow | null = null;
   for (const line of lines) {
     if (line === header || line.length === 0) continue;
-    const first = line[0];
-    // Wrapped cell (long destination): the rest of the previous row continues on the next visual line.
-    if (last && first.x > vesselX + 40 && line.every((i) => i.x >= TAIL[0][1] - 10)) {
+    if (last && isWrappedContinuationLine(line)) {
       const more = tailCells(line);
       for (const [k, v] of Object.entries(more) as [TailKey, string][]) {
         if (k === "tons" || k === "commodity_raw") continue;
@@ -98,7 +95,7 @@ export async function parseNabsaPdf(bytes: Uint8Array): Promise<ParsedReport> {
       continue;
     }
     last = null;
-    if (first.x >= terminalX - 10 || line.length < 3) continue; // titles, notes, footer
+    if (isNonRowLine(line)) continue;
     const [portCell, terminalCell, vesselCell, ...rest] = line;
     if (/^NIL$/i.test(vesselCell.s)) continue;
     const timingCells: string[] = [];
@@ -136,9 +133,7 @@ export const nabsa: Adapter = {
       try {
         out.push({ file, reports: [await parseNabsaPdf(got.bytes)] });
       } catch (e) {
-        // A broken file must not stop the others. Only the current edition is reported (the page warns); a broken
-        // prior edition is history we already have or cannot get, so it is just logged.
-        if (name === NABSA_FILES[0]) out.push({ file, reports: [], error: `unreadable PDF: ${String(e).slice(0, 200)}` });
+        if (name === CURRENT_EDITION_FILE) out.push({ file, reports: [], error: `unreadable PDF: ${String(e).slice(0, 200)}` });
         else console.error(`NABSA ${name}: ${e}`);
       }
     }

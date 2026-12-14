@@ -1,5 +1,3 @@
-// Port-agnostic schema and normalisation. Adapters produce these shapes; nothing here knows about a specific source.
-
 export type Status = "expected" | "arrived" | "berthed" | "unknown";
 
 export interface LineupRow {
@@ -33,7 +31,6 @@ export interface PortTotal {
   vessels?: number | null;
 }
 
-/** One published report version, parsed. `file` points at the raw file it came from. */
 export interface ParsedReport {
   source: string;
   as_of: string;
@@ -52,7 +49,6 @@ export interface RawFile {
 export interface Fetched {
   file: RawFile;
   reports: ParsedReport[];
-  /** Set (with no reports) when the file was downloaded but could not be parsed; store() records it as rejected. */
   error?: string;
 }
 
@@ -61,12 +57,9 @@ export type FetchFn = (url: string) => Promise<Response>;
 export interface Adapter {
   id: string;
   channel: string;
-  /** May we republish the original file? Only derived rows are exposed when false. */
   redistributeRaw: boolean;
   fetch(fetchFn: FetchFn, now: Date): Promise<Fetched[]>;
 }
-
-// ---------- normalisation ----------
 
 export const clean = (s: unknown): string | null => {
   if (s === null || s === undefined) return null;
@@ -76,15 +69,12 @@ export const clean = (s: unknown): string | null => {
 };
 
 const COUNTRY_ALIASES: Record<string, string> = { UK: "UNITED KINGDOM", USA: "UNITED STATES", "U.S.A.": "UNITED STATES", KSA: "SAUDI ARABIA", UAE: "UNITED ARAB EMIRATES" };
-/** Destination / origin country. */
 export const country = (s: unknown) => { const c = clean(s); return c ? COUNTRY_ALIASES[c] ?? c : null; };
 
 export const vesselKey = (name: string) => name.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
-/** Single source of truth for agricultural commodity SQL predicates across queries, history, API and note facts. */
 export const agriSql = (alias = "") => `${alias}commodity_group IN ('grain','oilseed_product','other_agri')`;
 
-/** Deduplicate vessel display names by canonical `vessel_key`, never raw `vessel` spellings. */
 export function distinctVesselNames(rows: { vessel: string; vessel_key?: string | null }[]): string[] {
   const seen = new Map<string, string>();
   for (const r of rows) {
@@ -94,7 +84,6 @@ export function distinctVesselNames(rows: { vessel: string; vessel_key?: string 
   return [...seen.values()];
 }
 
-/** Count distinct vessels by canonical `vessel_key` (never cargo rows or raw `vessel` spellings). */
 export const countVessels = (rows: { vessel?: string; vessel_key?: string | null }[]) =>
   new Set(rows.map((r) => r.vessel_key || vesselKey(r.vessel ?? ""))).size;
 
@@ -115,8 +104,6 @@ export function normPort(raw: string): { port: string; country: string } {
   return { port, country: UY_PORTS.has(port) || /R\.O\.U/.test(p) ? "UY" : "AR" };
 }
 
-// Canonical terminal names per port. Agencies spell the same berth differently ("RENOVA NORTH" / "RENOVA-NORTH",
-// "DREYFUS TIMBUES" / "LDC TIMBUES", "BERTH 6" / "PIER 6 - QQN TERMINAL"). First match wins; the raw name is kept.
 const TERMINALS: Record<string, [RegExp, string][]> = {
   "SAN LORENZO": [
     [/RENOVA.?NORTH/, "RENOVA NORTH"], [/RENOVA.?SOUTH/, "RENOVA SOUTH"],
@@ -159,9 +146,7 @@ export function normTerminal(port: string, raw: string | null): string | null {
 }
 
 type Group = "grain" | "oilseed_product" | "other_agri" | "non_agri" | "unknown";
-// Ordered: first regex that matches wins. Keep raw text alongside the code.
 const COMMODITIES: [RegExp, string, Group][] = [
-  // Specific oilseed products first.
   [/HULL|^SHP$|CASCO/, "soy_hulls", "oilseed_product"],
   [/SUN ?FLOWER (MEAL|PELLET)|^SFMP?$|PELLETS DE GIRASOL/, "sunflower_meal", "oilseed_product"],
   [/SUN ?FLOWER( OIL)?|^SFO$|GIRASOL/, "sunflower_oil", "oilseed_product"],
@@ -170,9 +155,7 @@ const COMMODITIES: [RegExp, string, Group][] = [
   [/^SOYA? ?BEANS?$|^SOYBEANS?$|^SOJA$|^SBS?$/, "soybeans", "grain"],
   [/RAPE ?SEED MEAL|CANOLA MEAL/, "rapeseed_meal", "oilseed_product"],
   [/CAMEL/, "camelina", "other_agri"],
-  // Non-agri before generic product words, so CRUDE OIL / STEEL COILS do not land in veg oils.
   [/FERTILI|UREA|PHOSPHATE|SALT|IRON ORE|STEEL|COILS?\b|PIPE|PULP|LOGS|WOOD|CAUSTIC|PETROL|GASOIL|COKE|CEMENT|CLINKER|COAL|SULF?PH?URIC ACID|IRON|SLAB|PROPANE|BUTANE|OCTENE|HEXENE|PYGAS|NAPHTHA|BARIT|DOLOMITE|CONTAINER|VEHICLE|PROJECT|GENERAL CARGO|SULPHUR|SULFUR|AMSUL|^MAP$|^DAP$|CHEMICAL|LIMESTONE|GASOLINE|METHANOL|LPG|NAPHTA|CRUDE|DIESEL/, "non_agri", "non_agri"],
-  // Product words before bare grain names, so CORN OIL / WHEAT PELLETS are not counted as grain.
   [/\bOIL\b|ACEITE|TALLOW|LECITHIN|GLYCERIN|BIODIESEL/, "other_veg_oil", "other_agri"],
   [/SUBPROD|BY-?PRODUCT|PELLETS?|GLUTEN|BRAN\b|AFRECHO|FLOUR|HARINA|EXPELLER|\bMEAL\b|POLARDO/, "byproducts", "oilseed_product"],
   [/WHEAT|TRIGO|^WHT$/, "wheat", "grain"],
@@ -186,7 +169,6 @@ const COMMODITIES: [RegExp, string, Group][] = [
 ];
 const CODES = new Set([...COMMODITIES.map((c) => c[1]), "other"]);
 
-/** Accept either a canonical code ("soybean_oil") or any raw spelling ("SBO", "harina de soja"). */
 export const commodityCode = (q: string) => (CODES.has(q.toLowerCase()) ? q.toLowerCase() : normCommodity(q).commodity);
 
 export function normCommodity(raw: string | null): { commodity: string; group: Group } {
@@ -195,7 +177,6 @@ export function normCommodity(raw: string | null): { commodity: string; group: G
   return { commodity: "other", group: "unknown" };
 }
 
-/** Which event an ETA refers to. Agencies mix pilot station (Recalada), roads, berth/port and "ready". */
 export function etaRef(text: string | null): "recalada" | "roads" | "ready" | "port" | null {
   if (!text) return null;
   const u = text.toUpperCase();
@@ -210,7 +191,6 @@ export const monthNumber = (name: string) => MONTHS[name.toLowerCase()];
 
 const iso = (y: number, m: number, d: number) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
-/** "dd/mm" or "dd/mm/yyyy". Year-less dates take the year that puts them closest to the report date. */
 export function parseDayMonth(text: string | null, asOf: string): string | null {
   const m = text?.match(/(\d{1,2})[/.](\d{1,2})(?:[/.](\d{4}|\d{2}))?/);
   if (!m) return null;
@@ -226,8 +206,9 @@ export function parseDayMonth(text: string | null, asOf: string): string | null 
   return best;
 }
 
-/** Excel serial date (1900 system) to YYYY-MM-DD. */
-export const excelDate = (serial: number) => new Date(Math.round((serial - 25569) * 86400000)).toISOString().slice(0, 10);
+const EXCEL_1900_EPOCH_OFFSET_DAYS = 25569;
+const MS_PER_DAY = 86_400_000;
+export const excelDate = (serial: number) => new Date(Math.round((serial - EXCEL_1900_EPOCH_OFFSET_DAYS) * MS_PER_DAY)).toISOString().slice(0, 10);
 
 export async function sha256(bytes: Uint8Array): Promise<string> {
   const h = await crypto.subtle.digest("SHA-256", bytes);

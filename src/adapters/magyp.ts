@@ -1,6 +1,3 @@
-// MAGyP (Subsecretaría de Mercados Agropecuarios) line-up publications. Government data compiled from shipping agencies.
-//  - "Buques anunciados, próximos 15 días": per-vessel list + per-port totals  -> source "magyp"
-//  - "Buques anunciados y cargados": weekly per-terminal aggregates, no vessels  -> source "magyp_weekly" (port_totals only)
 import * as XLSX from "xlsx";
 import { type Adapter, type Fetched, type LineupRow, type ParsedReport, type PortTotal, clean, country as place, getBytes, monthNumber, normPort } from "../core.ts";
 
@@ -41,7 +38,7 @@ export function parseNext15(bytes: Uint8Array, asOf: string): ParsedReport {
           country, port, terminal: clean(r[col("Terminal")]), vessel: vessel.toUpperCase(),
           commodity_raw: str(r[col("Cargo")]).toUpperCase(), operation: "load",
           tons: typeof r[col("Tons")] === "number" ? (r[col("Tons")] as number) : null,
-          status: "expected", eta: null, etb: null, etf: null, // the list is "to load within 15 days"; no per-vessel ETA
+          status: "expected", eta: null, etb: null, etf: null,
           destination: place(r[col("Destination")]), origin: place(r[col("Origin")]), charterer: clean(r[col("Charterer")]),
           timing_raw: null,
         });
@@ -70,7 +67,6 @@ export function parseNext15(bytes: Uint8Array, asOf: string): ParsedReport {
   return { source: "magyp", as_of: asOf, label: "Próximos 15 días", rows, totals };
 }
 
-/** Σ|vessel tons − published total| ÷ Σ published total, over the port × commodity cells the totals sheet has. */
 export function next15Mismatch(rows: LineupRow[], totals: PortTotal[]) {
   const fold = (c: string) => (c.startsWith("SUBPROD") ? "SUBPROD" : c);
   const want = new Map<string, number>(), got = new Map<string, number>();

@@ -1,8 +1,3 @@
-// Builds evals/golden.json: the expected answer of every eval case, worked out from the parsed NABSA rows in
-// fixtures/derived/ and nothing else. It does not go through D1, src/queries.ts, src/history.ts or src/note.ts, so a
-// counting error in those shows up as a difference (test/eval.test.ts compares them). It does reuse two normalisers from
-// src/core.ts: vesselKey (one vessel, one key) and normCommodity (which cargoes are grains and oilseed products).
-// Run: node scripts/build-golden.ts          (rewrites the file; commit the result)
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { normCommodity, vesselKey } from "../src/core.ts";
 
@@ -10,15 +5,12 @@ type Raw = { port: string; terminal: string | null; vessel: string; commodity_ra
 type Row = Raw & { key: string; commodity: string; agri: boolean };
 type Edition = { as_of: string; label: string; rows: Row[] };
 
-/** The three views of each circular. "upriver" is the note production writes. */
 export const ZONES: Record<string, string[]> = {
   upriver: ["SAN LORENZO", "ROSARIO"],
   south: ["BAHIA BLANCA", "NECOCHEA"],
   argentina: ["SAN LORENZO", "ROSARIO", "SAN NICOLAS", "RAMALLO", "LIMA", "CAMPANA", "ZARATE", "PARANA GUAZU", "BAHIA BLANCA", "NECOCHEA"],
 };
-// One of each kind, for the smoke eval of a pull request.
 const SMOKE = ["c223-upriver", "c226-upriver", "c228-upriver", "c229-south", "c230-upriver"];
-// The five Joan checks by hand against the circulars (docs/evals.md).
 const HAND_CHECK = ["c223-upriver", "c227-south", "c228-upriver", "c229-argentina", "c230-upriver"];
 const AGRI = new Set(["grain", "oilseed_product", "other_agri"]);
 
@@ -36,7 +28,6 @@ const sum = (xs: { tons: number | null }[]) => Math.round(xs.reduce((s, x) => s 
 const uniq = <T,>(xs: T[]) => [...new Set(xs)];
 const names = (xs: Row[]) => uniq(xs.map((r) => r.vessel)).sort();
 
-/** One vessel loading one cargo at one port. */
 type Position = { key: string; vessel: string; port: string; commodity: string; charterer: string | null; tons: number; status: string };
 function positions(ed: Edition, ports: string[]) {
   const m = new Map<string, Position>();
@@ -56,7 +47,6 @@ function expected(n: number, ports: string[]) {
   const arrived = by("arrived"), alongside = by("berthed"), exp = by("expected");
   const anyOp = ed.rows.filter((r) => ports.includes(r.port) && r.agri && r.status === "berthed");
 
-  // Sailed: a position alongside in one edition and gone from the next, dated by the edition that no longer lists it.
   const sailed: (Position & { on: string })[] = [];
   for (let i = 1; i <= n; i++) {
     const before = positions(editions[i - 1], ports), after = positions(editions[i], ports);
@@ -64,8 +54,7 @@ function expected(n: number, ports: string[]) {
   }
   const week = monday(ed.as_of), previous = monday(new Date(Date.parse(week) - 7 * 86400000).toISOString().slice(0, 10));
   const inWeek = (w: string) => sailed.filter((s) => monday(s.on) === w);
-  // A week has a figure only if some edition after the first falls in it: the first stored edition has nothing to compare with.
-  const covered = (w: string) => editions.slice(1, n + 1).some((e) => monday(e.as_of) === w);
+  const hasComparableEditionInWeek = (w: string) => editions.slice(1, n + 1).some((e) => monday(e.as_of) === w);
   const now = inWeek(week), prev = inWeek(previous);
   const group = (xs: typeof sailed, f: (s: Position) => string | null) => {
     const m = new Map<string, { tons: number; vessels: Set<string> }>();
@@ -78,13 +67,11 @@ function expected(n: number, ports: string[]) {
 
   const out = {
     arrived, alongside, expected: exp,
-    // The same vessels as "arrived": at the roads, not yet alongside.
     waiting: { vessels: arrived.vessels, rows: arrived.rows },
-    // What a filter without "loading only" would count alongside (a vessel discharging wheat is not part of the export line-up).
     alongside_any_operation: { vessels: uniq(anyOp.map((r) => r.key)).length, tons: sum(anyOp) },
-    sailed_week: covered(week) ? { week_start: week, tons: sum(now), vessels: uniq(now.map((s) => s.key)).length, positions: now.length,
+    sailed_week: hasComparableEditionInWeek(week) ? { week_start: week, tons: sum(now), vessels: uniq(now.map((s) => s.key)).length, positions: now.length,
       list: now.map((s) => ({ vessel: s.vessel, port: s.port, commodity: s.commodity, tons: Math.round(s.tons), charterer: s.charterer, gone_by: s.on })) } : null,
-    sailed_previous_week: covered(previous) ? { week_start: previous, tons: sum(prev), vs_previous_pct: sum(prev) ? Math.round(((sum(now) - sum(prev)) / sum(prev)) * 100) : null } : null,
+    sailed_previous_week: hasComparableEditionInWeek(previous) ? { week_start: previous, tons: sum(prev), vs_previous_pct: sum(prev) ? Math.round(((sum(now) - sum(prev)) / sum(prev)) * 100) : null } : null,
     top_commodities: group(now, (s) => s.commodity).slice(0, 4),
     top_shippers: group(now, (s) => s.charterer).slice(0, 3).map(({ name, tons }) => ({ name, tons })),
   };
@@ -113,8 +100,6 @@ const cases = editions.flatMap((ed, n) => Object.entries(ZONES).map(([zone, port
 if (import.meta.main) {
   writeFileSync(new URL("../evals/golden.json", import.meta.url), JSON.stringify({
     about: "Expected answers of the weekly-note eval, computed from fixtures/derived by scripts/build-golden.ts. Do not edit by hand.",
-    // The one thing this script shares with the app is the cargo classifier (src/core.ts normCommodity). A cargo it does
-    // not know is in neither count, so it is listed here: a new entry shows in the diff and is a cargo to classify.
     unclassified_loading_cargo: editions.flatMap((ed) => ed.rows.filter((r) => r.unclassified && r.operation === "load")
       .map((r) => ({ circular: ed.label, port: r.port, vessel: r.vessel, commodity_raw: r.commodity_raw, tons: r.tons }))),
     cases,

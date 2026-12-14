@@ -16,22 +16,14 @@ const fail = (status: number, error: string) => Response.json({ error }, { statu
 
 type AppEnv = Env & AuthEnv & { ASSETS?: Fetcher; API_LIMITER?: RateLimit; MCP_LIMITER?: RateLimit };
 
-/** Per-IP limit (wrangler.jsonc "ratelimits"). No binding: no limit. */
 async function limited(req: Request, limiter: RateLimit | undefined) {
   if (!limiter) return false;
   return !(await limiter.limit({ key: req.headers.get("cf-connecting-ip") ?? "unknown" })).success;
 }
 const tooMany = () => Response.json({ error: "too many requests" }, { status: 429, headers: { "retry-after": "60" } });
 
-/**
- * The app Worker. `registry` is the set of adapters it may run: the deployed app gets NABSA and MAGyP only (the default
- * export below), so Williams code is never in its bundle; `src/local.ts` passes all adapters for local dev.
- * The web app (web/, built to web/dist) is served by Workers static assets; these paths reach the Worker first.
- */
 export function makeApp(registry: Record<string, Adapter>) {
-  // "nabsa,magyp" -> adapters. Unknown ids are ignored (the list comes from a var or a token-protected request).
   const adapters = (ids: string) => ids.split(",").map((s) => s.trim()).filter((id) => id in registry).map((id) => registry[id]);
-  // /mcp behind OAuth: the provider checks the token, then this handler gets the role the IdP gave (src/auth.ts).
   const mcp: ExportedHandler<AppEnv> = {
     fetch(req, env, ctx) {
       const role = ((ctx as ExecutionContext & { props?: AuthProps }).props)?.role;
@@ -51,11 +43,9 @@ export function makeApp(registry: Record<string, Adapter>) {
       headers.set("x-request-id", reqId);
       res = await route(new Request(req, { headers }), env, ctx, mcp);
     } catch (e) {
-      // Never show stack traces, SQL or paths to the client; the detail goes to the Worker logs.
       log({ event: "exception", req_id: reqId, route: path, error: String(e instanceof Error ? e.stack ?? e.message : e) });
       res = fail(500, "internal error");
     }
-    // Path only: query strings carry OAuth codes and state on /authorize and /callback. Static files are not logged.
     if (path.startsWith("/api/") || path === "/mcp" || path === "/ingest" || AUTH_PATHS.includes(path) || path.startsWith("/.well-known/") || res.status >= 500) {
       log({ event: "request", req_id: reqId, method: req.method, route: path, status: res.status, ms: Date.now() - t0, outcome: outcome(res.status) });
     }
@@ -72,11 +62,9 @@ export function makeApp(registry: Record<string, Adapter>) {
   async function route(req: Request, env: AppEnv, ctx: ExecutionContext, mcp: ExportedHandler<AppEnv>): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === "/mcp" || AUTH_PATHS.includes(url.pathname) || url.pathname.startsWith("/.well-known/oauth-")) {
-      // Before the provider: failed tokens and open client registration (a KV write) count against the limit too.
       if (await limited(req, env.MCP_LIMITER)) return tooMany();
       return oauthProvider(url.origin, mcp).fetch(req, env, ctx);
     }
-    // Local backfill with a static token (localhost only; in production a Lineups.Admin user runs run_ingest over MCP).
     if (req.method === "POST" && isLoopback(url) && (await bearer(req, env.INGEST_TOKEN))) {
       clearApiCache();
       if (url.pathname === "/ingest") {

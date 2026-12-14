@@ -1,5 +1,3 @@
-// node --test scripts/invariants.check.mjs (part of `npm run check`). Not *.test.*: vitest runs inside workerd.
-// Structural checks that turn repeated repo mistakes and policy rules into automated failures naming the fix.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -11,7 +9,6 @@ import { currentApiState, startApiRequest } from "../web/src/lib/use-api.ts";
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ALLOWED_DEPLOY_SOURCES = new Set(["nabsa", "magyp"]);
 
-/** Strip // and /* *\/ comments (preserving strings) and trailing commas so Wrangler JSONC parses cleanly. */
 export function parseJsonc(raw) {
   const noComments = raw.replace(/"(?:\\.|[^"\\])*"|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m) => (m[0] === '"' ? m : ""));
   const noTrailing = noComments.replace(/"(?:\\.|[^"\\])*"|,\s*([}\]])/g, (m, close) => (m[0] === '"' ? m : close));
@@ -43,7 +40,6 @@ function resolveRelativeImport(root, fromRel, spec) {
   return base;
 }
 
-/** Walk static and dynamic relative imports from an entrypoint; returns reachable repo-relative paths. */
 export function reachableImports(root, entryRel) {
   const seen = new Set();
   const stack = [entryRel.replace(/^\.\//, "")];
@@ -63,7 +59,6 @@ export function reachableImports(root, entryRel) {
   return seen;
 }
 
-/** Check Wrangler deploy configs for source isolation, private cron settings, and named cron weekdays. */
 export function checkWranglerConfigs(root) {
   const errors = [];
   const appPath = path.join(root, "wrangler.jsonc");
@@ -115,7 +110,6 @@ export function checkWranglerConfigs(root) {
   return errors;
 }
 
-/** Check deployed Worker entrypoints never reach Williams/ANTARES, src/adapters/index.ts, src/local.ts, or BCR. */
 export function checkDeployBoundaries(root) {
   const errors = [];
   const entries = [];
@@ -134,7 +128,6 @@ export function checkDeployBoundaries(root) {
       }
     }
   }
-  // Never add a BCR adapter anywhere under src/adapters/.
   for (const file of walkFiles(path.join(root, "src/adapters"), [".ts", ".js", ".mjs"])) {
     const rel = path.relative(root, file).replace(/\\/g, "/");
     if (/(?:^|\/|[_-])bcr(?:[_.-]|$)/i.test(rel)) {
@@ -144,7 +137,6 @@ export function checkDeployBoundaries(root) {
   return errors;
 }
 
-/** Check non-redistributable NABSA/Williams adapter flags stay redistributeRaw: false. */
 export function checkAdapterRedistribution(root) {
   const errors = [];
   for (const name of ["nabsa.ts", "williams.ts"]) {
@@ -159,7 +151,6 @@ export function checkAdapterRedistribution(root) {
   return errors;
 }
 
-/** Check git-tracked paths contain no raw files or Williams/ANTARES derived snapshots. */
 export function checkTrackedFixtures(trackedPaths) {
   const errors = [];
   for (const p of trackedPaths) {
@@ -170,7 +161,6 @@ export function checkTrackedFixtures(trackedPaths) {
   return errors;
 }
 
-/** Check stored report versions (reports, lineup_rows, port_totals) are never updated, deleted, or replaced in src/. */
 export function checkReportImmutability(root) {
   const errors = [];
   const re = /\b(?:UPDATE(?:\s+OR\s+\w+)?|DELETE\s+FROM|INSERT\s+OR\s+REPLACE\s+INTO|REPLACE\s+INTO)\s+(?:reports|lineup_rows|port_totals)\b/i;
@@ -185,7 +175,6 @@ export function checkReportImmutability(root) {
   return errors;
 }
 
-/** Check GitHub Actions workflows never deploy or mutate production secrets/storage. */
 export function checkWorkflowDeploys(root) {
   const errors = [];
   const re = /\b(?:wrangler\s+(?:deploy|publish|secret|rollback|delete)\b|wrangler\s+d1\b[^\n]*--remote\b|npm\s+run\s+(?:deploy|cron:deploy)\b)/i;
@@ -201,7 +190,6 @@ export function checkWorkflowDeploys(root) {
   return errors;
 }
 
-/** Check .claude/skills symlink resolves to .agents/skills so Claude Code loads project skills. */
 export function checkSkillsSymlink(root) {
   const errors = [];
   const link = path.join(root, ".claude/skills");
@@ -215,7 +203,6 @@ export function checkSkillsSymlink(root) {
   return errors;
 }
 
-/** Check web/src/ reads /api/* only through useApi() in web/src/lib/use-api.ts. */
 export function checkWebApiUsage(root) {
   const errors = [];
   for (const file of walkFiles(path.join(root, "web/src"), [".ts", ".tsx"])) {
@@ -252,7 +239,6 @@ function markdownAnchors(file) {
   return anchors;
 }
 
-/** Check relative markdown links and #anchors across repo-owned docs resolve to real files and headings. */
 export function checkMarkdownLinks(root) {
   const errors = [];
   const docFiles = [
@@ -289,7 +275,6 @@ export function checkMarkdownLinks(root) {
   return errors;
 }
 
-/** Check docs/engineering.md MCP tools table matches the non-admin tools registered in src/mcp.ts. */
 export function checkMcpToolsDocs(root) {
   const mcpFile = path.join(root, "src/mcp.ts");
   const docFile = path.join(root, "docs/engineering.md");
@@ -305,6 +290,35 @@ export function checkMcpToolsDocs(root) {
   }
   for (const t of docTools) {
     if (!codeTools.includes(t)) errors.push(`docs/engineering.md#mcp-tools lists "${t}", which is not registered as a read tool in src/mcp.ts.`);
+  }
+  return errors;
+}
+
+const FORBIDDEN_LOG_KEYS = /\b(?:headers|authorization|token|secret|client_secret|password|cookie|query|search|args|arguments|ip|cf_connecting_ip)\s*:/i;
+const FORBIDDEN_LOG_EXPRS = /\b(?:req\.url|request\.url|url\.search|url\.href|req\.headers|request\.headers)\b/;
+
+export function checkLogSource(rel, source) {
+  const errors = [];
+  const code = stripJsComments(source);
+  for (const m of code.matchAll(/\blog\s*\(\s*\{([\s\S]*?)\}\s*\)/g)) {
+    const body = m[1];
+    const keyMatch = body.match(FORBIDDEN_LOG_KEYS);
+    if (keyMatch) {
+      errors.push(`${rel} passes sensitive field (${keyMatch[0].replace(/:$/, "")}) to log(); omit secrets, tokens, headers, IPs, query strings, and tool arguments.`);
+    }
+    const exprMatch = body.match(FORBIDDEN_LOG_EXPRS);
+    if (exprMatch) {
+      errors.push(`${rel} logs raw request/URL data (${exprMatch[0]}); log only pathname/route so OAuth codes, tokens, and query strings stay out of Workers Logs.`);
+    }
+  }
+  return errors;
+}
+
+export function checkLogFieldSafety(root) {
+  const errors = [];
+  for (const file of walkFiles(path.join(root, "src"), [".ts", ".js", ".mjs"])) {
+    const rel = path.relative(root, file).replace(/\\/g, "/");
+    errors.push(...checkLogSource(rel, readFileSync(file, "utf8")));
   }
   return errors;
 }
@@ -340,11 +354,9 @@ if (import.meta.main !== false) {
 
   test("web/src/ reads /api/* only through useApi(), which clears stale data and ignores aborted responses", async () => {
     assert.deepEqual(checkWebApiUsage(REPO_ROOT), []);
-    // Synchronous clear on path change (prevents rendering old grouping rows under a new key, d3bdf98).
     const stale = currentApiState({ path: "/api/week?group_by=terminal", data: { rows: [1] }, error: null }, "/api/week?group_by=commodity");
     assert.deepEqual(stale, { data: null, error: null, loading: true });
 
-    // Out-of-order response after switching params is aborted and ignored (066b0de, App.tsx, River.tsx).
     const pending = [];
     const fakeFetch = (url, init) => new Promise((resolve) => pending.push({ url, signal: init.signal, resolve }));
     const updates = [];
@@ -366,5 +378,12 @@ if (import.meta.main !== false) {
 
   test("docs/engineering.md MCP tools table stays in sync with src/mcp.ts", () => {
     assert.deepEqual(checkMcpToolsDocs(REPO_ROOT), []);
+  });
+
+  test("src/ log() calls never log secrets, tokens, headers, query strings, IPs, or tool arguments", () => {
+    assert.deepEqual(checkLogFieldSafety(REPO_ROOT), []);
+    assert.ok(checkLogSource("src/example.ts", 'log({ event: "request", route: req.url });').length > 0);
+    assert.ok(checkLogSource("src/example.ts", 'log({ event: "tool", args: input });').length > 0);
+    assert.ok(checkLogSource("src/example.ts", 'log({ event: "auth", token: t });').length > 0);
   });
 }
