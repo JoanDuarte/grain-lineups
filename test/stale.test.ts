@@ -54,4 +54,14 @@ describe("stale data alert", () => {
     expect(await fetch("?at=2030-01-01T00:00:00Z")).toBe(503);
     expect(await fetch("?at=yesterday")).toBe(400);
   });
+
+  it("computes missedWeekdays in O(1) even for far-future ?at= timestamps", async () => {
+    await load();
+    const t0 = performance.now();
+    expect(missedWeekdays("2026-12-04", at("+275760-09-13T00:00:00Z"))).toBe(71413720);
+    const res = await SELF.fetch("http://localhost/api/health?at=%2B275760-09-13T00:00:00Z");
+    const elapsed = performance.now() - t0;
+    expect(res.status).toBe(503);
+    expect(elapsed).toBeLessThan(200);
+  });
 });

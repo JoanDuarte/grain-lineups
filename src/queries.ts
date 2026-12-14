@@ -1,4 +1,4 @@
-import { agriSql, commodityCode, countVessels, vesselKey } from "./core.ts";
+import { agriSql, commodityCode, countVessels, portFilterSql, vesselKey } from "./core.ts";
 
 type Row = Record<string, any>;
 
@@ -53,6 +53,8 @@ const pickReport = (r: Row) => ({ report_id: r.report_id, source: r.source, as_o
 
 export type Position = { key: string; vessel: string; vessel_key: string; port: string; commodity: string; group: string; terminal: string | null; charterer: string | null; operation: string | null; tons: number; status: string; eta: string | null; eta_ref: string | null; etb: string | null; etf: string | null; destinations: string[] };
 
+const STATUS_RANK: Record<string, number> = { unknown: 0, expected: 1, arrived: 2, berthed: 3 };
+
 async function positions(db: D1Database, reportId: string): Promise<Map<string, Position>> {
   const rows = (await db.prepare("SELECT * FROM lineup_rows WHERE report_id = ? ORDER BY seq").bind(reportId).all()).results as Row[];
   const m = new Map<string, Position>();
@@ -63,6 +65,15 @@ async function positions(db: D1Database, reportId: string): Promise<Map<string, 
       p.tons += r.tons ?? 0;
       if (r.destination && !p.destinations.includes(r.destination)) p.destinations.push(r.destination);
       p.charterer ??= r.charterer;
+      if ((STATUS_RANK[r.status] ?? 0) > (STATUS_RANK[p.status] ?? 0)) {
+        p.status = r.status;
+        p.terminal = r.terminal;
+        p.operation = r.operation;
+        p.eta = r.eta;
+        p.eta_ref = r.eta_ref;
+        p.etb = r.etb;
+        p.etf = r.etf;
+      }
     } else {
       m.set(key, { key, vessel: r.vessel, vessel_key: r.vessel_key, port: r.port, commodity: r.commodity, group: r.commodity_group, terminal: r.terminal, charterer: r.charterer, operation: r.operation, tons: r.tons ?? 0, status: r.status, eta: r.eta, eta_ref: r.eta_ref, etb: r.etb, etf: r.etf, destinations: r.destination ? [r.destination] : [] });
     }
@@ -76,7 +87,7 @@ const isPossibleMonthTypo = (before: string, after: string, shiftDays: number) =
   before.slice(8) === after.slice(8) && Math.abs(shiftDays) >= MONTH_TYPO_MIN_SHIFT_DAYS;
 
 export async function diffReports(db: D1Database, fromId: string, toId: string, ports?: string[]) {
-  const inPorts = (m: Map<string, Position>) => (ports?.length ? new Map([...m].filter(([, p]) => ports.includes(p.port))) : m);
+  const inPorts = (m: Map<string, Position>) => (ports !== undefined ? new Map([...m].filter(([, p]) => ports.includes(p.port))) : m);
   const [a, b] = (await Promise.all([positions(db, fromId), positions(db, toId)])).map(inPorts);
   const added: Position[] = [], removed: (Position & { likely: string })[] = [], changed: (Position & { changes: Record<string, [unknown, unknown]> })[] = [];
   for (const [k, p] of b) if (!a.has(k)) added.push(p);
@@ -243,7 +254,7 @@ async function windowRows(db: D1Database, rep: Row, a: { commodity?: string; por
   const where = ["report_id = ?", "operation = 'load'", AGRI, "(status IN ('arrived','berthed') OR (eta IS NOT NULL AND eta <= date(?, '+' || ? || ' days')))"];
   const binds: unknown[] = [rep.report_id, rep.as_of, a.days];
   if (a.commodity) { where.push("commodity = ?"); binds.push(commodityCode(a.commodity)); }
-  if (a.ports?.length) { where.push(`port IN (${a.ports.map(() => "?").join(",")})`); binds.push(...a.ports); }
+  if (a.ports !== undefined) { where.push(a.ports.length ? `port IN (${a.ports.map(() => "?").join(",")})` : "0"); binds.push(...a.ports); }
   return (await db.prepare(`SELECT port, terminal, vessel, vessel_key, commodity, tons, status, eta, eta_ref, etb, destination, charterer FROM lineup_rows
       WHERE ${where.join(" AND ")} ORDER BY CASE status WHEN 'berthed' THEN 0 WHEN 'arrived' THEN 1 ELSE 2 END, eta`).bind(...binds).all<Row>()).results;
 }
@@ -272,7 +283,7 @@ export async function nabsaVsMagyp(db: D1Database, a: { as_of?: string; ports?: 
   const nb = await latestReport(db, "nabsa", mg.as_of) ?? await latestReport(db, "nabsa");
   if (!nb) return { error: "no NABSA report" };
   const min = a.min_tons_diff ?? 2000;
-  const portSql = a.ports?.length ? `AND port IN (${a.ports.map(() => "?").join(",")})` : "";
+  const portSql = portFilterSql(a.ports);
   const load = async (rep: Row, window: boolean) => (await db.prepare(`SELECT port, vessel_key, MAX(vessel) AS vessel, GROUP_CONCAT(DISTINCT terminal) AS terminal,
         GROUP_CONCAT(DISTINCT CASE WHEN commodity_group = 'oilseed_product' THEN 'byproducts' ELSE commodity END) AS commodity, SUM(COALESCE(tons,0)) AS tons, MIN(status) AS status, MIN(eta) AS eta
       FROM lineup_rows WHERE report_id = ? AND operation = 'load' AND ${AGRI} ${portSql}

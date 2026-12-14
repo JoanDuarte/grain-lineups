@@ -52,6 +52,17 @@ describe("vessel counts on Circ. 230", () => {
     expect(d.summary.added).toBeGreaterThan(d.summary.added_vessels);
   });
 
+  it("excludes unknown-group cargo (PHOSPHORIC ROCK) from /api/today changes unless all=1", async () => {
+    await load();
+    clearApiCache();
+    const agri: any = await (await handleApi(env.DB, new URL("http://x/api/today")))!.json();
+    expect(agri.rows.some((r: any) => r.vessel === "AGIOS FANOURIOS")).toBe(false);
+    expect(agri.changes.list.some((c: any) => c.vessel === "AGIOS FANOURIOS")).toBe(false);
+    const all: any = await (await handleApi(env.DB, new URL("http://x/api/today?all=1")))!.json();
+    expect(all.rows.some((r: any) => r.vessel === "AGIOS FANOURIOS")).toBe(true);
+    expect(all.changes.list.some((c: any) => c.vessel === "AGIOS FANOURIOS")).toBe(true);
+  });
+
   it("deduplicates spelling variants of one vessel by vessel_key in /api/today, /api/river, and congestion", async () => {
     await load();
     const [last] = await derived("circ230_");

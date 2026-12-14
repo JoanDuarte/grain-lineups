@@ -3,6 +3,8 @@ import { env } from "cloudflare:workers";
 import { SELF } from "cloudflare:test";
 import { runAdapters, store } from "../src/ingest.ts";
 import { ADAPTERS } from "../src/adapters/index.ts";
+import { clearApiCache } from "../src/api.ts";
+import { buildEvents } from "../src/history.ts";
 import { changesSinceLast, discrepancies, lineupWindow, nabsaVsMagyp, reconcileWithMagyp, searchLineup, totals } from "../src/queries.ts";
 import { derived, fixtureFetch, hasFixture } from "./helpers.ts";
 
@@ -118,6 +120,16 @@ describe("ingest → versions → queries → MCP", () => {
     const res = await call({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "vessel_history", arguments: { vessel: "Bochem Mumbai" } } });
     const rows = JSON.parse(res.result.content[0].text);
     expect(new Set(rows.map((r: any) => r.source))).toEqual(new Set(sources));
+
+    await buildEvents(env.DB);
+    const shipAlias = JSON.parse((await call({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "shippers", arguments: { commodity: "soybean meal" } } })).result.content[0].text);
+    expect(shipAlias.in_lineup.reduce((s: number, x: any) => s + x.total_tons, 0)).toBeGreaterThan(0);
+    expect(shipAlias.sailed.rows.length).toBeGreaterThan(0);
+
+    const shipEmpty = JSON.parse((await call({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "shippers", arguments: { ports: [] } } })).result.content[0].text);
+    expect(shipEmpty.in_lineup).toEqual([]);
+    expect(shipEmpty.sailed.rows).toEqual([]);
+    expect(shipEmpty.sailed.magyp_loaded_by_week).toEqual({});
   });
 });
 
@@ -146,6 +158,27 @@ describe("web app API", () => {
     expect(names.indexOf("TPR UNIT 7")).toBeLessThan(names.indexOf("LDC GENERAL LAGOS")); // Rosario is upstream of Gral. Lagos
     expect(r.terminals.find((t: any) => t.terminal === "COFCO TIMBUES SOUTH").town).toBe("Timbúes");
     expect(r.terminals.some((t: any) => t.days_of_lineup !== null)).toBe(true);
+  });
+
+  it("handles empty ?ports= consistently with zero rows, changes, flows, and congestion", async () => {
+    await loadAll();
+    await buildEvents(env.DB);
+    clearApiCache();
+    const t: any = await (await SELF.fetch("http://localhost/api/today?ports=")).json();
+    expect(t.ports).toEqual([]);
+    expect(t.rows).toEqual([]);
+    expect(t.changes.list).toEqual([]);
+    expect(t.magyp.rows).toEqual([]);
+    const w: any = await (await SELF.fetch("http://localhost/api/week?ports=")).json();
+    expect(w.flows.rows).toEqual([]);
+    expect(w.flows.magyp_loaded_by_week).toEqual({});
+    expect(w.congestion.waiting_vessels).toBe(0);
+    expect(w.congestion.rows).toEqual([]);
+    const d: any = await changesSinceLast(env.DB, "nabsa", undefined, undefined, []);
+    expect([d.added, d.removed, d.changed]).toEqual([[], [], []]);
+    const win: any = await lineupWindow(env.DB, { ports: [] });
+    expect(win.rows).toEqual([]);
+    expect(win.summary).toEqual({ vessels: 0, tons: 0 });
   });
 });
 

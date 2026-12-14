@@ -80,6 +80,15 @@ describe("OAuth: local dev sign-in (DEV_LOGIN, localhost only)", () => {
     const r = await consent(viaSelf, "deny");
     expect(new URL(r.res.headers.get("location")!).searchParams.get("error")).toBe("access_denied");
   });
+
+  it("returns 400 on non-form POST /authorize and denies decision=approve when OIDC is unset", async () => {
+    const nonForm = await viaSelf(new Request(`${ORIGIN}/authorize`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }));
+    expect(nonForm.status).toBe(400);
+
+    const approveInDev = await consent(viaSelf, "approve");
+    expect(approveInDev.res.status).toBe(302);
+    expect(new URL(approveInDev.res.headers.get("location")!).searchParams.get("error")).toBe("access_denied");
+  });
 });
 
 describe("OAuth: dev shortcuts are off on a real host", () => {
@@ -180,6 +189,9 @@ describe("OAuth: company IdP (OIDC, e.g. Microsoft Entra ID)", () => {
       ["expired", await idp.sign({ ...ok, exp: Date.now() / 1000 - 3600 })],
       ["wrong nonce", await idp.sign({ ...ok, nonce: "replayed" })],
       ["alg none", `${b64url(JSON.stringify({ alg: "none", kid: "k1" }))}.${b64url(JSON.stringify(ok))}.`],
+      ["four-part jwt", `${good}.extra`],
+      ["missing sub", await idp.sign({ iss: idp.ISS, aud: "app-id", exp: Date.now() / 1000 + 300, nonce: "n" })],
+      ["blank sub", await idp.sign({ ...ok, sub: "   " })],
       ["garbage", "not-a-jwt"],
     ];
     for (const [name, t] of cases) await expect(verifyIdToken(t, check), name).rejects.toThrow();

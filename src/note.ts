@@ -58,7 +58,7 @@ export async function buildFacts(db: D1Database, ports = GRAN_ROSARIO): Promise<
 }
 
 export const numbers = (s: string) =>
-  (s.replace(/\u2212/g, "-").match(/\d+(?:\/\d+)+|(?:(?<!\w)-)?\d[\d,]*(?:\.\d+)?/g) ?? []).flatMap((x) => {
+  (s.replace(/[\u2212\u2013]/g, "-").match(/\d+(?:\/\d+)+|(?:(?<!\w)-)?\d[\d,]*(?:\.\d+)?/g) ?? []).flatMap((x) => {
     if (!x.includes("/")) return [String(Number(x.replace(/,/g, "")))];
     const d = x.split("/").map(Number);
     return d.length === 3 ? [d.join("/"), d.slice(0, 2).join("/")] : [d.join("/")];
@@ -89,6 +89,7 @@ const own = (text: string) => [...text.matchAll(/\[(F\d+)\]/g)].map((m) => m[1])
 export const stated = (text: string) => numbers(text.replace(/\[F\d+\]/g, ""));
 
 export function validateNote(body: string, facts: Fact[]): string[] {
+  if (!body.trim()) return ["note is empty"];
   const byId = new Map(facts.map((f) => [f.id, f]));
   const problems: string[] = [];
   for (const { text, cited } of citedSentences(body)) {

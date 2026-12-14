@@ -75,7 +75,7 @@ describe("weekly-note eval: facts against the expected answers", () => {
 describe("weekly-note eval: graders", () => {
   const checks = (body: string, id = "c230-upriver") => { const { facts, e } = of(id); return Object.fromEntries(gradeNote(body, facts, e).map((c) => [c.name, c.pass])); };
   const ok = { cited: true, figures: true, vessels_not_rows: true, covers: true };
-  const good = "Up-River line-up\n- 9 vessels arrived with 331,000 t and 21 are alongside with 571,950 t. [F2][F3]\n- Week of 07/12: 1,118,657 t sailed on 36 vessels, up 14% on the week of 30/11. [F5][F6]\n- 9 vessels are waiting to berth. [F16]";
+  const good = "Up-River line-up\n- 9 vessels arrived with 331,000 t and 21 are alongside with 571,950 t. [F2][F3]\n- Week of 07/12: 1,138,657 t sailed on 37 vessels, up 16% on the week of 30/11. [F5][F6]\n- 9 vessels are waiting to berth. [F16]";
 
   it("passes a note whose figures are the expected ones", () => {
     const { facts } = of("c230-upriver");
@@ -91,7 +91,7 @@ describe("weekly-note eval: graders", () => {
     expect(checks(good.replace("9 vessels are waiting", "Twelve vessels are waiting"))).toEqual({ ...ok, figures: false, vessels_not_rows: false });
     expect(checks(good.replace("9 vessels are waiting", "Nine vessels are waiting").replace("21 are alongside", "twenty-one vessels are alongside"))).toEqual(ok);
     // Circ. 229, all ports: 17 cargo rows for 13 vessels waiting, and the longest wait is 17 days. That 17 is the fact's own figure.
-    expect(checks("Line-up\n- 13 vessels arrived with 448,895 t. [F2]\n- 996,850 t sailed in the week of 07/12 on 36 vessels. [F5]\n- 13 vessels are waiting to berth, the longest for 17 days since arrival on 23/11. [F16]", "c229-argentina")).toEqual(ok);
+    expect(checks("Line-up\n- 13 vessels arrived with 448,895 t. [F2]\n- 1,016,850 t sailed in the week of 07/12 on 37 vessels. [F5]\n- 13 vessels are waiting to berth, the longest for 17 days since arrival on 23/11. [F16]", "c229-argentina")).toEqual(ok);
   });
 
   it("fails on the expected answer even when the fact sheet itself is wrong", () => {
@@ -108,7 +108,7 @@ describe("weekly-note eval: graders", () => {
     expect(checks("No data.")).toEqual({ ...ok, covers: false });
     // Circ. 224, southern ports: one wheat cargo was all that sailed, so the product's fact gives the week's total.
     expect(checks("Line-up\n- 7 vessels are alongside with 109,416 t. [F2]\n- In the week of 30/11, 23,000 t of wheat sailed on 1 vessel. [F6]", "c224-south")).toEqual(ok);
-    expect(checks(good.replace("- Week of 07/12: 1,118,657 t sailed on 36 vessels, up 14% on the week of 30/11. [F5][F6]", "- Week of 07/12: 423,405 t of wheat sailed on 12 vessels. [F7]"))).toEqual({ ...ok, covers: false });
+    expect(checks(good.replace("- Week of 07/12: 1,138,657 t sailed on 37 vessels, up 16% on the week of 30/11. [F5][F6]", "- Week of 07/12: 423,405 t of wheat sailed on 12 vessels. [F7]"))).toEqual({ ...ok, covers: false });
   });
 
   it("asks for no sailings in the first stored edition, which has nothing to compare with", () => {

@@ -1,5 +1,5 @@
 import { changesSinceLast, latestReport, listReports } from "./queries.ts";
-import { agriSql, countVessels, distinctVesselNames } from "./core.ts";
+import { agriSql, countVessels, distinctVesselNames, isAgriGroup, portFilterSql } from "./core.ts";
 import { congestion, weeklyFlows, FLOW_KEYS, type FlowKey } from "./history.ts";
 import { GRAN_ROSARIO, riverOrder, terminalInfo } from "./terminals.ts";
 import { latestNote } from "./note.ts";
@@ -36,15 +36,19 @@ const portsParam = (url: URL) =>
 
 const DAILY_CUTOFF_UTC = "T21:30:00Z";
 const MS_PER_DAY = 86_400_000;
-const isUtcWeekday = (ms: number) => {
-  const day = new Date(ms).getUTCDay();
-  return day !== 0 && day !== 6;
-};
 
 export const STALE_AFTER = 3;
 export function missedWeekdays(asOf: string, now: number) {
-  let n = 0;
-  for (let t = Date.parse(asOf + DAILY_CUTOFF_UTC) + MS_PER_DAY; t <= now; t += MS_PER_DAY) if (isUtcWeekday(t)) n++;
+  const start = Date.parse(asOf + DAILY_CUTOFF_UTC);
+  const first = start + MS_PER_DAY;
+  if (Number.isNaN(start) || now < first) return 0;
+  const totalDays = Math.floor((now - first) / MS_PER_DAY) + 1;
+  let n = Math.floor(totalDays / 7) * 5;
+  const startDow = new Date(first).getUTCDay();
+  for (let i = 0; i < totalDays % 7; i++) {
+    const day = (startDow + i) % 7;
+    if (day !== 0 && day !== 6) n++;
+  }
   return n;
 }
 
@@ -54,12 +58,12 @@ async function today(db: D1Database, url: URL, now: number) {
   const rejected = await pendingRejection(db, "nabsa", rep as any);
   if (!rep) return { ports, report: null, rejected };
   const rows = (await db.prepare(`SELECT port, terminal, terminal_raw, vessel, vessel_key, commodity, commodity_raw, commodity_group, operation, tons, status, eta, eta_ref, etb, etf, destination, charterer
-      FROM lineup_rows WHERE report_id = ? AND port IN (${ports.map(() => "?").join(",")}) ${all ? "" : `AND ${AGRI}`}`).bind(rep.report_id, ...ports).all<Row>()).results;
+      FROM lineup_rows WHERE report_id = ? ${portFilterSql(ports)} ${all ? "" : `AND ${AGRI}`}`).bind(rep.report_id, ...ports).all<Row>()).results;
   const stat = (s: string) => { const xs = rows.filter((r) => r.status === s && (all || r.operation === "load")); return { vessels: countVessels(xs), tons: Math.round(xs.reduce((a, r) => a + (r.tons ?? 0), 0)) }; };
   const d: Row = await changesSinceLast(db, "nabsa", undefined, undefined, ports);
   let changes = null;
   if (!d.error) {
-    const keep = (p: Row) => all || p.group !== "non_agri";
+    const keep = (p: Row) => all || isAgriGroup(p.group);
     const added = d.added.filter(keep), removed = d.removed.filter(keep), changed = d.changed.filter(keep);
     const list = [
       ...removed.map((p: Row) => ({ kind: p.likely === "sailed" ? "sailed" : "dropped", ...pick(p) })),
@@ -77,7 +81,7 @@ async function today(db: D1Database, url: URL, now: number) {
   const mg = await latestReport(db, "magyp");
   const magyp = mg ? {
     as_of: mg.as_of,
-    rows: (await db.prepare(`SELECT port, commodity_raw, tons FROM port_totals WHERE report_id = ? AND kind = 'next_15_days' AND commodity <> 'total' AND port IN (${ports.map(() => "?").join(",")})`)
+    rows: (await db.prepare(`SELECT port, commodity_raw, tons FROM port_totals WHERE report_id = ? AND kind = 'next_15_days' AND commodity <> 'total' ${portFilterSql(ports)}`)
       .bind(mg.report_id, ...ports).all<Row>()).results,
   } : null;
   return {
@@ -98,7 +102,7 @@ async function river(db: D1Database, url: URL) {
   if (!rep) return { ports, report: null, terminals: [] };
   type RiverRow = { port: string; terminal: string | null; vessel: string; vessel_key: string; status: string; commodity: string; tons: number | null };
   const rows = (await db.prepare(`SELECT port, terminal, vessel, vessel_key, status, commodity, tons FROM lineup_rows WHERE report_id = ? AND operation = 'load' AND ${AGRI}
-      AND port IN (${ports.map(() => "?").join(",")})`).bind(rep.report_id, ...ports).all<RiverRow>()).results;
+      ${portFilterSql(ports)}`).bind(rep.report_id, ...ports).all<RiverRow>()).results;
   const cg: Row = await congestion(db, { ports });
   const sig = new Map<string, Row>((cg.rows ?? []).map((r: Row) => [r.terminal, r]));
   const by = new Map<string, RiverRow[]>();
@@ -125,9 +129,22 @@ export async function handleApi(db: D1Database, url: URL, now = Date.now()): Pro
   const at = p === "/api/health" && url.searchParams.has("at") ? Date.parse(url.searchParams.get("at")!) : now;
   if (Number.isNaN(at)) return Response.json({ error: "at must be a time such as 2026-12-25T00:00:00Z" }, { status: 400, headers: HEADERS });
   const source = (url.searchParams.get("source") ?? "").slice(0, 40) || undefined;
-  const key = JSON.stringify([p, portsParam(url).sort(), url.searchParams.get("all") === "1", groupBy, source]);
+  const key =
+    p === "/api/today" ? JSON.stringify([p, portsParam(url).sort(), url.searchParams.get("all") === "1"])
+    : p === "/api/river" ? JSON.stringify([p, portsParam(url).sort()])
+    : p === "/api/week" ? JSON.stringify([p, portsParam(url).sort(), groupBy])
+    : p === "/api/note" ? JSON.stringify([p])
+    : p === "/api/reports" ? JSON.stringify([p, source])
+    : p === "/api/health" ? JSON.stringify([p])
+    : null;
+  if (key === null) return null;
   const hit = cache.get(key);
-  let text = hit && now - hit.at < TTL_MS ? hit.body : null;
+  let text: string | null = null;
+  if (hit && now - hit.at < TTL_MS) {
+    cache.delete(key);
+    cache.set(key, hit);
+    text = hit.body;
+  }
   if (text === null) {
     const body =
       p === "/api/today" ? await today(db, url, now)
@@ -135,10 +152,11 @@ export async function handleApi(db: D1Database, url: URL, now = Date.now()): Pro
       : p === "/api/week" ? { flows: await weeklyFlows(db, { group_by: groupBy as FlowKey, ports: portsParam(url) }), congestion: await congestion(db, { ports: portsParam(url) }) }
       : p === "/api/note" ? (await latestNote(db)) ?? { note: null }
       : p === "/api/reports" ? await listReports(db, source)
-      : p === "/api/health" ? { latest: await latestReport(db, "nabsa").then((r) => r && { as_of: r.as_of, label: r.label, fetched_at: r.fetched_at }) }
-      : null;
-    if (body === null) return null;
-    if (cache.size >= MAX_ENTRIES) cache.clear();
+      : { latest: await latestReport(db, "nabsa").then((r) => r && { as_of: r.as_of, label: r.label, fetched_at: r.fetched_at }) };
+    if (cache.size >= MAX_ENTRIES) {
+      for (const [k, v] of cache) if (now - v.at >= TTL_MS) cache.delete(k);
+      if (cache.size >= MAX_ENTRIES) cache.delete(cache.keys().next().value!);
+    }
     text = JSON.stringify(body);
     cache.set(key, { at: now, body: text });
   }

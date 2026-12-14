@@ -1,5 +1,5 @@
 import { getDocumentProxy } from "unpdf";
-import { type Adapter, type Fetched, type LineupRow, type ParsedReport, type Status, clean, country as place, etaRef, getBytes, monthNumber, normPort, parseDayMonth } from "../core.ts";
+import { type Adapter, type Fetched, type LineupRow, type ParsedReport, type Status, clean, country as place, etaRef, getBytes, isoDate, monthNumber, normPort, parseDayMonth } from "../core.ts";
 
 const BASE = "https://www.nabsa.com.ar/assets/";
 const CURRENT_EDITION_FILE = "vessel_update";
@@ -46,8 +46,9 @@ export async function parseNabsaPdf(bytes: Uint8Array): Promise<ParsedReport> {
   const flat = lines.map((l) => l.map((i) => i.s).join(" "));
   const dateLine = flat.find((l) => /Line Up:/i.test(l)) ?? "";
   const dm = dateLine.match(/([A-Za-z]+) (\d{1,2}), (\d{4})/);
-  if (!dm) throw new Error("NABSA: report date not found");
-  const asOf = `${dm[3]}-${String(monthNumber(dm[1])).padStart(2, "0")}-${dm[2].padStart(2, "0")}`;
+  const mo = dm ? monthNumber(dm[1]) : undefined;
+  const asOf = dm && mo ? isoDate(+dm[3], mo, +dm[2]) : null;
+  if (!asOf) throw new Error("NABSA: report date not found");
   const circ = dateLine.match(/Circ\.?\s*Nbr\.?:?\s*(\d+)/i)?.[1];
 
   const header = lines.find((l) => l[0]?.s === "Port" && l.some((i) => i.s === "Terminal"));
@@ -123,11 +124,22 @@ export const nabsa: Adapter = {
   id: "nabsa",
   channel: "nabsa.com.ar",
   redistributeRaw: false, // "All rights reserved"; free service to their clients
-  async fetch(fetchFn) {
+  async fetch(fetchFn, now) {
     const out: Fetched[] = [];
     for (const name of NABSA_FILES) {
       const url = BASE + name + ".pdf";
-      const got = await getBytes(fetchFn, url);
+      let got: { bytes: Uint8Array; contentType: string } | null;
+      try {
+        got = await getBytes(fetchFn, url);
+      } catch (e) {
+        if (name === CURRENT_EDITION_FILE) {
+          const msg = String(e).slice(0, 200);
+          out.push({ file: { url, ext: "pdf", bytes: new TextEncoder().encode(`${now.toISOString().slice(0, 10)}:${msg}`), contentType: "text/plain" }, reports: [], error: `fetch failed: ${msg}` });
+        } else {
+          console.error(`NABSA ${name}: ${e}`);
+        }
+        continue;
+      }
       if (!got) continue;
       const file = { url, ext: "pdf", ...got };
       try {

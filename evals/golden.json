@@ -4780,9 +4780,9 @@
     },
     "sailed_week": {
      "week_start": "2026-12-07",
-     "tons": 605882,
-     "vessels": 18,
-     "positions": 20,
+     "tons": 625882,
+     "vessels": 19,
+     "positions": 21,
      "list": [
       {
        "vessel": "JAL PRERANA",
@@ -4814,6 +4814,14 @@
        "commodity": "corn",
        "tons": 6000,
        "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "JIPRO NEFTIS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 20000,
+       "charterer": "LDC",
        "gone_by": "2026-12-09"
       },
       {
@@ -4949,7 +4957,7 @@
     "sailed_previous_week": {
      "week_start": "2026-11-30",
      "tons": 980065,
-     "vs_previous_pct": -38
+     "vs_previous_pct": -36
     },
     "top_commodities": [
      {
@@ -4968,19 +4976,19 @@
       "vessels": 3
      },
      {
-      "name": "sorghum",
-      "tons": 40000,
-      "vessels": 1
+      "name": "soybean_oil",
+      "tons": 45000,
+      "vessels": 2
      }
     ],
     "top_shippers": [
      {
-      "name": "BUNGE",
-      "tons": 109200
+      "name": "LDC",
+      "tons": 111205
      },
      {
-      "name": "LDC",
-      "tons": 91205
+      "name": "BUNGE",
+      "tons": 109200
      },
      {
       "name": "CARGILL",
@@ -5388,9 +5396,9 @@
     },
     "sailed_week": {
      "week_start": "2026-12-07",
-     "tons": 752350,
-     "vessels": 27,
-     "positions": 29,
+     "tons": 772350,
+     "vessels": 28,
+     "positions": 30,
      "list": [
       {
        "vessel": "JAL PRERANA",
@@ -5422,6 +5430,14 @@
        "commodity": "corn",
        "tons": 6000,
        "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "JIPRO NEFTIS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 20000,
+       "charterer": "LDC",
        "gone_by": "2026-12-09"
       },
       {
@@ -5629,7 +5645,7 @@
     "sailed_previous_week": {
      "week_start": "2026-11-30",
      "tons": 1131265,
-     "vs_previous_pct": -33
+     "vs_previous_pct": -32
     },
     "top_commodities": [
      {
@@ -5648,19 +5664,19 @@
       "vessels": 3
      },
      {
-      "name": "sorghum",
-      "tons": 40000,
-      "vessels": 1
+      "name": "soybean_oil",
+      "tons": 45000,
+      "vessels": 2
      }
     ],
     "top_shippers": [
      {
-      "name": "BUNGE",
-      "tons": 109200
+      "name": "LDC",
+      "tons": 111205
      },
      {
-      "name": "LDC",
-      "tons": 91205
+      "name": "BUNGE",
+      "tons": 109200
      },
      {
       "name": "CARGILL",
@@ -5841,9 +5857,9 @@
     },
     "sailed_week": {
      "week_start": "2026-12-07",
-     "tons": 830382,
-     "vessels": 26,
-     "positions": 29,
+     "tons": 850382,
+     "vessels": 27,
+     "positions": 30,
      "list": [
       {
        "vessel": "JAL PRERANA",
@@ -5875,6 +5891,14 @@
        "commodity": "corn",
        "tons": 6000,
        "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "JIPRO NEFTIS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 20000,
+       "charterer": "LDC",
        "gone_by": "2026-12-09"
       },
       {
@@ -6082,7 +6106,7 @@
     "sailed_previous_week": {
      "week_start": "2026-11-30",
      "tons": 980065,
-     "vs_previous_pct": -15
+     "vs_previous_pct": -13
     },
     "top_commodities": [
      {
@@ -6101,9 +6125,9 @@
       "vessels": 5
      },
      {
-      "name": "sorghum",
-      "tons": 40000,
-      "vessels": 1
+      "name": "soybean_oil",
+      "tons": 56000,
+      "vessels": 3
      }
     ],
     "top_shippers": [
@@ -6112,12 +6136,12 @@
       "tons": 189700
      },
      {
-      "name": "CARGILL",
-      "tons": 119200
+      "name": "LDC",
+      "tons": 129205
      },
      {
-      "name": "LDC",
-      "tons": 109205
+      "name": "CARGILL",
+      "tons": 119200
      }
     ]
    }
@@ -6538,9 +6562,9 @@
     },
     "sailed_week": {
      "week_start": "2026-12-07",
-     "tons": 996850,
-     "vessels": 36,
-     "positions": 39,
+     "tons": 1016850,
+     "vessels": 37,
+     "positions": 40,
      "list": [
       {
        "vessel": "JAL PRERANA",
@@ -6572,6 +6596,14 @@
        "commodity": "corn",
        "tons": 6000,
        "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "JIPRO NEFTIS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 20000,
+       "charterer": "LDC",
        "gone_by": "2026-12-09"
       },
       {
@@ -6859,7 +6891,7 @@
     "sailed_previous_week": {
      "week_start": "2026-11-30",
      "tons": 1131265,
-     "vs_previous_pct": -12
+     "vs_previous_pct": -10
     },
     "top_commodities": [
      {
@@ -6878,9 +6910,9 @@
       "vessels": 5
      },
      {
-      "name": "sorghum",
-      "tons": 40000,
-      "vessels": 1
+      "name": "soybean_oil",
+      "tons": 56000,
+      "vessels": 3
      }
     ],
     "top_shippers": [
@@ -6889,12 +6921,12 @@
       "tons": 189700
      },
      {
-      "name": "CARGILL",
-      "tons": 119200
+      "name": "LDC",
+      "tons": 129205
      },
      {
-      "name": "LDC",
-      "tons": 109205
+      "name": "CARGILL",
+      "tons": 119200
      }
     ]
    }
@@ -7079,9 +7111,9 @@
     },
     "sailed_week": {
      "week_start": "2026-12-07",
-     "tons": 1118657,
-     "vessels": 36,
-     "positions": 43,
+     "tons": 1138657,
+     "vessels": 37,
+     "positions": 44,
      "list": [
       {
        "vessel": "JAL PRERANA",
@@ -7113,6 +7145,14 @@
        "commodity": "corn",
        "tons": 6000,
        "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "JIPRO NEFTIS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 20000,
+       "charterer": "LDC",
        "gone_by": "2026-12-09"
       },
       {
@@ -7432,7 +7472,7 @@
     "sailed_previous_week": {
      "week_start": "2026-11-30",
      "tons": 980065,
-     "vs_previous_pct": 14
+     "vs_previous_pct": 16
     },
     "top_commodities": [
      {
@@ -7452,8 +7492,8 @@
      },
      {
       "name": "soybean_oil",
-      "tons": 65500,
-      "vessels": 4
+      "tons": 85500,
+      "vessels": 5
      }
     ],
     "top_shippers": [
@@ -7463,7 +7503,7 @@
      },
      {
       "name": "LDC",
-      "tons": 143505
+      "tons": 163505
      },
      {
       "name": "CARGILL",
@@ -7929,9 +7969,9 @@
     },
     "sailed_week": {
      "week_start": "2026-12-07",
-     "tons": 1367458,
-     "vessels": 48,
-     "positions": 57,
+     "tons": 1387458,
+     "vessels": 49,
+     "positions": 58,
      "list": [
       {
        "vessel": "JAL PRERANA",
@@ -7963,6 +8003,14 @@
        "commodity": "corn",
        "tons": 6000,
        "charterer": "GRANELES DE CHILE",
+       "gone_by": "2026-12-09"
+      },
+      {
+       "vessel": "JIPRO NEFTIS",
+       "port": "SAN LORENZO",
+       "commodity": "soybean_oil",
+       "tons": 20000,
+       "charterer": "LDC",
        "gone_by": "2026-12-09"
       },
       {
@@ -8394,7 +8442,7 @@
     "sailed_previous_week": {
      "week_start": "2026-11-30",
      "tons": 1131265,
-     "vs_previous_pct": 21
+     "vs_previous_pct": 23
     },
     "top_commodities": [
      {
@@ -8414,8 +8462,8 @@
      },
      {
       "name": "soybean_oil",
-      "tons": 65500,
-      "vessels": 4
+      "tons": 85500,
+      "vessels": 5
      }
     ],
     "top_shippers": [
@@ -8425,7 +8473,7 @@
      },
      {
       "name": "LDC",
-      "tons": 143505
+      "tons": 163505
      },
      {
       "name": "CARGILL",

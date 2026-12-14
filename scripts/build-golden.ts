@@ -28,13 +28,18 @@ const sum = (xs: { tons: number | null }[]) => Math.round(xs.reduce((s, x) => s 
 const uniq = <T,>(xs: T[]) => [...new Set(xs)];
 const names = (xs: Row[]) => uniq(xs.map((r) => r.vessel)).sort();
 
+const STATUS_RANK: Record<string, number> = { unknown: 0, expected: 1, arrived: 2, berthed: 3 };
 type Position = { key: string; vessel: string; port: string; commodity: string; charterer: string | null; tons: number; status: string };
 function positions(ed: Edition, ports: string[]) {
   const m = new Map<string, Position>();
   for (const r of ed.rows) {
     if (!ports.includes(r.port) || r.operation !== "load" || !r.agri) continue;
     const id = `${r.key}|${r.port}|${r.commodity}`, p = m.get(id);
-    if (p) { p.tons += r.tons ?? 0; p.charterer ??= r.charterer; }
+    if (p) {
+      p.tons += r.tons ?? 0;
+      p.charterer ??= r.charterer;
+      if ((STATUS_RANK[r.status] ?? 0) > (STATUS_RANK[p.status] ?? 0)) p.status = r.status;
+    }
     else m.set(id, { key: r.key, vessel: r.vessel, port: r.port, commodity: r.commodity, charterer: r.charterer, tons: r.tons ?? 0, status: r.status });
   }
   return m;
