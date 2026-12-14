@@ -6,7 +6,7 @@ import { store } from "../src/ingest.ts";
 import { ADAPTERS } from "../src/adapters/index.ts";
 import { buildEvents, congestion } from "../src/history.ts";
 import { buildFacts } from "../src/note.ts";
-import { handleApi } from "../src/api.ts";
+import { clearApiCache, handleApi } from "../src/api.ts";
 import { changesSinceLast } from "../src/queries.ts";
 import { vesselKey } from "../src/core.ts";
 import { derived } from "./helpers.ts";
@@ -50,5 +50,22 @@ describe("vessel counts on Circ. 230", () => {
     const d: any = await changesSinceLast(env.DB, "nabsa", undefined, undefined, PORTS);
     expect(d.summary).toMatchObject({ added: d.added.length, added_vessels: unique(d.added), removed: d.removed.length, removed_vessels: unique(d.removed), changed: d.changed.length, changed_vessels: unique(d.changed) });
     expect(d.summary.added).toBeGreaterThan(d.summary.added_vessels);
+  });
+
+  it("deduplicates spelling variants of one vessel by vessel_key in /api/today, /api/river, and congestion", async () => {
+    await load();
+    const [last] = await derived("circ230_");
+    const lady = last.report.rows.find((r) => r.vessel === "LADY SACHA")!;
+    const report = { ...last.report, as_of: "2026-12-12", label: "Circ. 231", rows: [...last.report.rows, { ...lady, vessel: "LADY-SACHA", commodity_raw: "CORN", tons: 5000 }] };
+    await store(env, ADAPTERS.nabsa, [{ ...last.fetched, reports: [report] }], new Date("2026-12-12T23:20:00Z"));
+    clearApiCache();
+    const today: any = await (await handleApi(env.DB, new URL("http://x/api/today")))!.json();
+    const river: any = await (await handleApi(env.DB, new URL("http://x/api/river")))!.json();
+    const c: any = await congestion(env.DB, { ports: PORTS });
+    expect(today.stats.arrived.vessels).toBe(9);
+    expect(c.waiting_vessels).toBe(9);
+    const vgg = river.terminals.find((t: any) => t.terminal === "CARGILL VGG");
+    expect(vgg.arrived.vessels).toHaveLength(1);
+    expect(vgg.waiting_now).toHaveLength(1);
   });
 });
