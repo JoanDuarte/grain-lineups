@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { env } from "cloudflare:workers";
 import { createExecutionContext, waitOnExecutionContext } from "cloudflare:test";
 import { makeApp } from "../src/index.ts";
+import cronWorker from "../src/cron.ts";
 import { cronSummary, outcome } from "../src/log.ts";
 
 async function run(req: Request) {
@@ -69,5 +70,10 @@ describe("observability: structured logs", () => {
   it("the cron schedule names its weekdays: Cloudflare counts 1 = Sunday, so \"1-5\" skips every Friday", () => {
     expect(env.CRON_TRIGGERS).toEqual(["0 21 * * mon-fri"]);
     for (const cron of env.CRON_TRIGGERS) expect(cron.split(/\s+/)[4]).not.toMatch(/\d/);
+  });
+
+  it("the private cron Worker answers 404 to HTTP requests", async () => {
+    const res = await cronWorker.fetch();
+    expect(res.status).toBe(404);
   });
 });

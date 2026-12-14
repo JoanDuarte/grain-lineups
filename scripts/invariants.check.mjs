@@ -1,0 +1,245 @@
+// node --test scripts/invariants.check.mjs (part of `npm run check`). Not *.test.*: vitest runs inside workerd.
+// Structural checks that turn repeated repo mistakes and policy rules into automated failures naming the fix.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, statSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ALLOWED_DEPLOY_SOURCES = new Set(["nabsa", "magyp"]);
+
+/** Strip // and /* *\/ comments (preserving strings) and trailing commas so Wrangler JSONC parses cleanly. */
+export function parseJsonc(raw) {
+  const noComments = raw.replace(/"(?:\\.|[^"\\])*"|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m) => (m[0] === '"' ? m : ""));
+  const noTrailing = noComments.replace(/"(?:\\.|[^"\\])*"|,\s*([}\]])/g, (m, close) => (m[0] === '"' ? m : close));
+  return JSON.parse(noTrailing);
+}
+
+function stripJsComments(source) {
+  return source.replace(/`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m) =>
+    m.startsWith("//") || m.startsWith("/*") ? " " : m,
+  );
+}
+
+function walkFiles(dir, exts) {
+  if (!existsSync(dir)) return [];
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkFiles(full, exts));
+    else if (exts.some((ext) => entry.name.endsWith(ext))) out.push(full);
+  }
+  return out.sort();
+}
+
+function resolveRelativeImport(root, fromRel, spec) {
+  const base = path.posix.normalize(path.posix.join(path.posix.dirname(fromRel), spec));
+  for (const cand of [base, `${base}.ts`, `${base}.tsx`, `${base}.js`, `${base}.mjs`, `${base}/index.ts`]) {
+    if (existsSync(path.join(root, cand)) && statSync(path.join(root, cand)).isFile()) return cand;
+  }
+  return base;
+}
+
+/** Walk static and dynamic relative imports from an entrypoint; returns reachable repo-relative paths. */
+export function reachableImports(root, entryRel) {
+  const seen = new Set();
+  const stack = [entryRel.replace(/^\.\//, "")];
+  const importRe = /(?:import|export)\s+(?:[\s\S]*?\s+from\s+)?["'](\.[^"']+)["']|import\(\s*["'](\.[^"']+)["']\s*\)/g;
+  while (stack.length) {
+    const cur = stack.pop();
+    if (seen.has(cur)) continue;
+    seen.add(cur);
+    const full = path.join(root, cur);
+    if (!existsSync(full)) continue;
+    const text = stripJsComments(readFileSync(full, "utf8"));
+    for (const m of text.matchAll(importRe)) {
+      const next = resolveRelativeImport(root, cur, m[1] ?? m[2]);
+      if (!seen.has(next)) stack.push(next);
+    }
+  }
+  return seen;
+}
+
+/** Check Wrangler deploy configs for source isolation, private cron settings, and named cron weekdays. */
+export function checkWranglerConfigs(root) {
+  const errors = [];
+  const appPath = path.join(root, "wrangler.jsonc");
+  const cronPath = path.join(root, "wrangler.cron.jsonc");
+
+  if (existsSync(appPath)) {
+    const app = parseJsonc(readFileSync(appPath, "utf8"));
+    if (app.main !== "src/index.ts") {
+      errors.push(`wrangler.jsonc main must be "src/index.ts" (got ${JSON.stringify(app.main)}); keep local adapters in src/local.ts.`);
+    }
+    if (app.triggers?.crons?.length) {
+      errors.push(`wrangler.jsonc must not define triggers.crons; schedule cron runs only in wrangler.cron.jsonc.`);
+    }
+    const sources = String(app.vars?.ENABLED_SOURCES ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+    const bad = sources.filter((s) => !ALLOWED_DEPLOY_SOURCES.has(s));
+    if (!sources.length || bad.length) {
+      errors.push(`wrangler.jsonc ENABLED_SOURCES must only include nabsa and magyp (found ${JSON.stringify(sources)}); Williams/ANTARES is local-only and BCR is never ingested (docs/sources.md).`);
+    }
+  }
+
+  if (existsSync(cronPath)) {
+    const cron = parseJsonc(readFileSync(cronPath, "utf8"));
+    if (cron.main !== "src/cron.ts") {
+      errors.push(`wrangler.cron.jsonc main must be "src/cron.ts" (got ${JSON.stringify(cron.main)}).`);
+    }
+    if (cron.workers_dev !== false) {
+      errors.push(`wrangler.cron.jsonc must set "workers_dev": false so the cron Worker stays private (docs/deploy.md).`);
+    }
+    if (cron.preview_urls !== false) {
+      errors.push(`wrangler.cron.jsonc must set "preview_urls": false so the cron Worker stays private (docs/deploy.md).`);
+    }
+    if (cron.routes || cron.route) {
+      errors.push(`wrangler.cron.jsonc must not define routes or route so the cron Worker stays private (docs/deploy.md).`);
+    }
+    const sources = String(cron.vars?.ENABLED_SOURCES ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+    const bad = sources.filter((s) => !ALLOWED_DEPLOY_SOURCES.has(s));
+    if (!sources.length || bad.length) {
+      errors.push(`wrangler.cron.jsonc ENABLED_SOURCES must only include nabsa and magyp (found ${JSON.stringify(sources)}); see docs/sources.md.`);
+    }
+    const crons = cron.triggers?.crons ?? [];
+    if (!crons.length) errors.push(`wrangler.cron.jsonc must define triggers.crons.`);
+    for (const expr of crons) {
+      const dow = String(expr).trim().split(/\s+/)[4] ?? "";
+      if (/\d/.test(dow)) {
+        errors.push(`wrangler.cron.jsonc cron "${expr}" uses numeric weekday "${dow}"; use day names like "mon-fri" because Cloudflare counts 1 = Sunday.`);
+      }
+    }
+  }
+  return errors;
+}
+
+/** Check deployed Worker entrypoints never reach Williams/ANTARES, src/adapters/index.ts, src/local.ts, or BCR. */
+export function checkDeployBoundaries(root) {
+  const errors = [];
+  const entries = [];
+  for (const cfg of ["wrangler.jsonc", "wrangler.cron.jsonc"]) {
+    const p = path.join(root, cfg);
+    if (!existsSync(p)) continue;
+    const parsed = parseJsonc(readFileSync(p, "utf8"));
+    if (parsed.main) entries.push({ cfg, entry: parsed.main });
+  }
+  const forbidden = /(?:^|\/)(?:adapters\/williams|adapters\/index|local)\.(?:ts|js|mjs)$|(?:^|\/|[_-])bcr(?:[_.-]|$)/i;
+  for (const { cfg, entry } of entries) {
+    const graph = reachableImports(root, entry);
+    for (const file of graph) {
+      if (forbidden.test(file)) {
+        errors.push(`${cfg} entrypoint ${entry} transitively imports forbidden module ${file}; import only src/adapters/nabsa.ts and src/adapters/magyp.ts in deployed bundles and use src/local.ts for Williams/ANTARES (docs/sources.md).`);
+      }
+    }
+  }
+  // Never add a BCR adapter anywhere under src/adapters/.
+  for (const file of walkFiles(path.join(root, "src/adapters"), [".ts", ".js", ".mjs"])) {
+    const rel = path.relative(root, file).replace(/\\/g, "/");
+    if (/(?:^|\/|[_-])bcr(?:[_.-]|$)/i.test(rel)) {
+      errors.push(`Forbidden BCR adapter ${rel}; BCR is never ingested (docs/sources.md).`);
+    }
+  }
+  return errors;
+}
+
+/** Check non-redistributable NABSA/Williams adapter flags stay redistributeRaw: false. */
+export function checkAdapterRedistribution(root) {
+  const errors = [];
+  for (const name of ["nabsa.ts", "williams.ts"]) {
+    const rel = `src/adapters/${name}`;
+    const full = path.join(root, rel);
+    if (!existsSync(full)) continue;
+    const text = stripJsComments(readFileSync(full, "utf8"));
+    if (!/\bredistributeRaw\s*:\s*false\b/.test(text)) {
+      errors.push(`${rel} must set redistributeRaw: false so non-redistributable originals are never written to R2 (docs/sources.md).`);
+    }
+  }
+  return errors;
+}
+
+/** Check git-tracked paths contain no raw files or Williams/ANTARES derived snapshots. */
+export function checkTrackedFixtures(trackedPaths) {
+  const errors = [];
+  for (const p of trackedPaths) {
+    if (p.startsWith("fixtures/raw/") || p.startsWith("fixtures/derived/williams_")) {
+      errors.push(`Tracked non-redistributable fixture ${p}; remove it with \`git rm --cached ${p}\` (docs/sources.md).`);
+    }
+  }
+  return errors;
+}
+
+/** Check stored report versions (reports, lineup_rows, port_totals) are never updated, deleted, or replaced in src/. */
+export function checkReportImmutability(root) {
+  const errors = [];
+  const re = /\b(?:UPDATE(?:\s+OR\s+\w+)?|DELETE\s+FROM|INSERT\s+OR\s+REPLACE\s+INTO|REPLACE\s+INTO)\s+(?:reports|lineup_rows|port_totals)\b/i;
+  for (const file of walkFiles(path.join(root, "src"), [".ts", ".js", ".mjs"])) {
+    const text = stripJsComments(readFileSync(file, "utf8"));
+    const m = text.match(re);
+    if (m) {
+      const rel = path.relative(root, file).replace(/\\/g, "/");
+      errors.push(`${rel} mutates stored report tables (${m[0]}); store a new versioned report_id in src/ingest.ts instead of overwriting existing versions.`);
+    }
+  }
+  return errors;
+}
+
+/** Check GitHub Actions workflows never deploy or mutate production secrets/storage. */
+export function checkWorkflowDeploys(root) {
+  const errors = [];
+  const re = /\b(?:wrangler\s+(?:deploy|publish|secret|rollback|delete)\b|wrangler\s+d1\b[^\n]*--remote\b|npm\s+run\s+(?:deploy|cron:deploy)\b)/i;
+  for (const file of walkFiles(path.join(root, ".github/workflows"), [".yml", ".yaml"])) {
+    const rel = path.relative(root, file).replace(/\\/g, "/");
+    const lines = readFileSync(file, "utf8").split("\n");
+    lines.forEach((line, i) => {
+      const code = line.replace(/#.*$/, "");
+      const m = code.match(re);
+      if (m) errors.push(`${rel}:${i + 1} invokes production command (${m[0]}); deploys and secrets must stay manual (AGENTS.md, docs/deploy.md).`);
+    });
+  }
+  return errors;
+}
+
+/** Check .claude/skills symlink resolves to .agents/skills so Claude Code loads project skills. */
+export function checkSkillsSymlink(root) {
+  const errors = [];
+  const link = path.join(root, ".claude/skills");
+  if (!existsSync(link)) return [`.claude/skills is missing; symlink it to ../.agents/skills.`];
+  if (!lstatSync(link).isSymbolicLink() || readlinkSync(link) !== "../.agents/skills") {
+    errors.push(`.claude/skills must be a symlink to ../.agents/skills.`);
+  }
+  if (!statSync(link).isDirectory()) {
+    errors.push(`.claude/skills must resolve to a directory.`);
+  }
+  return errors;
+}
+
+if (import.meta.main !== false) {
+  test("wrangler configs enforce source boundaries, private cron, and named weekdays", () => {
+    assert.deepEqual(checkWranglerConfigs(REPO_ROOT), []);
+  });
+
+  test("deployed entrypoints never import Williams/ANTARES, adapters/index, local.ts, or BCR", () => {
+    assert.deepEqual(checkDeployBoundaries(REPO_ROOT), []);
+    assert.deepEqual(checkAdapterRedistribution(REPO_ROOT), []);
+  });
+
+  test("git tracks no raw fixtures or Williams/ANTARES derived snapshots", () => {
+    const tracked = execFileSync("git", ["ls-files"], { cwd: REPO_ROOT, encoding: "utf8" }).split("\n").filter(Boolean);
+    assert.deepEqual(checkTrackedFixtures(tracked), []);
+    assert.ok(checkTrackedFixtures(["fixtures/raw/nabsa.pdf"]).length > 0);
+    assert.ok(checkTrackedFixtures(["fixtures/derived/williams_vapores_2026-12-01.json"]).length > 0);
+  });
+
+  test("stored report versions are never rewritten in src/", () => {
+    assert.deepEqual(checkReportImmutability(REPO_ROOT), []);
+  });
+
+  test("CI workflows never deploy or touch production secrets", () => {
+    assert.deepEqual(checkWorkflowDeploys(REPO_ROOT), []);
+  });
+
+  test(".claude/skills symlink resolves to ../.agents/skills", () => {
+    assert.deepEqual(checkSkillsSymlink(REPO_ROOT), []);
+  });
+}
