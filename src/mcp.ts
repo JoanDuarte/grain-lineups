@@ -17,9 +17,7 @@ const SOURCES = "nabsa (daily agency line-up), antares (second agency, via Willi
 const COMMODITY = "Canonical code or plain name: wheat, corn, soybeans, soybean_meal, soybean_oil, soy_hulls, sunflower_oil, sunflower_meal, barley, malt, sorghum, rapeseed, byproducts…";
 
 export interface ServerOptions {
-  /** Lineups.Admin: also register the tools that write (ingest, weekly note). */
   admin?: boolean;
-  /** "nabsa,magyp" -> the adapters this Worker may run. */
   adapters?: (ids: string) => Adapter[];
   reqId?: string;
 }
@@ -27,7 +25,6 @@ export interface ServerOptions {
 export function createServer(env: Env, opts: ServerOptions = {}) {
   const db = env.DB;
   const server = new McpServer({ name: "grain-lineups", version: "0.1.0" });
-  // Every tool call logs its name, latency and outcome (never its arguments).
   const register = server.registerTool.bind(server);
   server.registerTool = ((name: string, def: unknown, fn: (...a: unknown[]) => Promise<unknown>) => register(name, def as any, async (...a: unknown[]) => {
     const t0 = Date.now();

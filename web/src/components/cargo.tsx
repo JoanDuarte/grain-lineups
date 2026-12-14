@@ -9,7 +9,6 @@ export function Cargo({ commodity, raw }: { commodity: string; raw?: string | nu
   );
 }
 
-/** Stacked bar of tonnage shares. Percentages come from the API (largest-remainder rounding, sums to 100). */
 export function CargoBar({ mix, band = false, legend = true }: { mix: { cargo: string; tons: number; pct: number }[]; band?: boolean; legend?: boolean }) {
   return (
     <div>

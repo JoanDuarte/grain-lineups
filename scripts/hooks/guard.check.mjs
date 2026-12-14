@@ -1,4 +1,3 @@
-// node --test scripts/hooks/guard.check.mjs (part of `npm run check`). Not *.test.*: vitest would run it inside workerd.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -65,7 +64,6 @@ test('denied', () => {
     'gh\tpr\tmerge 3',
     'echo y | gh pr merge 3',
     'gh pr "merge" 3',
-    // Any call to the merge endpoint, whatever the method spelling (-X PUT, --method=PUT, fields that imply a write).
     'gh api -X PUT repos/JoanDuarte/grain-lineups/pulls/11/merge',
     'gh api --method=PUT /repos/JoanDuarte/grain-lineups/pulls/11/merge -f merge_method=squash',
     'gh api repos/{owner}/{repo}/pulls/11/merge -X PUT',
@@ -126,7 +124,6 @@ test('allowed', () => {
     'gh api repos/JoanDuarte/grain-lineups/pulls/11',
   ];
   for (const command of cases) assert.equal(decide(bash(command)), null, `should allow: ${command}`);
-  // Only the Cloudflare server reaches this repo's production; other MCP tools pass.
   assert.equal(decide({ tool_name: 'mcp__claude_ai_Gmail__send_message', tool_input: {} }), null);
   for (const name of ['search', 'list_workers', 'workers_list', 'kv_namespace_get', 'r2_bucket_get', 'd1_databases_list',
     'search_cloudflare_documentation', 'docs_query', 'describe_worker', 'read_logs'])
@@ -134,8 +131,6 @@ test('allowed', () => {
   assert.equal(decide({ tool_name: 'Read', tool_input: {} }), null);
 });
 
-// The exact hook command from .claude/settings.json, from a checkout whose path has a space, directly and through a
-// symlink; and it fails closed when the script is missing or broken.
 test('the hook command denies, allows, and fails closed', () => {
   const root = mkdtempSync(join(tmpdir(), 'guard check '));
   const hook = JSON.parse(readFileSync(new URL('../../.claude/settings.json', import.meta.url), 'utf8'))

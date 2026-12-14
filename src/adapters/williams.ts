@@ -1,7 +1,3 @@
-// Williams Agroservicios daily "Posición de buques" workbook. It bundles two agencies' line-ups:
-//  - sheet NABSA: the previous business day's NABSA line-up (same data as the NABSA PDF, so NOT ingested again;
-//    the test suite uses it as an oracle for the PDF parser);
-//  - sheet ANTARES: an independent agency line-up. This is what we ingest, as source "antares".
 import * as XLSX from "xlsx";
 import { type Adapter, type LineupRow, type ParsedReport, type Status, clean, country as place, etaRef, excelDate, getBytes, normPort, parseDayMonth } from "../core.ts";
 

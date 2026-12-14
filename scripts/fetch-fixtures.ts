@@ -1,6 +1,3 @@
-// Downloads raw NABSA / Williams files into fixtures/raw/ (git-ignored: these sources do not allow redistribution).
-// NABSA editions are saved by line-up date, so new downloads sit next to the pinned 2026-11-30..12-04 set instead of
-// replacing it. Then `node scripts/derive-fixtures.ts` to refresh fixtures/derived/.
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { parseNabsaPdf } from "../src/adapters/nabsa.ts";
 

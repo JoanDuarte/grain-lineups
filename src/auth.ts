@@ -1,15 +1,8 @@
-// OAuth 2.1 in front of /mcp (docs/auth.md). This Worker is the authorization server MCP clients see (discovery,
-// dynamic registration, CIMD, PKCE, tokens: @cloudflare/workers-oauth-provider) and signs people in with the company's
-// OIDC identity provider (Microsoft Entra ID, or any OIDC IdP). The role comes from the IdP's app roles, never from what
-// the client asks for: Lineups.Read reads every query tool, Lineups.Admin also gets ingest and note generation.
-// Local dev: DEV_LOGIN=true replaces the IdP with a "sign in as read/admin" page and accepts MCP_TOKEN as an admin Bearer
-// token, both only on a loopback host. Compatibility: with no IdP configured, MCP_TOKEN works on any host as a read token.
 import { AuthorizationError, CimdFetchError, OAuthProvider, authorizationErrorRedirect, type AuthRequest, type ConsentDescription, type OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 
 export type Role = "read" | "admin";
 export interface AuthProps { role: Role }
 export const SCOPES: Record<Role, string[]> = { read: ["lineups:read"], admin: ["lineups:read", "lineups:admin"] };
-/** App role values as defined in the IdP (Entra: App registration → App roles). No role, no access. */
 export const IDP_ROLES: Record<Role, string> = { read: "Lineups.Read", admin: "Lineups.Admin" };
 export const AUTH_PATHS = ["/authorize", "/callback", "/token", "/register"];
 
@@ -23,10 +16,8 @@ export interface AuthEnv {
 }
 
 export const isLoopback = (url: URL) => ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
-/** Dev shortcuts (dev sign-in, static tokens) need the var AND a loopback host. */
 export const devMode = (env: { DEV_LOGIN?: string }, url: URL) => env.DEV_LOGIN === "true" && isLoopback(url);
 
-/** The IdP settings, or null while any of the three is missing (then /mcp falls back to MCP_TOKEN: oauthProvider). */
 export const oidcConfig = (env: AuthEnv) =>
   env.OIDC_ISSUER && env.OIDC_CLIENT_ID && env.OIDC_CLIENT_SECRET ? { issuer: env.OIDC_ISSUER, clientId: env.OIDC_CLIENT_ID, secret: env.OIDC_CLIENT_SECRET } : null;
 
@@ -41,7 +32,6 @@ const json = (bytes: Uint8Array) => JSON.parse(new TextDecoder().decode(bytes));
 export interface Jwks { keys: (JsonWebKey & { kid?: string })[] }
 export interface IdTokenCheck { issuer: string; clientId: string; nonce: string; jwks: Jwks; now?: number }
 
-/** Verify an OIDC id_token: RS256 signature against the IdP's JWKS, then iss, aud, exp and nonce. Throws on any failure. */
 export async function verifyIdToken(idToken: string, c: IdTokenCheck): Promise<Record<string, unknown>> {
   const [h, p, s] = idToken.split(".");
   if (!h || !p || !s) throw new Error("malformed id_token");
@@ -97,7 +87,6 @@ async function grant(oauth: OAuthHelpers, request: AuthRequest, userId: string, 
   return redirect(headers, redirectTo);
 }
 
-/** GET/POST /authorize and GET /callback (the IdP's redirect). Everything else the provider answers itself. */
 async function authorizeRoutes(req: Request, env: AuthEnv & { OAUTH_PROVIDER: OAuthHelpers }): Promise<Response> {
   const url = new URL(req.url);
   const oauth = env.OAUTH_PROVIDER;
@@ -177,13 +166,10 @@ export function oauthProvider<E extends AuthEnv>(origin: string, mcp: ExportedHa
       tokenEndpoint: "/token",
       clientRegistrationEndpoint: "/register",
       clientIdMetadataDocumentEnabled: true,
-      // The role is fixed at sign-in. Removing it in the IdP takes effect when the refresh token expires: a week at most.
       refreshTokenTTL: 7 * 24 * 3600,
       scopesSupported: SCOPES.admin,
       requiredScopes: SCOPES.read,
       resourceMetadata: { resource: `${origin}/mcp`, authorization_servers: [origin], resource_name: "grain-lineups" },
-      // The static Bearer token MCP_TOKEN: admin on localhost with DEV_LOGIN; read (the query tools) on any host while no
-      // IdP is configured, so a deployment keeps today's token until the Entra app exists. Once OIDC is set, only OAuth.
       resolveExternalToken: async ({ token, request, env }) => {
         if (!token || !(await bearer(request, env.MCP_TOKEN))) return null;
         const role: Role | null = devMode(env, new URL(request.url)) ? "admin" : oidcConfig(env) ? null : "read";

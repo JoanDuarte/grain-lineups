@@ -1,4 +1,3 @@
-// JSON endpoints behind the web app. Read-only; same queries the MCP tools use.
 import { changesSinceLast, latestReport, listReports } from "./queries.ts";
 import { agriSql, countVessels, distinctVesselNames } from "./core.ts";
 import { congestion, weeklyFlows, FLOW_KEYS, type FlowKey } from "./history.ts";
@@ -9,11 +8,9 @@ import { pendingRejection } from "./ingest.ts";
 type Row = Record<string, any>;
 const AGRI = agriSql();
 
-/** Cargo-mix bins of the design system (cargo-* tokens). */
 export const cargoBin = (c: string) =>
   c === "wheat" ? "wheat" : c === "corn" ? "corn" : c === "soybean_meal" || c === "soy_hulls" ? "soybean_meal" : c === "soybean_oil" ? "soybean_oil" : "other";
 
-/** Shares in whole percent that add up to exactly 100 (largest remainder). */
 export function percentages<T extends { tons: number }>(xs: T[]): (T & { pct: number })[] {
   const total = xs.reduce((s, x) => s + x.tons, 0);
   if (!total) return xs.map((x) => ({ ...x, pct: 0 }));
@@ -37,14 +34,17 @@ export const MAX_PORTS = 10;
 const portsParam = (url: URL) =>
   [...new Set((url.searchParams.get("ports") ?? GRAN_ROSARIO.join(",")).split(",").map((p) => p.trim().toUpperCase().slice(0, 40)).filter(Boolean))].slice(0, MAX_PORTS);
 
-/**
- * NABSA publishes every weekday and the cron fetches it at 21:00 UTC. From 21:30 UTC a weekday counts as missed if the
- * latest stored edition is older than that day. One or two missed days can be public holidays; three is stale.
- */
+const DAILY_CUTOFF_UTC = "T21:30:00Z";
+const MS_PER_DAY = 86_400_000;
+const isUtcWeekday = (ms: number) => {
+  const day = new Date(ms).getUTCDay();
+  return day !== 0 && day !== 6;
+};
+
 export const STALE_AFTER = 3;
 export function missedWeekdays(asOf: string, now: number) {
   let n = 0;
-  for (let t = Date.parse(asOf + "T21:30:00Z") + 86400000; t <= now; t += 86400000) if (new Date(t).getUTCDay() % 6) n++; // 0 and 6: Sunday, Saturday
+  for (let t = Date.parse(asOf + DAILY_CUTOFF_UTC) + MS_PER_DAY; t <= now; t += MS_PER_DAY) if (isUtcWeekday(t)) n++;
   return n;
 }
 
@@ -55,7 +55,6 @@ async function today(db: D1Database, url: URL, now: number) {
   if (!rep) return { ports, report: null, rejected };
   const rows = (await db.prepare(`SELECT port, terminal, terminal_raw, vessel, vessel_key, commodity, commodity_raw, commodity_group, operation, tons, status, eta, eta_ref, etb, etf, destination, charterer
       FROM lineup_rows WHERE report_id = ? AND port IN (${ports.map(() => "?").join(",")}) ${all ? "" : `AND ${AGRI}`}`).bind(rep.report_id, ...ports).all<Row>()).results;
-  // The headline counts cargo being loaded, as the note and the River view do; with all=1 it counts every row listed.
   const stat = (s: string) => { const xs = rows.filter((r) => r.status === s && (all || r.operation === "load")); return { vessels: countVessels(xs), tons: Math.round(xs.reduce((a, r) => a + (r.tons ?? 0), 0)) }; };
   const d: Row = await changesSinceLast(db, "nabsa", undefined, undefined, ports);
   let changes = null;
@@ -66,14 +65,12 @@ async function today(db: D1Database, url: URL, now: number) {
       ...removed.map((p: Row) => ({ kind: p.likely === "sailed" ? "sailed" : "dropped", ...pick(p) })),
       ...changed.filter((c: Row) => c.changes.status && ["arrived", "berthed"].includes(c.changes.status[1])).map((c: Row) => ({ kind: "arrived", ...pick(c), status: c.changes.status })),
       ...added.map((p: Row) => ({ kind: "new", ...pick(p) })),
-      // A new ETA reference point (Recalada -> port) is progress, not a slip: only same-reference moves count.
       ...changed.filter((c: Row) => c.changes.eta_shift_days || (c.changes.etb && c.changes.etb[0] && c.changes.etb[1])).map((c: Row) => ({
         kind: "eta", ...pick(c), field: c.changes.eta_shift_days ? "eta" : "etb", was: (c.changes.eta_shift_days ? c.changes.eta : c.changes.etb)[0], now: (c.changes.eta_shift_days ? c.changes.eta : c.changes.etb)[1],
         shift_days: c.changes.eta_shift_days?.[1] ?? null, month_typo: !!c.changes.possible_month_typo })),
       ...changed.filter((c: Row) => c.changes.tons).map((c: Row) => ({ kind: "tonnage", ...pick(c), was: c.changes.tons[0], now: c.changes.tons[1] })),
     ];
     const ref_updates = changed.filter((c: Row) => c.changes.eta_ref && !c.changes.eta_shift_days && !c.changes.etb).length;
-    // Vessels, not list lines: a vessel that sailed with two cargoes has two lines in the list and counts once.
     const counts = Object.fromEntries(["sailed", "arrived", "new", "eta", "tonnage", "dropped"].map((k) => [k, countVessels(list.filter((x) => x.kind === k))]));
     changes = { from_report: d.from_report, to_report: d.to_report, counts, ref_updates, list };
   }
@@ -95,7 +92,6 @@ async function today(db: D1Database, url: URL, now: number) {
 }
 const pick = (p: Row) => ({ vessel: p.vessel, port: p.port, terminal: p.terminal, commodity: p.commodity, tons: p.tons, eta: p.eta, etb: p.etb, destinations: p.destinations, charterer: p.charterer });
 
-/** Terminals along the river with what is at each one now, plus the congestion signals. */
 async function river(db: D1Database, url: URL) {
   const ports = portsParam(url);
   const rep = await latestReport(db, "nabsa");
@@ -119,14 +115,9 @@ async function river(db: D1Database, url: URL) {
 
 const TTL_MS = 5 * 60_000, MAX_ENTRIES = 200;
 const cache = new Map<string, { at: number; body: string }>();
-/** After a manual ingest or note, so the API does not serve the previous data. */
 export const clearApiCache = () => cache.clear();
 
-/**
- * Every public request is answered from a per-isolate cache for 5 minutes, keyed by the normalised parameters only
- * (so ?x=random does not bypass it). Data changes once per weekday cron, and a request loop must not turn into D1 reads:
- * congestion() reads the whole NABSA history. Cache API is not an option: it is a no-op on *.workers.dev.
- */
+// Cloudflare Workers Cache API is a no-op on *.workers.dev, so cache per isolate.
 export async function handleApi(db: D1Database, url: URL, now = Date.now()): Promise<Response | null> {
   const p = url.pathname;
   const groupBy = url.searchParams.get("group_by") ?? "terminal";
@@ -152,8 +143,6 @@ export async function handleApi(db: D1Database, url: URL, now = Date.now()): Pro
     cache.set(key, { at: now, body: text });
   }
   if (p !== "/api/health") return new Response(text, { headers: HEADERS });
-  // Health: 503 once the data is stale (the "Stale data" workflow fails on it and GitHub emails the failure). Only the
-  // latest edition comes from the cache; the verdict is worked out on every request. ?at= asks about another moment.
   const { latest } = JSON.parse(text);
   const missed_weekdays = latest ? missedWeekdays(latest.as_of, at) : null;
   const ok = missed_weekdays !== null && missed_weekdays < STALE_AFTER;

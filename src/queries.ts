@@ -1,4 +1,3 @@
-// Read side: everything the MCP tools answer. Pure SQL over D1 plus small in-memory diffing.
 import { agriSql, commodityCode, countVessels, vesselKey } from "./core.ts";
 
 type Row = Record<string, any>;
@@ -10,7 +9,6 @@ export async function listReports(db: D1Database, source?: string, limit = 20) {
   return (await q.all()).results;
 }
 
-/** Latest report per source on or before `asOf` (default: latest overall). */
 export async function latestReport(db: D1Database, source: string, asOf?: string): Promise<Row | null> {
   return db
     .prepare("SELECT * FROM reports WHERE source = ? AND (?2 IS NULL OR as_of <= ?2) ORDER BY as_of DESC, fetched_at DESC LIMIT 1")
@@ -53,9 +51,6 @@ export async function searchLineup(db: D1Database, a: SearchArgs) {
 
 const pickReport = (r: Row) => ({ report_id: r.report_id, source: r.source, as_of: r.as_of, label: r.label });
 
-// ---------- versions / diffs ----------
-
-/** A "position" = one vessel loading one commodity at one port. Parcels to several destinations are summed. */
 export type Position = { key: string; vessel: string; vessel_key: string; port: string; commodity: string; group: string; terminal: string | null; charterer: string | null; operation: string | null; tons: number; status: string; eta: string | null; eta_ref: string | null; etb: string | null; etf: string | null; destinations: string[] };
 
 async function positions(db: D1Database, reportId: string): Promise<Map<string, Position>> {
@@ -75,7 +70,10 @@ async function positions(db: D1Database, reportId: string): Promise<Map<string, 
   return m;
 }
 
+export const MONTH_TYPO_MIN_SHIFT_DAYS = 28;
 const days = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+const isPossibleMonthTypo = (before: string, after: string, shiftDays: number) =>
+  before.slice(8) === after.slice(8) && Math.abs(shiftDays) >= MONTH_TYPO_MIN_SHIFT_DAYS;
 
 export async function diffReports(db: D1Database, fromId: string, toId: string, ports?: string[]) {
   const inPorts = (m: Map<string, Position>) => (ports?.length ? new Map([...m].filter(([, p]) => ports.includes(p.port))) : m);
@@ -85,8 +83,6 @@ export async function diffReports(db: D1Database, fromId: string, toId: string, 
   for (const [k, p] of a) {
     const q = b.get(k);
     if (!q) {
-      // NABSA drops a vessel once it sails; one that was alongside/finishing is most likely gone.
-      // A vessel that was discharging left too, but its cargo came in: it is not tonnes sailed.
       removed.push({ ...p, likely: p.status === "berthed" && p.operation !== "discharge" ? "sailed" : "dropped_or_moved" });
       continue;
     }
@@ -94,24 +90,21 @@ export async function diffReports(db: D1Database, fromId: string, toId: string, 
     for (const f of ["terminal", "status", "eta", "eta_ref", "etb", "etf"] as const) if (p[f] !== q[f]) ch[f] = [p[f], q[f]];
     if (Math.abs(p.tons - q.tons) >= 1) ch.tons = [p.tons, q.tons];
     if (p.destinations.join() !== q.destinations.join()) ch.destinations = [p.destinations, q.destinations];
-    // A shift is only meaningful against the same reference point (ETA at pilot station vs ETA at port is not a slip).
     if (p.eta && q.eta && p.eta !== q.eta && p.eta_ref === q.eta_ref) {
-      ch.eta_shift_days = [null, days(p.eta, q.eta)];
-      // Same day, different month (29/11 -> 29/12) is more often a typo in the source than a real 30-day slip.
-      if (p.eta.slice(8) === q.eta.slice(8) && Math.abs(days(p.eta, q.eta)) >= 28) ch.possible_month_typo = [p.eta, q.eta];
+      const shiftDays = days(p.eta, q.eta);
+      ch.eta_shift_days = [null, shiftDays];
+      if (isPossibleMonthTypo(p.eta, q.eta, shiftDays)) ch.possible_month_typo = [p.eta, q.eta];
     }
     if (Object.keys(ch).length) changed.push({ ...q, changes: ch });
   }
   const sum = (xs: Position[]) => Math.round(xs.reduce((s, x) => s + x.tons, 0));
   return {
     from: fromId, to: toId,
-    // added, removed and changed count positions (a vessel with two cargoes is two); the *_vessels fields count vessels.
     summary: { added: added.length, added_vessels: countVessels(added), added_tons: sum(added), removed: removed.length, removed_vessels: countVessels(removed), removed_tons: sum(removed), changed: changed.length, changed_vessels: countVessels(changed) },
     added, removed, changed,
   };
 }
 
-/** Diff the latest report of a source against the one before it (or an explicit pair). */
 export async function changesSinceLast(db: D1Database, source = "nabsa", toId?: string, fromId?: string, ports?: string[]) {
   const to = toId ? await db.prepare("SELECT * FROM reports WHERE report_id = ?").bind(toId).first<Row>() : await latestReport(db, source);
   if (!to) return { error: `no reports for ${source}` };
@@ -122,8 +115,6 @@ export async function changesSinceLast(db: D1Database, source = "nabsa", toId?: 
   if (!from) return { error: `only one ${to.source} report stored; nothing to diff yet`, to: pickReport(to) };
   return { from_report: pickReport(from), to_report: pickReport(to), ...(await diffReports(db, from.report_id, to.report_id, ports)) };
 }
-
-// ---------- aggregates ----------
 
 const GROUPS = { commodity: "commodity", destination: "COALESCE(destination, 'UNKNOWN')", port: "port", charterer: "COALESCE(charterer, 'UNKNOWN')", terminal: "port || ' / ' || COALESCE(terminal, '?')", status: "status" } as const;
 
@@ -147,9 +138,6 @@ export async function totals(db: D1Database, a: { group_by: keyof typeof GROUPS;
   };
 }
 
-// ---------- cross-source ----------
-
-/** Vessel keys that are alongside or at the anchorage: the most date-sensitive part of a line-up. */
 async function activeVessels(db: D1Database, reportId: string) {
   const r = await db.prepare("SELECT DISTINCT vessel_key FROM lineup_rows WHERE report_id = ? AND status IN ('berthed','arrived')").bind(reportId).all<{ vessel_key: string }>();
   return new Set(r.results.map((x) => x.vessel_key));
@@ -175,7 +163,6 @@ export async function alignReport(db: D1Database, source: string, ref: Row) {
   return { report: best, overlap: Math.round(bestScore * 100) / 100 };
 }
 
-/** Same vessel + commodity + port in two independent agencies' line-ups: where do they disagree? */
 export async function discrepancies(db: D1Database, a: { source_a?: string; source_b?: string; as_of?: string; port?: string; min_tons_diff?: number; min_eta_days?: number }) {
   const sa = a.source_a ?? "nabsa", sb = a.source_b ?? "antares";
   const rb = await latestReport(db, sb, a.as_of);
@@ -200,8 +187,6 @@ export async function discrepancies(db: D1Database, a: { source_a?: string; sour
     if (x.destinations.length && y.destinations.length && !x.destinations.some((d) => y.destinations.includes(d)))
       issues.push({ ...base, field: "destination", [sa]: x.destinations, [sb]: y.destinations });
   }
-  // Coverage: grain/oilseed positions only one agency lists, at ports both cover. A vessel listed by both at
-  // different ports (e.g. top-off at Bahía Blanca) shows up here once per side.
   const portsOf = (m: Map<string, Position>) => new Set([...m.values()].map((p) => p.port));
   const sharedPorts = new Set([...portsOf(pa)].filter((p) => portsOf(pb).has(p)));
   const only = (m: Map<string, Position>, other: Map<string, Position>) =>
@@ -222,7 +207,6 @@ export async function discrepancies(db: D1Database, a: { source_a?: string; sour
   };
 }
 
-/** `vessel` is a name or a 7-digit IMO (resolved through the vessels registry). */
 export async function vesselHistory(db: D1Database, vessel: string) {
   const imo = vessel.replace(/^IMO\s*/i, "").trim();
   const key = /^\d{7}$/.test(imo)
@@ -235,7 +219,6 @@ export async function vesselHistory(db: D1Database, vessel: string) {
     .bind(key).all()).results;
 }
 
-/** Vessel-level line-up vs MAGyP's published per-port totals for the next 15 days. */
 export async function reconcileWithMagyp(db: D1Database, as_of?: string) {
   const mg = await latestReport(db, "magyp", as_of);
   if (!mg) return { error: "no MAGyP report" };
@@ -254,8 +237,6 @@ export async function reconcileWithMagyp(db: D1Database, as_of?: string) {
   };
 }
 
-// ---------- windows and vessel-level cross-checks ----------
-
 const AGRI = agriSql();
 
 async function windowRows(db: D1Database, rep: Row, a: { commodity?: string; ports?: string[]; days: number }) {
@@ -268,7 +249,6 @@ async function windowRows(db: D1Database, rep: Row, a: { commodity?: string; por
 }
 const summarize = (rows: Row[]) => ({ vessels: countVessels(rows), tons: Math.round(rows.reduce((s, r) => s + (r.tons ?? 0), 0)) });
 
-/** Vessels alongside, at anchorage, or due within `days` of the report date; optionally vs the report a week earlier. */
 export async function lineupWindow(db: D1Database, a: { commodity?: string; ports?: string[]; days?: number; as_of?: string; compare_to?: "previous_week" }) {
   const days = a.days ?? 7;
   const rep = await latestReport(db, "nabsa", a.as_of);
@@ -286,10 +266,6 @@ export async function lineupWindow(db: D1Database, a: { commodity?: string; port
   return out;
 }
 
-/**
- * Vessel by vessel: MAGyP's 15-day list vs the NABSA line-up of the closest earlier-or-same day. MAGyP lumps oilseed
- * products as byproducts and has no ETAs, so positions are matched on vessel + port with products folded the same way.
- */
 export async function nabsaVsMagyp(db: D1Database, a: { as_of?: string; ports?: string[]; min_tons_diff?: number } = {}) {
   const mg = await latestReport(db, "magyp", a.as_of);
   if (!mg) return { error: "no MAGyP report" };
@@ -304,7 +280,7 @@ export async function nabsaVsMagyp(db: D1Database, a: { as_of?: string; ports?: 
     .bind(rep.report_id, ...(a.ports ?? []), ...(window ? [mg.as_of] : [])).all<Row>()).results;
   if (!mg.row_count) return { magyp_report: pickReport(mg), error: "this MAGyP edition has no usable vessel list (its vessel sheet did not add up to its own totals); use reconcile_with_magyp for port totals" };
   const [m, n] = await Promise.all([load(mg, false), load(nb, true)]);
-  const ports = new Set(m.map((r) => r.port)); // compare only ports MAGyP covers
+  const ports = new Set(m.map((r) => r.port));
   const idx = new Map(n.filter((r) => ports.has(r.port)).map((r) => [`${r.port}|${r.vessel_key}`, r]));
   const only_in_magyp: Row[] = [], tons_differ: Row[] = [], terminal_differs: Row[] = [];
   for (const r of m) {

@@ -1,5 +1,3 @@
-// node --test scripts/eval.check.mjs (part of `npm run check`). The eval spends the Claude subscription: it must not
-// start without a call cap, and must not pass the cap. `claude` is a stub here that only counts its calls.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
