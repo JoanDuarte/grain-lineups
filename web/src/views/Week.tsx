@@ -1,28 +1,22 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { api, cargoLabel, dm, t } from "@/format";
+import { cargoLabel, dm, t } from "@/format";
+import { useApi } from "@/lib/use-api";
 
 const KEYS = ["terminal", "commodity", "charterer", "destination"] as const;
 
 export function Week({ ports }: { ports: string }) {
   const [key, setKey] = useState<string>("terminal");
-  const [d, setD] = useState<any>(null);
-  useEffect(() => {
-    // Ignore a response that lands after the grouping changed: its rows have no field for the new key.
-    let live = true;
-    setD(null);
-    api(`/api/week?group_by=${key}&ports=${encodeURIComponent(ports)}`).then((x) => live && setD(x));
-    return () => { live = false; };
-  }, [ports, key]);
+  const { data: d, error } = useApi(`/api/week?group_by=${key}&ports=${encodeURIComponent(ports)}`);
   const f = d?.flows;
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">Tonnes sailed per week <span className="text-sm font-normal text-muted-foreground">weeks start Monday</span></h2>
-        <Tabs value={key} onValueChange={(v) => { setD(null); setKey(v); }}><TabsList aria-label="Group by">{KEYS.map((k) => <TabsTrigger key={k} value={k}>{k === "charterer" ? "shipper" : k}</TabsTrigger>)}</TabsList></Tabs>
+        <Tabs value={key} onValueChange={setKey}><TabsList aria-label="Group by">{KEYS.map((k) => <TabsTrigger key={k} value={k}>{k === "charterer" ? "shipper" : k}</TabsTrigger>)}</TabsList></Tabs>
       </div>
-      {!f ? <p className="text-muted-foreground">Loading…</p> : !f.weeks.length ? <p className="text-muted-foreground">No sailings recorded yet: history starts with the second stored report.</p> : (
+      {error ? <p className="text-destructive">{error}</p> : !f ? <p className="text-muted-foreground">Loading…</p> : !f.weeks.length ? <p className="text-muted-foreground">No sailings recorded yet: history starts with the second stored report.</p> : (
         <>
           <div className="overflow-x-auto rounded-lg border border-border">
             <Table>

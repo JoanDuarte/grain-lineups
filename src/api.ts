@@ -1,13 +1,13 @@
 // JSON endpoints behind the web app. Read-only; same queries the MCP tools use.
 import { changesSinceLast, latestReport, listReports } from "./queries.ts";
-import { vesselKey } from "./core.ts";
+import { agriSql, countVessels, distinctVesselNames } from "./core.ts";
 import { congestion, weeklyFlows, FLOW_KEYS, type FlowKey } from "./history.ts";
 import { GRAN_ROSARIO, riverOrder, terminalInfo } from "./terminals.ts";
 import { latestNote } from "./note.ts";
 import { pendingRejection } from "./ingest.ts";
 
 type Row = Record<string, any>;
-const AGRI = "commodity_group IN ('grain','oilseed_product','other_agri')";
+const AGRI = agriSql();
 
 /** Cargo-mix bins of the design system (cargo-* tokens). */
 export const cargoBin = (c: string) =>
@@ -56,7 +56,7 @@ async function today(db: D1Database, url: URL, now: number) {
   const rows = (await db.prepare(`SELECT port, terminal, terminal_raw, vessel, vessel_key, commodity, commodity_raw, commodity_group, operation, tons, status, eta, eta_ref, etb, etf, destination, charterer
       FROM lineup_rows WHERE report_id = ? AND port IN (${ports.map(() => "?").join(",")}) ${all ? "" : `AND ${AGRI}`}`).bind(rep.report_id, ...ports).all<Row>()).results;
   // The headline counts cargo being loaded, as the note and the River view do; with all=1 it counts every row listed.
-  const stat = (s: string) => { const xs = rows.filter((r) => r.status === s && (all || r.operation === "load")); return { vessels: new Set(xs.map((r) => r.vessel_key)).size, tons: Math.round(xs.reduce((a, r) => a + (r.tons ?? 0), 0)) }; };
+  const stat = (s: string) => { const xs = rows.filter((r) => r.status === s && (all || r.operation === "load")); return { vessels: countVessels(xs), tons: Math.round(xs.reduce((a, r) => a + (r.tons ?? 0), 0)) }; };
   const d: Row = await changesSinceLast(db, "nabsa", undefined, undefined, ports);
   let changes = null;
   if (!d.error) {
@@ -74,7 +74,7 @@ async function today(db: D1Database, url: URL, now: number) {
     ];
     const ref_updates = changed.filter((c: Row) => c.changes.eta_ref && !c.changes.eta_shift_days && !c.changes.etb).length;
     // Vessels, not list lines: a vessel that sailed with two cargoes has two lines in the list and counts once.
-    const counts = Object.fromEntries(["sailed", "arrived", "new", "eta", "tonnage", "dropped"].map((k) => [k, new Set(list.filter((x) => x.kind === k).map((x) => vesselKey(x.vessel))).size]));
+    const counts = Object.fromEntries(["sailed", "arrived", "new", "eta", "tonnage", "dropped"].map((k) => [k, countVessels(list.filter((x) => x.kind === k))]));
     changes = { from_report: d.from_report, to_report: d.to_report, counts, ref_updates, list };
   }
   const mg = await latestReport(db, "magyp");
@@ -100,15 +100,16 @@ async function river(db: D1Database, url: URL) {
   const ports = portsParam(url);
   const rep = await latestReport(db, "nabsa");
   if (!rep) return { ports, report: null, terminals: [] };
+  type RiverRow = { port: string; terminal: string | null; vessel: string; vessel_key: string; status: string; commodity: string; tons: number | null };
   const rows = (await db.prepare(`SELECT port, terminal, vessel, vessel_key, status, commodity, tons FROM lineup_rows WHERE report_id = ? AND operation = 'load' AND ${AGRI}
-      AND port IN (${ports.map(() => "?").join(",")})`).bind(rep.report_id, ...ports).all<Row>()).results;
+      AND port IN (${ports.map(() => "?").join(",")})`).bind(rep.report_id, ...ports).all<RiverRow>()).results;
   const cg: Row = await congestion(db, { ports });
   const sig = new Map<string, Row>((cg.rows ?? []).map((r: Row) => [r.terminal, r]));
-  const by = new Map<string, Row[]>();
+  const by = new Map<string, RiverRow[]>();
   for (const r of rows) { const k = `${r.port}|${r.terminal ?? "?"}`; by.set(k, [...(by.get(k) ?? []), r]); }
   const terminals = [...by].map(([k, rs]) => {
     const [port, terminal] = k.split("|");
-    const st = (s: string) => ({ vessels: [...new Set(rs.filter((r) => r.status === s).map((r) => r.vessel))], tons: Math.round(rs.filter((r) => r.status === s).reduce((a, r) => a + (r.tons ?? 0), 0)) });
+    const st = (s: string) => { const xs = rs.filter((r) => r.status === s); return { vessels: distinctVesselNames(xs), tons: Math.round(xs.reduce((a, r) => a + (r.tons ?? 0), 0)) }; };
     const c = sig.get(`${port} / ${terminal}`);
     return { ...terminalInfo(port, terminal), terminal, berthed: st("berthed"), arrived: st("arrived"), expected: st("expected"), cargo_mix: cargoMix(rs),
       days_of_lineup: c?.days_of_lineup ?? null, magyp_loaded_last_week: c?.magyp_loaded_last_week ?? null, waiting_now: c?.waiting_now ?? [], eta_reliability: c?.eta_reliability ?? null };

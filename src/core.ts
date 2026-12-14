@@ -81,6 +81,23 @@ export const country = (s: unknown) => { const c = clean(s); return c ? COUNTRY_
 
 export const vesselKey = (name: string) => name.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
+/** Single source of truth for agricultural commodity SQL predicates across queries, history, API and note facts. */
+export const agriSql = (alias = "") => `${alias}commodity_group IN ('grain','oilseed_product','other_agri')`;
+
+/** Deduplicate vessel display names by canonical `vessel_key`, never raw `vessel` spellings. */
+export function distinctVesselNames(rows: { vessel: string; vessel_key?: string | null }[]): string[] {
+  const seen = new Map<string, string>();
+  for (const r of rows) {
+    const k = r.vessel_key || vesselKey(r.vessel);
+    if (!seen.has(k)) seen.set(k, r.vessel);
+  }
+  return [...seen.values()];
+}
+
+/** Count distinct vessels by canonical `vessel_key` (never cargo rows or raw `vessel` spellings). */
+export const countVessels = (rows: { vessel?: string; vessel_key?: string | null }[]) =>
+  new Set(rows.map((r) => r.vessel_key || vesselKey(r.vessel ?? ""))).size;
+
 const PORT_ALIASES: Record<string, string> = {
   "B. BLANCA": "BAHIA BLANCA",
   "NECOCHEA / QUEQUEN": "NECOCHEA",

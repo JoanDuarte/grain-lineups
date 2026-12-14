@@ -18,7 +18,7 @@
   },
   // OAuth clients, grants and tokens (hashed; props encrypted). No id: wrangler creates the namespace on first deploy.
   "kv_namespaces": [{ "binding": "OAUTH_KV" }],
-  // Workers Logs: every JSON log line is indexed and queryable (README "Observability").
+  // Workers Logs: every JSON log line is indexed and queryable (docs/engineering.md#observability).
   "observability": { "enabled": true },
   // Per-IP rate limit (Workers Rate Limiting binding; period must be 10 or 60 s, counted per Cloudflare location). Over it: 429.
   "ratelimits": [

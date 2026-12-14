@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // PRIVATE Worker: only the cron runs on Cloudflare. No workers.dev URL, no routes or custom domains, no preview
-  // URLs, and src/cron.ts answers 404 to any request. The web app and the MCP run locally (wrangler.jsonc).
+  // URLs, and src/cron.ts answers 404 to any request. The public web app and MCP run in the separate app Worker (wrangler.jsonc).
   "name": "grain-lineups-cron",
   "main": "src/cron.ts",
   "compatibility_date": "2026-11-01",

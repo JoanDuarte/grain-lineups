@@ -4,7 +4,7 @@ import { createGateway, generateText, type LanguageModel } from "ai";
 import { latestReport } from "./queries.ts";
 import { congestion, weekStart, weeklyFlows } from "./history.ts";
 import { GRAN_ROSARIO } from "./terminals.ts";
-import { sha256 } from "./core.ts";
+import { agriSql, sha256 } from "./core.ts";
 
 type Row = Record<string, any>;
 /** `key` says what a fact is about ("arrived", "waiting", "sailed_week"…): the eval graders use it to find the sentence that reports each figure. The model never sees it. */
@@ -25,7 +25,7 @@ export async function buildFacts(db: D1Database, ports = GRAN_ROSARIO): Promise<
   add("lineup", `Latest line-up: NABSA ${rep.label ?? ""} dated ${dm(rep.as_of)}/${rep.as_of.slice(0, 4)}, ports ${where}.`);
 
   const st = (await db.prepare(`SELECT status, COUNT(DISTINCT vessel_key) AS v, SUM(COALESCE(tons,0)) AS t FROM lineup_rows WHERE report_id = ? AND operation = 'load'
-      AND commodity_group IN ('grain','oilseed_product','other_agri') AND port IN (${ports.map(() => "?").join(",")}) GROUP BY status`).bind(rep.report_id, ...ports).all<Row>()).results;
+      AND ${agriSql()} AND port IN (${ports.map(() => "?").join(",")}) GROUP BY status`).bind(rep.report_id, ...ports).all<Row>()).results;
   for (const s of st.filter((x) => x.status !== "unknown")) add(s.status === "berthed" ? "alongside" : s.status, `${where}: ${s.v} vessels ${s.status === "berthed" ? "alongside" : s.status}, ${n(s.t)} t of grains and oilseed products.`);
 
   const f: Row = await weeklyFlows(db, { group_by: "commodity", ports });

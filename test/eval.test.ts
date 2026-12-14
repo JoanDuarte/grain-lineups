@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { env } from "cloudflare:workers";
 import { runAdapters, store } from "../src/ingest.ts";
 import { ADAPTERS } from "../src/adapters/index.ts";
-import { buildEvents, weeklyFlows } from "../src/history.ts";
+import { buildEvents, congestion, weeklyFlows } from "../src/history.ts";
 import { type Fact, buildFacts, numbers } from "../src/note.ts";
 import { handleApi } from "../src/api.ts";
 import { type Expected, expectedKeys, expectedNumbers, gradeNote } from "../evals/grade.ts";
@@ -47,12 +47,17 @@ describe("weekly-note eval: facts against the expected answers", () => {
   });
 
   it("counts loading vessels alongside on the page, as the note does (Circ. 230: 21, not the 22 that include one discharging wheat)", async () => {
-    const e = golden.cases.find((c) => c.id === "c230-upriver")!.expected;
-    expect([e.alongside.vessels, e.alongside_any_operation.vessels]).toEqual([21, 22]);
-    const today: any = await (await handleApi(env.DB, new URL("https://x/api/today")))!.json();
-    expect(today.stats.berthed).toEqual({ vessels: e.alongside.vessels, tons: e.alongside.tons });
-    expect(today.stats.arrived).toEqual({ vessels: e.arrived.vessels, tons: e.arrived.tons });
-    expect(today.rows.some((r: any) => r.operation === "discharge")).toBe(true); // still listed, marked as discharging
+    for (const c of golden.cases.filter((x) => x.as_of === "2026-12-11")) {
+      const e = c.expected;
+      if (c.id === "c230-upriver") expect([e.alongside.vessels, e.alongside_any_operation.vessels]).toEqual([21, 22]);
+      const today: any = await (await handleApi(env.DB, new URL(`https://x/api/today?ports=${encodeURIComponent(c.ports.join(","))}`)))!.json();
+      expect(today.stats.berthed, c.id).toEqual({ vessels: e.alongside.vessels, tons: e.alongside.tons });
+      expect(today.stats.arrived, c.id).toEqual({ vessels: e.arrived.vessels, tons: e.arrived.tons });
+      expect(today.stats.expected, c.id).toEqual({ vessels: e.expected.vessels, tons: e.expected.tons });
+      if (c.id === "c230-upriver") expect(today.rows.some((r: any) => r.operation === "discharge")).toBe(true); // still listed, marked as discharging
+      const cg: any = await congestion(env.DB, { ports: c.ports });
+      expect(cg.waiting_vessels, c.id).toBe(e.waiting.vessels);
+    }
   });
 
   it("does not count a vessel that finished discharging as tonnes sailed", async () => {

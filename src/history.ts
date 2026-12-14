@@ -1,5 +1,6 @@
 // History built from stored snapshots: events between consecutive reports, weekly flows, congestion.
 // NABSA keeps only five editions online, so everything here grows with the cron; every answer states its coverage.
+import { agriSql, countVessels } from "./core.ts";
 import { type Position, diffReports } from "./queries.ts";
 
 type Row = Record<string, any>;
@@ -66,7 +67,7 @@ export async function weeklyFlows(db: D1Database, a: { group_by?: FlowKey; ports
   const where = ["kind = 'sailed'", "source = 'nabsa'"]; const binds: unknown[] = [];
   if (a.ports?.length) { where.push(`port IN (${a.ports.map(() => "?").join(",")})`); binds.push(...a.ports); }
   if (a.commodity) { where.push("commodity = ?"); binds.push(a.commodity); }
-  if (a.grains_only ?? true) where.push("commodity_group IN ('grain','oilseed_product','other_agri')");
+  if (a.grains_only ?? true) where.push(agriSql());
   const ev = (await db.prepare(`SELECT on_date, ${g} AS k, tons, vessel_key FROM lineup_events WHERE ${where.join(" AND ")}`).bind(...binds).all<Row>()).results;
   const weeks = [...new Set(ev.map((e) => weekStart(e.on_date)))].sort().slice(-(a.weeks ?? 8));
   const cell = new Map<string, { tons: number; vessels: Set<string> }>();
@@ -101,7 +102,7 @@ export async function weeklyFlows(db: D1Database, a: { group_by?: FlowKey; ports
     weeks, rows,
     totals: Object.fromEntries(weeks.map((w) => [w, rows.reduce((s, r) => s + (r.by_week[w] ?? 0), 0)])),
     // Vessels, each once per week: one that sailed with two cargoes is one vessel.
-    vessels: Object.fromEntries(weeks.map((w) => [w, new Set(ev.filter((e) => weekStart(e.on_date) === w).map((e) => e.vessel_key)).size])),
+    vessels: Object.fromEntries(weeks.map((w) => [w, countVessels(ev.filter((e) => weekStart(e.on_date) === w))])),
     magyp_loaded_by_week: Object.fromEntries([...magyp].sort()),
     coverage: { ...(await coverage(db)), note: "Weeks before the first stored report have no data. Comparisons need at least two weeks of reports." },
   };
@@ -120,13 +121,12 @@ export async function congestion(db: D1Database, a: { ports?: string[] } = {}) {
   if (!rep) return { error: "no NABSA report" };
   const inPorts = a.ports?.length ? `AND port IN (${a.ports.map(() => "?").join(",")})` : "";
   const P = a.ports ?? [];
-  const agri = "commodity_group IN ('grain','oilseed_product','other_agri')";
-  const now = (await db.prepare(`SELECT port, terminal, vessel, vessel_key, status, eta, eta_ref, tons FROM lineup_rows WHERE report_id = ? AND operation = 'load' AND ${agri} ${inPorts}`)
+  const now = (await db.prepare(`SELECT port, terminal, vessel, vessel_key, status, eta, eta_ref, tons FROM lineup_rows WHERE report_id = ? AND operation = 'load' AND ${agriSql()} ${inPorts}`)
     .bind(rep.report_id, ...P).all<Row>()).results;
 
   // First time each vessel was seen alongside, and its arrival date, across all stored reports.
   const seen = (await db.prepare(`SELECT l.vessel_key, l.port, l.terminal, l.status, l.eta, l.etb, r.as_of FROM lineup_rows l JOIN reports r USING (report_id)
-      WHERE r.source = 'nabsa' AND l.status IN ('arrived','berthed') AND l.${agri} ${inPorts.replace("port", "l.port")}`).bind(...P).all<Row>()).results;
+      WHERE r.source = 'nabsa' AND l.status IN ('arrived','berthed') AND ${agriSql("l.")} ${inPorts.replace("port", "l.port")}`).bind(...P).all<Row>()).results;
   const arrivedOn = new Map<string, string>(), berthedOn = new Map<string, { d: string; terminal: string }>();
   for (const s of seen) {
     const k = `${s.vessel_key}|${s.port}`;
@@ -162,7 +162,7 @@ export async function congestion(db: D1Database, a: { ports?: string[] } = {}) {
     const perDay = p ? p.tons / 7 : null;
     return {
       terminal: t,
-      alongside: new Set(rs.filter((r) => r.status === "berthed").map((r) => r.vessel_key)).size,
+      alongside: countVessels(rs.filter((r) => r.status === "berthed")),
       // Same typo here: the date is kept and flagged, and no days are counted (they would be negative).
       waiting_now: [...waiting.values()].map((xs) => {
         const since: string | null = xs.map((r) => r.eta).filter(Boolean).sort()[0] ?? null;
@@ -184,7 +184,7 @@ export async function congestion(db: D1Database, a: { ports?: string[] } = {}) {
   return {
     report: { report_id: rep.report_id, as_of: rep.as_of, label: rep.label },
     // A vessel waiting for two terminals is in both lists below and counts once here.
-    waiting_vessels: new Set(now.filter((r) => r.status === "arrived").map((r) => r.vessel_key)).size,
+    waiting_vessels: countVessels(now.filter((r) => r.status === "arrived")),
     rows: rows.map((r) => ({ ...r, eta_reliability: slip.get(r.terminal) ?? null })),
     notes: [
       "Waiting = arrived at Recalada/roads, not yet alongside. Days since the arrival date the agency prints (AT …).",

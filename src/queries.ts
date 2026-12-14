@@ -1,5 +1,5 @@
 // Read side: everything the MCP tools answer. Pure SQL over D1 plus small in-memory diffing.
-import { commodityCode, vesselKey } from "./core.ts";
+import { agriSql, commodityCode, countVessels, vesselKey } from "./core.ts";
 
 type Row = Record<string, any>;
 
@@ -103,11 +103,10 @@ export async function diffReports(db: D1Database, fromId: string, toId: string, 
     if (Object.keys(ch).length) changed.push({ ...q, changes: ch });
   }
   const sum = (xs: Position[]) => Math.round(xs.reduce((s, x) => s + x.tons, 0));
-  const vessels = (xs: Position[]) => new Set(xs.map((x) => x.vessel_key)).size;
   return {
     from: fromId, to: toId,
     // added, removed and changed count positions (a vessel with two cargoes is two); the *_vessels fields count vessels.
-    summary: { added: added.length, added_vessels: vessels(added), added_tons: sum(added), removed: removed.length, removed_vessels: vessels(removed), removed_tons: sum(removed), changed: changed.length, changed_vessels: vessels(changed) },
+    summary: { added: added.length, added_vessels: countVessels(added), added_tons: sum(added), removed: removed.length, removed_vessels: countVessels(removed), removed_tons: sum(removed), changed: changed.length, changed_vessels: countVessels(changed) },
     added, removed, changed,
   };
 }
@@ -136,7 +135,7 @@ export async function totals(db: D1Database, a: { group_by: keyof typeof GROUPS;
   if (a.port) { where.push("port = ?"); binds.push(a.port.toUpperCase()); }
   if (a.commodity) { where.push("commodity = ?"); binds.push(commodityCode(a.commodity)); }
   if (a.operation) { where.push("operation = ?"); binds.push(a.operation); }
-  if (a.grains_only ?? true) where.push("commodity_group IN ('grain','oilseed_product','other_agri')");
+  if (a.grains_only ?? true) where.push(agriSql());
   const rows = (await db
     .prepare(`SELECT ${g.map((x, i) => `${x} AS k${i}`).join(", ")}, COUNT(DISTINCT vessel_key) AS vessels, ROUND(SUM(COALESCE(tons,0))) AS tons
               FROM lineup_rows WHERE ${where.join(" AND ")} GROUP BY ${g.map((_, i) => `k${i}`).join(", ")} ORDER BY tons DESC`)
@@ -257,7 +256,7 @@ export async function reconcileWithMagyp(db: D1Database, as_of?: string) {
 
 // ---------- windows and vessel-level cross-checks ----------
 
-const AGRI = "commodity_group IN ('grain','oilseed_product','other_agri')";
+const AGRI = agriSql();
 
 async function windowRows(db: D1Database, rep: Row, a: { commodity?: string; ports?: string[]; days: number }) {
   const where = ["report_id = ?", "operation = 'load'", AGRI, "(status IN ('arrived','berthed') OR (eta IS NOT NULL AND eta <= date(?, '+' || ? || ' days')))"];
@@ -267,7 +266,7 @@ async function windowRows(db: D1Database, rep: Row, a: { commodity?: string; por
   return (await db.prepare(`SELECT port, terminal, vessel, vessel_key, commodity, tons, status, eta, eta_ref, etb, destination, charterer FROM lineup_rows
       WHERE ${where.join(" AND ")} ORDER BY CASE status WHEN 'berthed' THEN 0 WHEN 'arrived' THEN 1 ELSE 2 END, eta`).bind(...binds).all<Row>()).results;
 }
-const summarize = (rows: Row[]) => ({ vessels: new Set(rows.map((r) => r.vessel_key)).size, tons: Math.round(rows.reduce((s, r) => s + (r.tons ?? 0), 0)) });
+const summarize = (rows: Row[]) => ({ vessels: countVessels(rows), tons: Math.round(rows.reduce((s, r) => s + (r.tons ?? 0), 0)) });
 
 /** Vessels alongside, at anchorage, or due within `days` of the report date; optionally vs the report a week earlier. */
 export async function lineupWindow(db: D1Database, a: { commodity?: string; ports?: string[]; days?: number; as_of?: string; compare_to?: "previous_week" }) {

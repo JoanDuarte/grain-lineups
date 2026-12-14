@@ -4,27 +4,12 @@ If the PR links or contains a spec, answer for each numbered requirement: met / 
 
 Review the PR's diff and anything the diff can break outside it: callers, docs, and numbers quoted elsewhere. A synced upstream update to vendored `jdstack` skills (`.agents/skills/`, `skills-lock.json`) or harness adapters (`.agents/harness/`) is not a finding.
 
-## This repo
+Do not report what CI already catches (`npm run check` and `eval (code)`), generated lockfiles (`package-lock.json`, `skills-lock.json`), or style `oxlint` accepts.
 
-grain-lineups ingests the NABSA and MAGyP line-ups into D1 (two Cloudflare Workers: a private cron and the app with
-the page, `/api` and `/mcp`) and writes a weekly note with a model. CI already runs lint, typecheck, the vitest suite,
-the guard and eval checks (`npm run check`) and `eval (code)`: do not report what those catch.
+## Judgment checks
 
-Look at:
-
-- **Sources.** Williams/ANTARES is an internal cross-check only and BCR is never ingested: nothing may wire either into
-  the cron, the app or their bundles (`src/cron.ts` and `src/index.ts` import only the NABSA and MAGyP adapters;
-  `docs/sources.md`). Raw NABSA and Williams files are not redistributable: nothing under `fixtures/raw/` or
-  `fixtures/derived/williams_*` may be committed.
-- **The number check.** A change to the weekly note's prompt or facts (`src/note.ts`) keeps the validator as strict as
-  before; a PR that loosens the validator, the graders (`evals/grade.ts`) or the golden answers (`evals/golden.json`)
-  to get green is a finding. Say whether the PR touches the prompt and whether a model read it: `eval (model smoke)` only runs
-  when its secret is set, otherwise the PR needs a local smoke run's output (`docs/evals.md`).
-- **Versions, not overwrites.** A new content is a new `report_id`; stored versions and events are never rewritten.
-- **Production.** Nothing in the PR deploys, sets a secret or runs the cron. The
-  cron Worker stays private (`workers_dev: false`, no routes; `docs/deploy.md`).
-- **Guard and settings.** A change to `scripts/hooks/` or `.claude/settings.json` must not weaken any deny; the guard
-  still fails closed and still denies a PR merge.
-- **Proof.** The PR's verification shows each requirement met: a screenshot for the page, a model smoke run for the prompt, test names or output for the rest.
-
-Do not report: generated files (`web/dist/`, `package-lock.json`, `skills-lock.json`) and style oxlint accepts.
+- **Sources.** No third-party ANTARES figures appear in tests or docs, and no new source is added without terms reviewed in `docs/sources.md`.
+- **The number check.** Flag any PR that loosens `validateNote` (`src/note.ts`), the graders (`evals/grade.ts`), or `evals/golden.json` to get green. State whether the PR touches the prompt and whether a model read it (`eval (model smoke)` skips without `CLAUDE_CODE_OAUTH_TOKEN`, so prompt edits need local smoke output; `docs/evals.md`).
+- **Production.** Nothing in the PR deploys, sets a secret, or triggers the cron.
+- **Guard and settings.** Any change to `scripts/hooks/` or `.claude/settings.json` must not weaken a deny; the guard must stay fail-closed and still deny a PR merge.
+- **Proof.** Verification shows each requirement met (screenshot for UI changes, model smoke run for prompt changes, test output for the rest).

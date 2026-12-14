@@ -1,11 +1,12 @@
-import { Fragment, useEffect, useState } from "react";
-import { api, dm } from "@/format";
+import { Fragment } from "react";
+import { dm } from "@/format";
+import { useApi } from "@/lib/use-api";
 
 /** Weekly note: every number cites a fact [F#]; hovering a citation shows the fact. */
 export function Note() {
-  const [d, setD] = useState<any>(undefined);
-  useEffect(() => { api("/api/note").then(setD); }, []);
-  if (d === undefined) return <p className="text-muted-foreground">Loading…</p>;
+  const { data: d, error, loading } = useApi("/api/note");
+  if (error) return <p className="text-destructive">{error}</p>;
+  if (loading || !d) return <p className="text-muted-foreground">Loading…</p>;
   if (!d.body) return <p className="text-muted-foreground">No weekly note yet. It is written on Fridays from the stored facts, and only kept if every number matches a cited fact.</p>;
   const facts = new Map<string, string>(d.facts.map((f: any) => [f.id, f.text]));
   const cite = (line: string) => line.split(/(\[F\d+\])/).map((p, i) => {

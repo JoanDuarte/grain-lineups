@@ -10,12 +10,6 @@ export const CARGO_VAR: Record<string, string> = { wheat: "wheat", corn: "corn",
 export const cargoColor = (c: string, band = false) => `var(--${band ? "band" : "cargo"}-${CARGO_VAR[c] ?? "other"})`;
 export const CARGO_BIN_LABEL: Record<string, string> = { wheat: "Wheat", corn: "Corn", soybean_meal: "Soybean meal", soybean_oil: "Soybean oil", other: "Other" };
 
-export async function api<T = any>(path: string): Promise<T> {
-  const r = await fetch(path);
-  if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
-  return r.json();
-}
-
 /** Line-up rows as CSV. Text that a spreadsheet would run as a formula (=, +, -, @) gets a leading ' (CSV injection). */
 export function csv(rows: Record<string, unknown>[]) {
   const cols = ["port", "terminal", "vessel", "status", "commodity", "commodity_raw", "tons", "eta", "eta_ref", "etb", "etf", "destination", "charterer"];

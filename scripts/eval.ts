@@ -3,10 +3,10 @@
 // The model is reached through headless Claude Code (`claude -p`): a Claude subscription or CLAUDE_CODE_OAUTH_TOKEN,
 // no API key. docs/evals.md explains how to read the results.
 //
-//   node scripts/eval.ts run --models claude-haiku-5-5,claude-sonnet-5-5 --reps 2   every case (or --cases a,b); resumes where it stopped
-//   node scripts/eval.ts smoke [--summary file.md]                                  5 cases, production's model; exit 1 below the threshold
-//   node scripts/eval.ts calibrate                                                  the judge on notes whose answer is known
-//   node scripts/eval.ts report                                                     the table of models, from the stored runs
+//   EVAL_MAX_CALLS=300 node scripts/eval.ts run --models claude-haiku-5-5,claude-sonnet-5-5 --reps 2   every case (or --cases a,b); resumes where it stopped
+//   EVAL_MAX_CALLS=15 node scripts/eval.ts smoke [--summary file.md]                                   5 cases, production's model; exit 1 below the threshold
+//   EVAL_MAX_CALLS=30 node scripts/eval.ts calibrate                                                   the judge on notes whose answer is known
+//   node scripts/eval.ts report                                                                        the table of models, from the stored runs
 //
 // EVAL_MAX_CALLS is required by run, smoke and calibrate: the most calls the job may make. With EVAL_LEDGER (a file
 // with one line per call made) the cap spans several commands; without it, this one.
