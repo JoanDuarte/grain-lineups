@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { currentApiState, startApiRequest } from "../web/src/lib/use-api.ts";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ALLOWED_DEPLOY_SOURCES = new Set(["nabsa", "magyp"]);
@@ -214,6 +215,20 @@ export function checkSkillsSymlink(root) {
   return errors;
 }
 
+/** Check web/src/ reads /api/* only through useApi() in web/src/lib/use-api.ts. */
+export function checkWebApiUsage(root) {
+  const errors = [];
+  for (const file of walkFiles(path.join(root, "web/src"), [".ts", ".tsx"])) {
+    const rel = path.relative(root, file).replace(/\\/g, "/");
+    if (rel === "web/src/lib/use-api.ts") continue;
+    const text = stripJsComments(readFileSync(file, "utf8"));
+    if (/\bfetch\s*\(/.test(text) || /\bapi\s*\(\s*["'`]\/api\//.test(text)) {
+      errors.push(`${rel} calls fetch() or raw api() directly; use useApi() from @/lib/use-api so URL changes clear stale rows and abort superseded responses.`);
+    }
+  }
+  return errors;
+}
+
 if (import.meta.main !== false) {
   test("wrangler configs enforce source boundaries, private cron, and named weekdays", () => {
     assert.deepEqual(checkWranglerConfigs(REPO_ROOT), []);
@@ -241,5 +256,27 @@ if (import.meta.main !== false) {
 
   test(".claude/skills symlink resolves to ../.agents/skills", () => {
     assert.deepEqual(checkSkillsSymlink(REPO_ROOT), []);
+  });
+
+  test("web/src/ reads /api/* only through useApi(), which clears stale data and ignores aborted responses", async () => {
+    assert.deepEqual(checkWebApiUsage(REPO_ROOT), []);
+    // Synchronous clear on path change (prevents rendering old grouping rows under a new key, d3bdf98).
+    const stale = currentApiState({ path: "/api/week?group_by=terminal", data: { rows: [1] }, error: null }, "/api/week?group_by=commodity");
+    assert.deepEqual(stale, { data: null, error: null, loading: true });
+
+    // Out-of-order response after switching params is aborted and ignored (066b0de, App.tsx, River.tsx).
+    const pending = [];
+    const fakeFetch = (url, init) => new Promise((resolve) => pending.push({ url, signal: init.signal, resolve }));
+    const updates = [];
+    const cancelA = startApiRequest("/api/week?group_by=terminal", (s) => updates.push(s), fakeFetch);
+    const cancelB = startApiRequest("/api/week?group_by=commodity", (s) => updates.push(s), fakeFetch);
+    cancelA();
+    assert.equal(pending[0].signal.aborted, true);
+    assert.equal(pending[1].signal.aborted, false);
+    pending[1].resolve({ ok: true, json: async () => ({ group: "commodity" }) });
+    pending[0].resolve({ ok: true, json: async () => ({ group: "terminal" }) });
+    await new Promise((r) => setTimeout(r, 10));
+    assert.deepEqual(updates, [{ path: "/api/week?group_by=commodity", data: { group: "commodity" }, error: null }]);
+    cancelB();
   });
 }

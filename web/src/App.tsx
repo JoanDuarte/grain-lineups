@@ -3,7 +3,8 @@ import { Download, FileText, Ship } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CargoBar } from "@/components/cargo";
-import { api, csv, dm, dmy, t } from "@/format";
+import { csv, dm, dmy, t } from "@/format";
+import { useApi } from "@/lib/use-api";
 import { Changes, type ChangeKind } from "@/views/Changes";
 import { Lineup } from "@/views/Lineup";
 import { River } from "@/views/River";
@@ -37,13 +38,9 @@ export function App() {
   const [ports, setPorts] = useQueryState("ports", PORTS[0].id);
   const [view, setView] = useQueryState("view", "changes");
   const [filter, setFilter] = useState<ChangeKind | null>(null);
-  const [data, setData] = useState<any>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { data, error } = useApi(`/api/today?ports=${encodeURIComponent(ports)}`);
 
-  useEffect(() => {
-    setData(null); setError(null); setFilter(null);
-    api(`/api/today?ports=${encodeURIComponent(ports)}`).then(setData, (e) => setError(String(e)));
-  }, [ports]);
+  useEffect(() => { setFilter(null); }, [ports]);
 
   const title = PORTS.find((p) => p.id === ports)?.label ?? ports;
   const rep = data?.report;
@@ -78,7 +75,7 @@ export function App() {
           No new NABSA edition for {data.stale.missed_weekdays} weekdays. Showing {rep.label ?? "the last one"} of {dmy(rep.as_of)}; the line-up may have changed since.
         </p>
       )}
-      {data && !rep && <p className="px-4 py-6 text-muted-foreground md:px-10">No NABSA report stored yet. Run the ingest (README, “Try it locally”).</p>}
+      {data && !rep && <p className="px-4 py-6 text-muted-foreground md:px-10">No NABSA report stored yet. Run the ingest (docs/engineering.md#run-it).</p>}
 
       {rep && (
         <section className="mx-4 mt-6 grid grid-cols-1 gap-8 rounded-lg bg-river p-6 text-river-foreground md:mx-10 md:grid-cols-[1.1fr_1fr] md:p-9">

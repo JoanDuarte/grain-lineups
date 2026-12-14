@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { CargoBar } from "@/components/cargo";
-import { api, dm, t } from "@/format";
+import { dm, t } from "@/format";
+import { useApi } from "@/lib/use-api";
 
 /** Terminals in river order (downstream), grouped by town. A schematic, not a map: no coordinates or km marks. */
 export function River({ ports }: { ports: string }) {
-  const [d, setD] = useState<any>(null);
-  useEffect(() => { setD(null); api(`/api/river?ports=${encodeURIComponent(ports)}`).then(setD); }, [ports]);
+  const { data: d, error } = useApi(`/api/river?ports=${encodeURIComponent(ports)}`);
+  if (error) return <p className="text-destructive">{error}</p>;
   if (!d) return <p className="text-muted-foreground">Loading…</p>;
   if (!d.terminals.length) return <p className="text-muted-foreground">No loading positions at these ports.</p>;
   const towns: [string, any[]][] = [];
