@@ -24,20 +24,25 @@ async function findReportImplausibility(db: D1Database, rep: ParsedReport): Prom
 }
 
 export async function pendingRejection(db: D1Database, source: string, latest: { as_of: string; fetched_at: string } | null) {
-  return db.prepare(`SELECT as_of, reason, rejected_at, file_url FROM rejected_reports WHERE source = ?1 AND rejected_at > ?2 AND (as_of IS NULL OR ?3 IS NULL OR as_of >= ?3)
+  return db.prepare(`SELECT as_of, reason, rejected_at, file_url FROM rejected_reports
+      WHERE source = ?1
+        AND (
+          (rejected_at > ?2 AND (as_of IS NULL OR ?3 IS NULL OR as_of >= ?3))
+          OR (rejected_at = ?2 AND (as_of IS NULL OR ?3 IS NULL OR as_of > ?3))
+        )
       ORDER BY rejected_at DESC LIMIT 1`).bind(source, latest?.fetched_at ?? "", latest?.as_of ?? null).first<{ as_of: string | null; reason: string; rejected_at: string; file_url: string }>();
 }
 
 export async function store(env: Env, adapter: Adapter, fetched: Fetched[], now = new Date()): Promise<(IngestResult | Rejected)[]> {
   const out: (IngestResult | Rejected)[] = [];
-  for (const { file, reports, error } of fetched) {
+  for (const { file, reports, error, source } of fetched) {
     const fileHash = await sha256(file.bytes);
-    const reject = async (source: string, as_of: string | null, rows: number, reason: string) => {
+    const reject = async (src: string, as_of: string | null, rows: number, reason: string) => {
       await env.DB.prepare("INSERT OR IGNORE INTO rejected_reports (source, file_sha256, file_url, as_of, row_count, reason, rejected_at) VALUES (?,?,?,?,?,?,?)")
-        .bind(source, fileHash, file.url, as_of, rows, reason, now.toISOString()).run();
+        .bind(src, fileHash, file.url, as_of, rows, reason, now.toISOString()).run();
       out.push({ adapter: adapter.id, as_of, rows, error: `rejected: ${reason}` });
     };
-    if (error) await reject(adapter.id, null, 0, error);
+    if (error) await reject(source ?? adapter.id, null, 0, error);
     for (const rep of reports) {
       const contentHash = await sha256(new TextEncoder().encode(JSON.stringify([rep.label, rep.rows, rep.totals ?? []])));
       const reportId = `${rep.source}:${rep.as_of}:${contentHash.slice(0, 12)}`;

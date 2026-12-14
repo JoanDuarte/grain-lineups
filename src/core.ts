@@ -50,6 +50,7 @@ export interface Fetched {
   file: RawFile;
   reports: ParsedReport[];
   error?: string;
+  source?: string;
 }
 
 export type FetchFn = (url: string) => Promise<Response>;
@@ -191,23 +192,32 @@ const MONTHS: Record<string, number> = {
   january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12,
   enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7, agosto: 8, septiembre: 9, setiembre: 9, octubre: 10, noviembre: 11, diciembre: 12,
 };
-export const monthNumber = (name: string) => MONTHS[name.toLowerCase()];
+export const monthNumber = (name: string) => {
+  const k = name.toLowerCase();
+  return Object.hasOwn(MONTHS, k) ? MONTHS[k] : undefined;
+};
 
-const iso = (y: number, m: number, d: number) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+export function isoDate(y: number, m: number, d: number): string | null {
+  if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d) || m < 1 || m > 12 || d < 1 || d > 31) return null;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+  return `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
 
 export function parseDayMonth(text: string | null, asOf: string): string | null {
   const m = text?.match(/(\d{1,2})[/.](\d{1,2})(?:[/.](\d{4}|\d{2}))?/);
   if (!m) return null;
   const d = +m[1], mo = +m[2];
   if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
-  if (m[3]) return iso(m[3].length === 2 ? 2000 + +m[3] : +m[3], mo, d);
+  if (m[3]) return isoDate(m[3].length === 2 ? 2000 + +m[3] : +m[3], mo, d);
   const base = new Date(asOf + "T00:00:00Z");
-  let best = "", bestDist = Infinity;
+  if (Number.isNaN(base.getTime())) return null;
+  let bestYear = base.getUTCFullYear(), bestDist = Infinity;
   for (const y of [base.getUTCFullYear() - 1, base.getUTCFullYear(), base.getUTCFullYear() + 1]) {
     const dist = Math.abs(Date.UTC(y, mo - 1, d) - base.getTime());
-    if (dist < bestDist) { bestDist = dist; best = iso(y, mo, d); }
+    if (dist < bestDist) { bestDist = dist; bestYear = y; }
   }
-  return best;
+  return isoDate(bestYear, mo, d);
 }
 
 const EXCEL_1900_EPOCH_OFFSET_DAYS = 25569;
