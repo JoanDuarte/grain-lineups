@@ -1,14 +1,12 @@
 North star: show commodity trading firms that Joan understands grain line-ups and builds tools that run on their own.
 
-Commands: `npm run lint` · `npm run typecheck` · `npm test` · all of them plus the hook guard's test: `npm run check`
+Check: `npm run check`
 
-- Williams/ANTARES is an internal cross-check only and BCR is never ingested: do not wire either into the cron or the app (docs/sources.md).
-- If the weekly note fails the number check, fix the prompt or the facts, never loosen the validator to make it pass.
+| Rule | Enforced by |
+|---|---|
+| Never wire Williams/ANTARES or BCR into deployed Workers or commit raw/Williams fixtures (`docs/sources.md`) | `scripts/invariants.check.mjs` (`npm run check`) |
+| Never loosen the weekly-note validator to make a note pass; fix the prompt or facts instead | `test/note.test.ts`, `eval (code)`, `REVIEW.md` |
+| Production (Cloudflare deploy, secrets, weekly cron) needs a person's yes | `scripts/hooks/guard.mjs`, `.claude/settings.json`, `scripts/invariants.check.mjs` |
+| Agents never merge; a person merges in GitHub | `scripts/hooks/guard.mjs`, `.claude/settings.json` |
 
-Production (Cloudflare deploy, secrets, the weekly cron) needs a person's yes, every time.
-
-For code changes, follow `jdstack` (`/poteto-mode` and its playbooks in `.agents/skills/poteto-mode/`).
-
-When running inside Orca (`orca` CLI available), also follow `.agents/harness/orca.md` (vendored from `JoanDuarte/jdstack`, alongside `./claude-code.md` and `./antigravity.md`).
-
-Agents never merge. A person merges in GitHub.
+Code changes: follow `jdstack` (`/poteto-mode` and `.agents/skills/poteto-mode/`). Inside Orca (`orca` CLI available), also follow `.agents/harness/orca.md`.
