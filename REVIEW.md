@@ -2,7 +2,7 @@
 
 If the PR links or contains a spec, answer for each numbered requirement: met / not met / could not see.
 
-Review the PR's diff, kit skill files in `.agents/skills/` included, and anything the diff can break outside it: callers, docs, and numbers quoted elsewhere. A kit base update (`KIT.md` moves a skill to a newer base version with no Variant reason, and the skill's text changes to match) is not a finding.
+Review the PR's diff and anything the diff can break outside it: callers, docs, and numbers quoted elsewhere. A synced upstream update to vendored `jdstack` skills (`.agents/skills/`, `skills-lock.json`) or harness adapters (`.agents/harness/`) is not a finding.
 
 ## This repo
 
@@ -25,8 +25,6 @@ Look at:
   cron Worker stays private (`workers_dev: false`, no routes; `docs/deploy.md`).
 - **Guard and settings.** A change to `scripts/hooks/` or `.claude/settings.json` must not weaken any deny; the guard
   still fails closed and still denies a PR merge.
-- **Proof.** The PR's Proof shows each requirement met: a screenshot for the page, a model smoke run for the prompt, test names or output for the rest.
-- **Kit skills.** A change above `## This repo` in a kit skill (`.agents/skills/*/SKILL.md`) without a Noted variant row
-  in `KIT.md` saying why is a finding.
+- **Proof.** The PR's verification shows each requirement met: a screenshot for the page, a model smoke run for the prompt, test names or output for the rest.
 
-Do not report: generated files (`web/dist/`, `package-lock.json`), style oxlint accepts, and the kit skills' `evals/`.
+Do not report: generated files (`web/dist/`, `package-lock.json`, `skills-lock.json`) and style oxlint accepts.

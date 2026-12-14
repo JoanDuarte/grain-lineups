@@ -7,6 +7,8 @@ Commands: `npm run lint` · `npm run typecheck` · `npm test` · all of them plu
 
 Production (Cloudflare deploy, secrets, the weekly cron) needs a person's yes, every time.
 
-Every code change follows the `change-flow` skill: intent, spec, plan, a PR with Proof (`.github/pull_request_template.md`).
+For code changes, follow `jdstack` (`/poteto-mode` and its playbooks in `.agents/skills/poteto-mode/`).
+
+When running inside Orca (`orca` CLI available), also follow `.agents/harness/orca.md` (vendored from `JoanDuarte/jdstack`, alongside `./claude-code.md` and `./antigravity.md`).
 
 Agents never merge. A person merges in GitHub.
