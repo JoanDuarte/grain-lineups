@@ -49,13 +49,6 @@
       "source": "JoanDuarte/jdstack",
       "sourceType": "github"
     },
-    "create-formal-verification-skill": {
-      "commit": "b519ee740f9224d3ec0a2fdcfc658ee103eb3b78",
-      "computedHash": "856ea049e6e5db3a5fbcf797d9d81c852c7f9de0903de0ec802ed70565e923a9",
-      "skillPath": "skills/create-formal-verification-skill/SKILL.md",
-      "source": "JoanDuarte/jdstack",
-      "sourceType": "github"
-    },
     "create-verification-skill": {
       "commit": "b519ee740f9224d3ec0a2fdcfc658ee103eb3b78",
       "computedHash": "8922d9f88a8376171d1c267f9a5e39e8e02e645f73db2a47d634d1502e53807b",
@@ -102,13 +95,6 @@
       "commit": "b519ee740f9224d3ec0a2fdcfc658ee103eb3b78",
       "computedHash": "7844503cc1a3b9a4ae4faea1b763baa2e93e6b46b5a683eefad642750a5f9dbf",
       "skillPath": "skills/ketchup-video/SKILL.md",
-      "source": "JoanDuarte/jdstack",
-      "sourceType": "github"
-    },
-    "maintain-formal-verification-skill": {
-      "commit": "b519ee740f9224d3ec0a2fdcfc658ee103eb3b78",
-      "computedHash": "b981ab979162b8c859b9d37896c8b3a43964830c838ddb526eca020a436c845f",
-      "skillPath": "skills/maintain-formal-verification-skill/SKILL.md",
       "source": "JoanDuarte/jdstack",
       "sourceType": "github"
     },
@@ -361,13 +347,6 @@
       "commit": "b519ee740f9224d3ec0a2fdcfc658ee103eb3b78",
       "computedHash": "f0d5b81697da7dd65c5ba90a1c4cbfce8f0549f052b7350ec57e39f5e7e680f9",
       "skillPath": "skills/show-me-your-work/SKILL.md",
-      "source": "JoanDuarte/jdstack",
-      "sourceType": "github"
-    },
-    "statechart": {
-      "commit": "b519ee740f9224d3ec0a2fdcfc658ee103eb3b78",
-      "computedHash": "4bcea6bcb38ec836b07eed1bac7b60da8641325d9f97840883f0bf7697b49233",
-      "skillPath": "skills/statechart/SKILL.md",
       "source": "JoanDuarte/jdstack",
       "sourceType": "github"
     },
