@@ -3,7 +3,7 @@ import * as XLSX from "xlsx";
 import { parseNabsaPdf } from "../src/adapters/nabsa.ts";
 import { parseAntares } from "../src/adapters/williams.ts";
 import { parseNext15, parseNext15Date, parseWeekly, next15Mismatch } from "../src/adapters/magyp.ts";
-import { derived, fixture, hasFixture } from "./helpers.ts";
+import { derived, fixture, hasFixture, makeNabsaPdf } from "./helpers.ts";
 
 const nabsaIt = hasFixture("nabsa_2026-12-03.pdf") ? it : it.skip;
 const williamsIt = hasFixture("williams_vapores_2026-12-04.xlsx") ? it : it.skip;
@@ -28,6 +28,14 @@ describe("NABSA PDF (parsed inside workerd)", () => {
     for (const d of await derived("nabsa_")) {
       expect(d.report.rows.filter((x) => [x.destination, x.origin].some((v) => / (ARGENTINA|URUGUAY|BRAZIL|PARAGUAY)$/.test(v ?? "")))).toEqual([]);
     }
+  });
+
+  it("rejects unrecognized month names and impossible calendar dates in NABSA PDF headers", async () => {
+    const valid = await parseNabsaPdf(makeNabsaPdf("Line Up: December 4, 2026 Circ. Nbr. 999"));
+    expect(valid.as_of).toBe("2026-12-04");
+    await expect(parseNabsaPdf(makeNabsaPdf("Line Up: Dec 4, 2026 Circ. Nbr. 999"))).rejects.toThrow(/date/i);
+    await expect(parseNabsaPdf(makeNabsaPdf("Line Up: February 30, 2026 Circ. Nbr. 999"))).rejects.toThrow(/date/i);
+    await expect(parseNabsaPdf(makeNabsaPdf("Line Up: constructor 4, 2026 Circ. Nbr. 999"))).rejects.toThrow(/date/i);
   });
 
   // The committed snapshots must be exactly what the parser produces today.
@@ -98,5 +106,15 @@ describe("MAGyP", () => {
     expect(loaded.find((t) => t.terminal?.startsWith("ADM AGRO") && t.commodity_raw === "CEBADA")?.tons).toBeCloseTo(100673.1);
     expect(loaded[0].period).toBe("2026-11-24/2026-11-30");
     expect(r.totals!.some((t) => t.kind === "announced" && t.port === "NECOCHEA")).toBe(true);
+  });
+
+  it("ignores non-numeric footer rows in MAGyP 15-day totals sheets instead of emitting tons: NaN", async () => {
+    expect(() => parseNext15Date("31 Febrero 2026")).toThrow(/date/i);
+    const wb = XLSX.read(await fixture("magyp_15dias.xlsx"), { type: "array" });
+    const totSheet = wb.SheetNames.find((n) => XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[n], { header: 1 }).some((r) => String(r[0] ?? "").startsWith("CANT. DE BARCOS")))!;
+    XLSX.utils.sheet_add_aoa(wb.Sheets[totSheet], [["", "FUENTE: AGENCIAS MARÍTIMAS"]], { origin: -1 });
+    const parsed = parseNext15(new Uint8Array(XLSX.write(wb, { type: "array", bookType: "xlsx" })), "2026-12-02");
+    expect(parsed.totals!.every((t) => Number.isFinite(t.tons))).toBe(true);
+    expect(parsed.totals!.some((t) => t.port.includes("FUENTE"))).toBe(false);
   });
 });

@@ -5,9 +5,9 @@ import { SELF } from "cloudflare:test";
 import { bearer, makeApp } from "../src/index.ts";
 import { clearApiCache, handleApi, MAX_PORTS } from "../src/api.ts";
 import { searchLineup } from "../src/queries.ts";
-import { store } from "../src/ingest.ts";
+import { pendingRejection, runAdapters, store } from "../src/ingest.ts";
 import { ADAPTERS } from "../src/adapters/index.ts";
-import { derived, fixture, hasFixture } from "./helpers.ts";
+import { derived, fixture, fixtureFetch, hasFixture, makeNabsaPdf } from "./helpers.ts";
 import * as XLSX from "xlsx";
 import { parseNext15, parseWeekly } from "../src/adapters/magyp.ts";
 import type { FetchFn, Fetched } from "../src/core.ts";
@@ -241,6 +241,47 @@ describe("abuse: rejected reports are visible", () => {
     await store(env, ADAPTERS.nabsa, [good.fetched], new Date("2026-12-06T22:00:00Z"));
     clearApiCache();
     expect(((await (await get("/api/today")).json()) as any).rejected).toBeNull();
+  });
+
+  it("keeps the rejection warning visible when a prior edition backfills in the same ingest run", async () => {
+    await env.DB.batch(["lineup_rows", "reports", "rejected_reports"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+    const [prior] = await derived("nabsa_2026-12-03");
+    const sameNow = new Date("2026-12-04T21:00:00Z");
+    const badCurrent: Fetched = {
+      file: { url: "https://www.nabsa.com.ar/assets/vessel_update.pdf", bytes: new TextEncoder().encode("corrupt"), contentType: "application/pdf", ext: "pdf" },
+      reports: [],
+      error: "unreadable PDF: bad",
+    };
+    await store(env, ADAPTERS.nabsa, [badCurrent, prior.fetched], sameNow);
+    const latest = await env.DB.prepare("SELECT as_of, fetched_at FROM reports WHERE source = 'nabsa' ORDER BY as_of DESC, fetched_at DESC LIMIT 1").first<{ as_of: string; fetched_at: string }>();
+    expect(latest).toEqual({ as_of: "2026-12-03", fetched_at: sameNow.toISOString() });
+    expect(await pendingRejection(env.DB, "nabsa", latest)).toMatchObject({ as_of: null, reason: "unreadable PDF: bad" });
+    clearApiCache();
+    expect(((await (await get("/api/today")).json()) as any).rejected).toMatchObject({ reason: "unreadable PDF: bad" });
+  });
+
+  it("isolates sibling file failures in nabsa and magyp adapters and records rejections", async () => {
+    const validPdf = makeNabsaPdf("Line Up: December 4, 2026 Circ. Nbr. 999");
+    const nabsaPrior503: FetchFn = async (url) =>
+      url.includes("vessel_update") ? new Response(validPdf, { headers: { "content-type": "application/pdf" } })
+      : url.includes("vessel_prior4") ? new Response("unavailable", { status: 503 })
+      : new Response("not found", { status: 404 });
+    const nabsaOut = await ADAPTERS.nabsa.fetch(nabsaPrior503, new Date("2026-12-04T21:00:00Z"));
+    expect(nabsaOut.filter((f) => f.reports.length)).toHaveLength(1);
+
+    await env.DB.batch(["port_totals", "lineup_rows", "reports", "rejected_reports"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+    const brokenNext15: FetchFn = async (url) => (url.includes("volumen_a_embarcar_15_dias.xlsx") ? new Response("not-xlsx") : fixtureFetch(url));
+    const resA = await runAdapters(env, [ADAPTERS.magyp], brokenNext15, new Date("2026-12-04T21:00:00Z"));
+    expect(resA.some((r) => "status" in r && r.status === "new")).toBe(true);
+    expect((await env.DB.prepare("SELECT source FROM reports").all<any>()).results.map((r) => r.source)).toContain("magyp_weekly");
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM rejected_reports").first<any>()).n).toBe(1);
+
+    await env.DB.batch(["port_totals", "lineup_rows", "reports", "rejected_reports"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+    const brokenWeekly: FetchFn = async (url) => (url.includes("buques_cargados_y_anunciados.xlsx") ? new Response("not-xlsx") : fixtureFetch(url));
+    const resB = await runAdapters(env, [ADAPTERS.magyp], brokenWeekly, new Date("2026-12-04T21:00:00Z"));
+    expect(resB.some((r) => "status" in r && r.status === "new")).toBe(true);
+    expect((await env.DB.prepare("SELECT source FROM reports").all<any>()).results.map((r) => r.source)).toContain("magyp");
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM rejected_reports").first<any>()).n).toBe(1);
   });
 });
 

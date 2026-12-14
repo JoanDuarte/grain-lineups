@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commodityCode, etaRef, normCommodity, normPort, normTerminal, parseDayMonth, vesselKey, excelDate } from "../src/core.ts";
+import { commodityCode, etaRef, monthNumber, normCommodity, normPort, normTerminal, parseDayMonth, vesselKey, excelDate } from "../src/core.ts";
 import { derived } from "./helpers.ts";
 
 describe("normalisation", () => {
@@ -10,6 +10,14 @@ describe("normalisation", () => {
     expect(parseDayMonth("ANNOUNCED - ETA RECALADA - 07/12/2026", "2026-12-04")).toBe("2026-12-07");
     expect(parseDayMonth("ANNOUNCED - AT FARO - 04.12", "2026-12-04")).toBe("2026-12-04");
     expect(parseDayMonth("ETB", "2026-12-04")).toBeNull();
+    expect(parseDayMonth("ETA 31/02", "2026-12-04")).toBeNull();
+    expect(parseDayMonth("ETA 29/02", "2026-02-20")).toBeNull();
+    expect(parseDayMonth("ETA 29/02", "2027-02-15")).toBeNull();
+    expect(parseDayMonth("ETA 29/02/2026", "2026-02-20")).toBeNull();
+    expect(parseDayMonth("ETA 29/02/2028", "2028-02-20")).toBe("2028-02-29");
+    expect(parseDayMonth("ETA 29/02", "2027-12-20")).toBe("2028-02-29");
+    expect(parseDayMonth("ETA 31/04", "2026-12-04")).toBeNull();
+    expect(monthNumber("constructor")).toBeUndefined();
   });
 
   it("maps agency commodity spellings to one code", () => {
