@@ -126,6 +126,13 @@
       "source": "JoanDuarte/jdstack",
       "sourceType": "github"
     },
+    "orca-harness": {
+      "commit": "b53aaca324f6b23f4251509378cc6247d4782642",
+      "computedHash": "049cb59c1fb6277bb0ddaf5d100cdfe7e05afaa003c6de0f19f2b383968362b6",
+      "skillPath": "skills/orca-harness/SKILL.md",
+      "source": "JoanDuarte/jdstack",
+      "sourceType": "github"
+    },
     "poteto-help": {
       "commit": "b519ee740f9224d3ec0a2fdcfc658ee103eb3b78",
       "computedHash": "d95e8fa6883e0ccfedfacc036567d7adbc11d2f68d2e31b4aee29b0cf5741587",

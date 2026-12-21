@@ -9,4 +9,4 @@ Check: `npm run check`
 | Production (Cloudflare deploy, secrets, weekly cron) needs a person's yes | `scripts/hooks/guard.mjs`, `.claude/settings.json`, `scripts/invariants.check.mjs` |
 | Agents never merge; a person merges in GitHub | `scripts/hooks/guard.mjs`, `.claude/settings.json` |
 
-Code changes: follow `jdstack` (`/poteto-mode` and `.agents/skills/poteto-mode/`). Inside Orca (`orca` CLI available), also follow `.agents/harness/orca.md`.
+Code changes: follow `jdstack` (`/poteto-mode` and `.agents/skills/poteto-mode/`). Inside Orca (`orca` CLI available), also follow `.agents/skills/orca-harness/SKILL.md`.
