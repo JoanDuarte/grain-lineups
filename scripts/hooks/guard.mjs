@@ -5,10 +5,11 @@
 
 // Cloudflare's MCP server (mcp__plugin_cloudflare_cloudflare__*, or mcp__cloudflare__*) can write production through
 // tools with any name (execute, d1_database_query, worker_put...). There only reads are allowed.
-const CLOUDFLARE_SERVER = /cloudflare/i;
+// AWS servers get the same rule: call_aws and run_script can do anything the signed-in profile can.
+const READ_ONLY_SERVER = /cloudflare|(?:^|[^a-z])aws/i;
 const READ_WORDS = new Set(['list', 'get', 'search', 'read', 'describe']);
 const WRITE_WORDS = /^(?:put|post|patch|update|create|add|set|write|upload|edit|execute|exec|run|delete|remove|purge|deploy|apply|migrate|rollback|send|trash|submit|buy)$/;
-function cloudflareReads(tool) {
+function onlyReads(tool) {
   const words = tool.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
   const reads = words.some((w) => READ_WORDS.has(w)) || (words.includes('docs') && words.includes('query'));
   return reads && !words.some((w) => WRITE_WORDS.test(w));
@@ -46,6 +47,35 @@ export function ghPrMerge(seg) {
   return rest[0] === 'pr' && rest[1] === 'merge';
 }
 
+// `aws` commands: only known reads and signing in or out pass, so a new write command is denied without listing it.
+// Commands that only search or print text may mention aws.
+const TEXT_COMMAND = /^(?:\S*\/)?(?:grep|rg|git|gh|echo|printf|cat|ls|head|tail|sed|awk|which|type|man|brew)\s/;
+const AWS_VALUED = new Set(['--profile', '--region', '--output', '--query', '--endpoint-url', '--color', '--ca-bundle',
+  '--cli-read-timeout', '--cli-connect-timeout', '--cli-binary-format']);
+const AWS_LOCAL = new Set(['login', 'logout', 'configure', 'help']);
+const AWS_READ = /^(?:describe|get|list|head|lookup|filter|simulate|validate)-|^(?:ls|tail|wait|help)$/;
+export function awsWrite(seg) {
+  if (TEXT_COMMAND.test(seg)) return false;
+  const words = seg.split(/\s+/).filter(Boolean);
+  const aws = words.findIndex((w) => /(?:^|\/)aws$/.test(w));
+  if (aws < 0) return false;
+  const rest = [];
+  for (let i = aws + 1; i < words.length; i++) {
+    if (!words[i].startsWith('-')) rest.push(words[i]);
+    else if (AWS_VALUED.has(words[i])) i++;
+  }
+  const [service, operation] = rest;
+  return Boolean(service) && !AWS_LOCAL.has(service) && Boolean(operation) && !AWS_READ.test(operation);
+}
+// Tools that deploy to AWS through their own command.
+const AWS_DEPLOY_TOOL = new RegExp('(?:^|[\\s/])(?:' + [
+  'sam(?:@\\S*)?\\s+(?:.*\\s)?(?:deploy|sync|delete|package|publish|remote)',
+  '(?:aws-)?cdk(?:@\\S*)?\\s+(?:.*\\s)?(?:deploy|destroy|bootstrap|import|watch|rollback|migrate|gc)',
+  '(?:terraform|tofu)\\s+(?:.*\\s)?(?:apply|destroy|import)',
+  'pulumi\\s+(?:.*\\s)?(?:up|update|destroy|import|refresh)',
+  '(?:serverless|sls|sst)(?:@\\S*)?\\s+(?:.*\\s)?(?:deploy|remove)',
+].join('|') + ')(?=\\s|$)');
+
 function rule(raw) {
   // A command split over lines with a trailing backslash is one command; a leading backslash skips aliases.
   const command = raw.replace(/\\\r?\n/g, ' ').replace(/(^|[\s;&|(])\\(?=[a-zA-Z])/g, '$1');
@@ -68,6 +98,15 @@ function rule(raw) {
         /(?:^|[\s/])node(?:\s+-\S+)*\s+--run\s+(?:-\S+\s+)*(?:deploy|cron:deploy)\b/.test(seg)) {
       return 'Production: `npm run deploy` / `cron:deploy` runs wrangler deploy and needs a person\'s yes, every time.';
     }
+    if (awsWrite(seg)) {
+      return 'Production: this `aws` command is not a known read (describe, get, list, ls...), and changes to AWS need a person\'s yes, every time.';
+    }
+    if (!TEXT_COMMAND.test(seg) && AWS_DEPLOY_TOOL.test(seg)) {
+      return 'Production: this command deploys to AWS and needs a person\'s yes, every time.';
+    }
+    if (/(?:^|[\s/])(?:npm|pnpm|yarn|bun|node)\s(?:.*\s|--run=)?(?:[\w-]+:)*deploy(?::[\w-]+)*(?=\s|$)/.test(seg)) {
+      return 'Production: a `deploy` script needs a person\'s yes, every time.';
+    }
     // Merging: `gh pr merge`, or the API (REST pulls/<n>/merge, GraphQL mergePullRequest / enablePullRequestAutoMerge).
     if (ghPrMerge(seg) ||
         /(?:^|[\s/])gh\s+(?:.*\s)?api\b.*(?:pulls\/[^/\s]+\/merge\b|mergePullRequest|enablePullRequestAutoMerge)/i.test(seg) ||
@@ -82,8 +121,8 @@ export function decide(input) {
   const tool = input.tool_name ?? '';
   if (tool.startsWith('mcp__')) {
     const [, server = '', ...rest] = tool.split('__');
-    if (!CLOUDFLARE_SERVER.test(server)) return null;
-    return cloudflareReads(rest.join('__')) ? null : `Cloudflare MCP tool ${tool} is not a read (list, get, search, read, describe, docs): writes to Cloudflare need a person's yes.`;
+    if (!READ_ONLY_SERVER.test(server)) return null;
+    return onlyReads(rest.join('__')) ? null : `Production: MCP tool ${tool} is not a read (list, get, search, read, describe, docs): writes to Cloudflare or AWS need a person's yes.`;
   }
   if (tool !== 'Bash') return null;
   const reason = rule(input.tool_input?.command ?? '');

@@ -199,3 +199,243 @@ EVAL_MAX_CALLS=15 node scripts/eval.ts smoke --models amazon.ergo-1.0
 ```
 
 **Listo cuando:** dice cuántas de las 5 notas están bien y cuánto se contó este mes.
+
+## Paso 12. Crea el permiso para desplegar
+
+Este permiso es para los pasos 2 y 3 [del traslado a AWS](aws-completo.md#los-pasos): la carga diaria y el sitio de prueba. Crearlo no despliega nada y no cuesta nada.
+
+1. Entra con tu usuario administrador. En **IAM**, abre **Policies** y elige **Create policy**.
+2. Elige **JSON**, borra lo que hay y pega el texto de abajo.
+3. Cambia `NUMERO_DE_CUENTA` por tu número de cuenta en todos los lugares donde aparece.
+4. Mira los avisos que muestra AWS debajo del texto. Si hay un error o un aviso de seguridad, no la crees y avísame.
+5. Ponle el nombre `grain-lineups-deploy` y créala.
+
+```json
+{
+	"Version": "2012-10-17",
+	"Statement": [
+		{
+			"Sid": "PlantillaDelProyecto",
+			"Effect": "Allow",
+			"Action": [
+				"cloudformation:CreateChangeSet",
+				"cloudformation:DescribeChangeSet",
+				"cloudformation:ExecuteChangeSet",
+				"cloudformation:DeleteChangeSet",
+				"cloudformation:DescribeStacks",
+				"cloudformation:DescribeStackEvents",
+				"cloudformation:DescribeStackResources",
+				"cloudformation:GetTemplate"
+			],
+			"Resource": "arn:aws:cloudformation:us-east-1:NUMERO_DE_CUENTA:stack/grain-lineups-*/*"
+		},
+		{
+			"Sid": "ConfigurarBuckets",
+			"Effect": "Allow",
+			"Action": [
+				"s3:CreateBucket",
+				"s3:ListBucket",
+				"s3:GetBucket*",
+				"s3:Get*Configuration",
+				"s3:PutBucketPublicAccessBlock",
+				"s3:PutBucketOwnershipControls",
+				"s3:PutBucketTagging",
+				"s3:PutBucketVersioning",
+				"s3:PutEncryptionConfiguration",
+				"s3:PutLifecycleConfiguration"
+			],
+			"Resource": [
+				"arn:aws:s3:::grain-lineups-NUMERO_DE_CUENTA-codigo",
+				"arn:aws:s3:::grain-lineups-NUMERO_DE_CUENTA-web"
+			]
+		},
+		{
+			"Sid": "SubirCodigoYPagina",
+			"Effect": "Allow",
+			"Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+			"Resource": [
+				"arn:aws:s3:::grain-lineups-NUMERO_DE_CUENTA-codigo/*",
+				"arn:aws:s3:::grain-lineups-NUMERO_DE_CUENTA-web/*"
+			]
+		},
+		{
+			"Sid": "AccesoDeCloudFrontALaPagina",
+			"Effect": "Allow",
+			"Action": "s3:PutBucketPolicy",
+			"Resource": "arn:aws:s3:::grain-lineups-NUMERO_DE_CUENTA-web"
+		},
+		{
+			"Sid": "Funciones",
+			"Effect": "Allow",
+			"Action": [
+				"lambda:CreateFunction",
+				"lambda:UpdateFunctionCode",
+				"lambda:UpdateFunctionConfiguration",
+				"lambda:DeleteFunction",
+				"lambda:GetFunction",
+				"lambda:GetFunctionCodeSigningConfig",
+				"lambda:GetFunctionRecursionConfig",
+				"lambda:GetFunctionScalingConfig",
+				"lambda:GetRuntimeManagementConfig",
+				"lambda:GetPolicy",
+				"lambda:PutFunctionConcurrency",
+				"lambda:DeleteFunctionConcurrency",
+				"lambda:RemovePermission",
+				"lambda:TagResource"
+			],
+			"Resource": "arn:aws:lambda:us-east-1:NUMERO_DE_CUENTA:function:grain-lineups-*"
+		},
+		{
+			"Sid": "SoloApiGatewayLlamaALasFunciones",
+			"Effect": "Allow",
+			"Action": "lambda:AddPermission",
+			"Resource": "arn:aws:lambda:us-east-1:NUMERO_DE_CUENTA:function:grain-lineups-*",
+			"Condition": { "StringEquals": { "lambda:Principal": "apigateway.amazonaws.com" } }
+		},
+		{
+			"Sid": "UsarRolesDeFunciones",
+			"Effect": "Allow",
+			"Action": "iam:PassRole",
+			"Resource": [
+				"arn:aws:iam::NUMERO_DE_CUENTA:role/grain-lineups-cron",
+				"arn:aws:iam::NUMERO_DE_CUENTA:role/grain-lineups-app"
+			],
+			"Condition": { "StringEquals": { "iam:PassedToService": "lambda.amazonaws.com" } }
+		},
+		{
+			"Sid": "UsarRolDelHorario",
+			"Effect": "Allow",
+			"Action": "iam:PassRole",
+			"Resource": "arn:aws:iam::NUMERO_DE_CUENTA:role/grain-lineups-scheduler",
+			"Condition": { "StringEquals": { "iam:PassedToService": "scheduler.amazonaws.com" } }
+		},
+		{
+			"Sid": "Horario",
+			"Effect": "Allow",
+			"Action": [
+				"scheduler:CreateSchedule",
+				"scheduler:GetSchedule",
+				"scheduler:UpdateSchedule",
+				"scheduler:DeleteSchedule"
+			],
+			"Resource": "arn:aws:scheduler:us-east-1:NUMERO_DE_CUENTA:schedule/default/grain-lineups-*"
+		},
+		{
+			"Sid": "Registros",
+			"Effect": "Allow",
+			"Action": [
+				"logs:CreateLogGroup",
+				"logs:PutRetentionPolicy",
+				"logs:TagResource",
+				"logs:ListTagsForResource",
+				"logs:FilterLogEvents"
+			],
+			"Resource": [
+				"arn:aws:logs:us-east-1:NUMERO_DE_CUENTA:log-group:/aws/lambda/grain-lineups-*",
+				"arn:aws:logs:us-east-1:NUMERO_DE_CUENTA:log-group:/aws/lambda/grain-lineups-*:*"
+			]
+		},
+		{
+			"Sid": "TablaDeSesiones",
+			"Effect": "Allow",
+			"Action": [
+				"dynamodb:CreateTable",
+				"dynamodb:UpdateTable",
+				"dynamodb:UpdateTimeToLive",
+				"dynamodb:Describe*",
+				"dynamodb:GetResourcePolicy",
+				"dynamodb:ListTagsOfResource",
+				"dynamodb:TagResource"
+			],
+			"Resource": "arn:aws:dynamodb:us-east-1:NUMERO_DE_CUENTA:table/grain-lineups-*"
+		},
+		{
+			"Sid": "ApiHttp",
+			"Effect": "Allow",
+			"Action": ["apigateway:GET", "apigateway:POST", "apigateway:PUT", "apigateway:PATCH", "apigateway:DELETE"],
+			"Resource": ["arn:aws:apigateway:us-east-1::/apis", "arn:aws:apigateway:us-east-1::/apis/*"]
+		},
+		{
+			"Sid": "EtiquetaDeLaApi",
+			"Effect": "Allow",
+			"Action": "apigateway:PUT",
+			"Resource": "arn:aws:apigateway:us-east-1::/tags/*"
+		},
+		{
+			"Sid": "LimitePorPersona",
+			"Effect": "Allow",
+			"Action": ["wafv2:CreateWebACL", "wafv2:GetWebACL", "wafv2:UpdateWebACL", "wafv2:ListTagsForResource", "wafv2:TagResource"],
+			"Resource": "arn:aws:wafv2:us-east-1:NUMERO_DE_CUENTA:global/webacl/grain-lineups-*/*"
+		},
+		{
+			"Sid": "CrearCloudFront",
+			"Effect": "Allow",
+			"Action": ["cloudfront:CreateDistribution", "cloudfront:TagResource"],
+			"Resource": "*",
+			"Condition": { "StringEquals": { "aws:RequestTag/proyecto": "grain-lineups" } }
+		},
+		{
+			"Sid": "CambiarSoloEsteCloudFront",
+			"Effect": "Allow",
+			"Action": [
+				"cloudfront:GetDistribution",
+				"cloudfront:GetDistributionConfig",
+				"cloudfront:UpdateDistribution",
+				"cloudfront:CreateInvalidation",
+				"cloudfront:ListTagsForResource"
+			],
+			"Resource": "arn:aws:cloudfront::NUMERO_DE_CUENTA:distribution/*",
+			"Condition": { "StringEquals": { "aws:ResourceTag/proyecto": "grain-lineups" } }
+		},
+		{
+			"Sid": "SinRecursoPropio",
+			"Effect": "Allow",
+			"Action": [
+				"cloudformation:ValidateTemplate",
+				"cloudfront:CreateOriginAccessControl",
+				"cloudfront:GetOriginAccessControl",
+				"logs:DescribeLogGroups"
+			],
+			"Resource": "*"
+		}
+	]
+}
+```
+
+**Lo que permite**, solo en `us-east-1` y con nombres que empiezan con `grain-lineups`, salvo lo que se aclara abajo:
+
+- Crear y actualizar la instalación desde la plantilla del repo.
+- Subir el código y la página a sus dos buckets.
+- Crear y cambiar las funciones, el horario, la tabla de sesiones, la API, CloudFront y el límite de pedidos. También puede borrar las funciones, el horario y la API.
+- Leer los registros de las funciones.
+
+**Lo que no permite:**
+
+- Crear o cambiar usuarios, roles o permisos. Solo puede usar tres roles que vas a crear tú: `grain-lineups-cron`, `grain-lineups-app` y `grain-lineups-scheduler`. Sus textos llegan con el PR del paso 2.
+- Ver o cambiar la facturación y el presupuesto.
+- Tocar el bucket de la base de datos, que también vas a crear tú, ni leer las claves guardadas o las sesiones.
+- Borrar la instalación, los buckets, la tabla o CloudFront. Si la primera instalación falla a la mitad, los restos los borras tú.
+- Usar Bedrock, comprar un dominio o elegir el plan de CloudFront. Ese plan lo eliges tú en la consola.
+
+**Tres límites que tienes que conocer:**
+
+- **El código manda.** Quien sube el código de una función puede hacer lo mismo que esa función, por ejemplo leer la base. Por eso los tres roles también tienen que ser mínimos.
+- **La API no se puede limitar por nombre.** Este permiso alcanza a todas las API HTTP de la cuenta en `us-east-1`. Cuando exista la nuestra, cambiamos `/apis/*` por su número.
+- **CloudFront se reconoce por una etiqueta,** `proyecto: grain-lineups`. Este permiso también puede poner esa etiqueta en otra distribución de la cuenta. Cuando exista la nuestra, lo cambiamos por su número.
+
+Lo comparé con la lista oficial de acciones de AWS, pero no lo probé en una cuenta. Puede faltar algún permiso en el primer despliegue. En ese caso se agrega solo ese, con tu sí.
+
+**Listo cuando:** ves `grain-lineups-deploy` en **Policies**, sin errores.
+
+## Paso 13. Crea el usuario para desplegar
+
+Hazlo solo cuando el PR del paso 2 esté aprobado. Hasta entonces nadie lo necesita.
+
+1. En **IAM**, abre **Users** y elige **Create user**. Nombre: `grain-lineups-deploy`.
+2. Marca **Enable console access** y guarda la contraseña solo en tu gestor de contraseñas.
+3. En permisos, marca dos: `grain-lineups-deploy` y `SignInLocalDevelopmentAccess`.
+4. No crees ninguna **Access key**. Actívale MFA.
+
+Para cada despliegue, entras con `aws login --profile grain-lineups-deploy`. Al terminar, sales con `aws logout --profile grain-lineups-deploy`. Mientras la sesión está abierta, cualquier programa de tu computadora puede usarla, también un agente.
+
+**Listo cuando:** el usuario tiene esos dos permisos y ninguna access key.
