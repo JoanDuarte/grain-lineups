@@ -3,6 +3,8 @@ import { type Adapter, type Fetched, type LineupRow, type ParsedReport, type Sta
 
 const BASE = "https://www.nabsa.com.ar/assets/";
 const CURRENT_EDITION_FILE = "vessel_update";
+// Two in a row, not one: a prior edition that failed yesterday sits right behind yesterday's stored one.
+const STORED_IN_A_ROW_TO_STOP = 2;
 export const NABSA_FILES = [CURRENT_EDITION_FILE, "vessel_prior1", "vessel_prior2", "vessel_prior3", "vessel_prior4"];
 
 type Item = { x: number; w: number; y: number; s: string };
@@ -124,9 +126,13 @@ export const nabsa: Adapter = {
   id: "nabsa",
   channel: "nabsa.com.ar",
   redistributeRaw: false, // "All rights reserved"; free service to their clients
-  async fetch(fetchFn, now) {
+  async fetch(fetchFn, now, isStored) {
     const out: Fetched[] = [];
+    let stored = 0;
     for (const name of NABSA_FILES) {
+      if (stored === STORED_IN_A_ROW_TO_STOP) break;
+      const previousStored = stored;
+      stored = 0;
       const url = BASE + name + ".pdf";
       let got: { bytes: Uint8Array; contentType: string } | null;
       try {
@@ -142,12 +148,16 @@ export const nabsa: Adapter = {
       }
       if (!got) continue;
       const file = { url, ext: "pdf", ...got };
+      let rep: ParsedReport;
       try {
-        out.push({ file, reports: [await parseNabsaPdf(got.bytes)] });
+        rep = await parseNabsaPdf(got.bytes);
       } catch (e) {
         if (name === CURRENT_EDITION_FILE) out.push({ file, reports: [], error: `unreadable PDF: ${String(e).slice(0, 200)}` });
         else console.error(`NABSA ${name}: ${e}`);
+        continue;
       }
+      out.push({ file, reports: [rep] });
+      if (await isStored?.(rep)) stored = previousStored + 1;
     }
     return out;
   },

@@ -33,6 +33,10 @@ export async function pendingRejection(db: D1Database, source: string, latest: {
       ORDER BY rejected_at DESC LIMIT 1`).bind(source, latest?.fetched_at ?? "", latest?.as_of ?? null).first<{ as_of: string | null; reason: string; rejected_at: string; file_url: string }>();
 }
 
+const contentHash = (rep: ParsedReport) => sha256(new TextEncoder().encode(JSON.stringify([rep.label, rep.rows, rep.totals ?? []])));
+const findStored = (db: D1Database, source: string, hash: string) =>
+  db.prepare("SELECT report_id FROM reports WHERE source = ? AND content_sha256 = ?").bind(source, hash).first<{ report_id: string }>();
+
 export async function store(env: Env, adapter: Adapter, fetched: Fetched[], now = new Date()): Promise<(IngestResult | Rejected)[]> {
   const out: (IngestResult | Rejected)[] = [];
   for (const { file, reports, error, source } of fetched) {
@@ -44,9 +48,9 @@ export async function store(env: Env, adapter: Adapter, fetched: Fetched[], now 
     };
     if (error) await reject(source ?? adapter.id, null, 0, error);
     for (const rep of reports) {
-      const contentHash = await sha256(new TextEncoder().encode(JSON.stringify([rep.label, rep.rows, rep.totals ?? []])));
-      const reportId = `${rep.source}:${rep.as_of}:${contentHash.slice(0, 12)}`;
-      const seen = await env.DB.prepare("SELECT report_id FROM reports WHERE source = ? AND content_sha256 = ?").bind(rep.source, contentHash).first<{ report_id: string }>();
+      const hash = await contentHash(rep);
+      const reportId = `${rep.source}:${rep.as_of}:${hash.slice(0, 12)}`;
+      const seen = await findStored(env.DB, rep.source, hash);
       if (seen) { out.push({ adapter: adapter.id, report_id: seen.report_id, as_of: rep.as_of, rows: rep.rows.length, status: "duplicate" }); continue; }
       const bad = await findReportImplausibility(env.DB, rep);
       if (bad) { await reject(rep.source, rep.as_of, rep.rows.length, bad); continue; }
@@ -61,7 +65,7 @@ export async function store(env: Env, adapter: Adapter, fetched: Fetched[], now 
       const stmts = [
         env.DB.prepare(
           "INSERT INTO reports (report_id, source, channel, as_of, label, content_sha256, file_sha256, raw_key, source_url, fetched_at, row_count) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-        ).bind(reportId, rep.source, adapter.channel, rep.as_of, rep.label, contentHash, fileHash, rawKey, file.url, now.toISOString(), rep.rows.length),
+        ).bind(reportId, rep.source, adapter.channel, rep.as_of, rep.label, hash, fileHash, rawKey, file.url, now.toISOString(), rep.rows.length),
         ...rep.rows.map((r, i) => {
           const c = normCommodity(r.commodity_raw);
           return env.DB.prepare(
@@ -83,13 +87,14 @@ export async function store(env: Env, adapter: Adapter, fetched: Fetched[], now 
   return out;
 }
 
-export async function runAdapters(env: Env, adapters: Adapter[], fetchFn: FetchFn = fetch, now = new Date()) {
+export async function runAdapters(env: Env, adapters: Adapter[], fetchFn: FetchFn = fetch, now = new Date(), stopAtStored = false) {
+  const isStored = stopAtStored ? async (rep: ParsedReport) => (await findStored(env.DB, rep.source, await contentHash(rep))) !== null : undefined;
   const results: (IngestResult | Rejected | { adapter: string; error: string })[] = [];
   const ids = adapters.map((a) => a.id);
   for (const adapter of adapters) {
     const id = adapter.id;
     try {
-      results.push(...(await store(env, adapter, await adapter.fetch(fetchFn, now), now)));
+      results.push(...(await store(env, adapter, await adapter.fetch(fetchFn, now, isStored), now)));
     } catch (e) {
       results.push({ adapter: id, error: String(e) });
     }

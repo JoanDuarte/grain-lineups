@@ -16,7 +16,7 @@ Reviewed 2026-12-07. This is a reading of public terms, not legal advice. Re-che
 - **MAGyP:** No explicit licence text was found, so we do not claim an open licence. Originals are kept in R2 and committed with attribution to MAGyP and shipping agencies.
 - **BCR (reviewed 2026-12-07):** Not ingested. Its summary is derived from NABSA ("Todos los derechos reservados") and adds no independent vessel-level data. Revisit only if BCR publishes reuse terms or an independent vessel-level dataset.
 - **IMO numbers:** None of the sources publish them. Fill the `vessels` table only from a source you are licensed to use (charter party, agency nomination, manual lookup), never by scraping commercial AIS or vessel databases whose terms forbid it.
-- **Source load:** One cron run per weekday fetches 5 small NABSA PDFs and MAGyP's HTML page plus 2 xlsx files (local Williams fetches 1 to 7 requests walking back to the latest business day).
+- **Source load:** One cron run per weekday fetches 5 small NABSA PDFs and MAGyP's HTML page plus 2 xlsx files (local Williams fetches 1 to 7 requests walking back to the latest business day). The parallel AWS load (`aws/`), once a person deploys it, runs 15 minutes later and stops at the second NABSA edition in a row it already has: 2 PDFs on a day with nothing new, 3 with a new edition. That makes about 8 a day in total, not 10. It fetches MAGyP's three files again.
 
 ## Attribution string for any published output
 

@@ -7,6 +7,7 @@ import { clearApiCache } from "../src/api.ts";
 import { buildEvents } from "../src/history.ts";
 import { changesSinceLast, discrepancies, lineupWindow, nabsaVsMagyp, reconcileWithMagyp, searchLineup, totals } from "../src/queries.ts";
 import { derived, fixtureFetch, hasFixture } from "./helpers.ts";
+import { MAGYP_FIXTURE_IDS } from "./shared.ts";
 
 const NOW = new Date("2026-12-04T22:00:00Z");
 // ANTARES snapshots are local-only (git-ignored, Williams terms): the cross-agency checks skip in a clean clone.
@@ -30,6 +31,8 @@ describe("ingest → versions → queries → MCP", () => {
     const fresh = first.filter((r) => "status" in r && r.status === "new");
     // 5 NABSA editions + 2 distinct ANTARES sheets (Williams re-issues each for two days) + 2 MAGyP files.
     expect(fresh.map((r: any) => r.report_id.split(":")[0]).sort()).toEqual([...(ANTARES ? ["antares", "antares"] : []), "magyp", "magyp_weekly", "nabsa", "nabsa", "nabsa", "nabsa", "nabsa"]);
+    // The Lambda on AWS must reach the same ids (aws/aws.check.mjs).
+    expect(fresh.map((r: any) => r.report_id).filter((id: string) => id.startsWith("magyp")).sort()).toEqual(MAGYP_FIXTURE_IDS);
     expect((await loadAll()).every((r) => "status" in r && r.status === "duplicate")).toBe(true);
 
     const reps = (await env.DB.prepare("SELECT source, as_of, raw_key FROM reports ORDER BY source, as_of").all<any>()).results;

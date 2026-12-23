@@ -1,0 +1,71 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "grain-lineups: carga diaria en AWS (docs/proposals/aws-pasos.md, paso 15).",
+  "Parameters": {
+    "CodigoKey": {
+      "Type": "String",
+      "Description": "Archivo del codigo en el bucket. Su nombre lleva el hash del contenido."
+    }
+  },
+  "Resources": {
+    "Carga": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": "grain-lineups-cron",
+        "Description": "Lee NABSA y MAGyP, guarda la base en S3 y la compara con Cloudflare",
+        "Runtime": "nodejs26.x",
+        "Architectures": [
+          "arm64"
+        ],
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::Sub": "arn:aws:iam::${AWS::AccountId}:role/grain-lineups-cron"
+        },
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "grain-lineups-${AWS::AccountId}-codigo"
+          },
+          "S3Key": {
+            "Ref": "CodigoKey"
+          }
+        },
+        "MemorySize": 1024,
+        "Timeout": 600,
+        "Environment": {
+          "Variables": {
+            "BUCKET": {
+              "Fn::Sub": "grain-lineups-${AWS::AccountId}-datos"
+            }
+          }
+        }
+      }
+    },
+    "Horario": {
+      "Type": "AWS::Scheduler::Schedule",
+      "Properties": {
+        "Name": "grain-lineups-cron",
+        "Description": "Lunes a viernes 21:15 UTC: 15 minutos despues de Cloudflare, para comparar con lo que ya guardo",
+        "ScheduleExpression": "cron(15 21 ? * MON-FRI *)",
+        "ScheduleExpressionTimezone": "UTC",
+        "FlexibleTimeWindow": {
+          "Mode": "OFF"
+        },
+        "Target": {
+          "Arn": {
+            "Fn::GetAtt": [
+              "Carga",
+              "Arn"
+            ]
+          },
+          "RoleArn": {
+            "Fn::Sub": "arn:aws:iam::${AWS::AccountId}:role/grain-lineups-scheduler"
+          },
+          "RetryPolicy": {
+            "MaximumRetryAttempts": 3,
+            "MaximumEventAgeInSeconds": 3600
+          }
+        }
+      }
+    }
+  }
+}
