@@ -39,21 +39,22 @@ EVAL_MAX_CALLS=30 node scripts/eval.ts calibrate   # judge calibration set
 node scripts/eval.ts report                   # rebuild evals/results/report.md from evals/results/runs.jsonl
 ```
 
-### Through Amazon Bedrock
+### Amazon Ergo 1.0, through Bedrock
 
-`--bedrock` sends the writer and the judge to Amazon Bedrock instead of `claude -p`. Only a person runs it, by hand. The site, the cron and CI never use AWS (`scripts/invariants.check.mjs`). Set up the AWS account first: [the steps, in Spanish](proposals/aws-pasos.md).
+`--models amazon.ergo-1.0` writes the notes with Ergo on Amazon Bedrock (Converse API, `global.amazon.ergo-1.0`). Opus 5.5 still judges through `claude -p`, so Ergo's row in the report compares with the Claude rows. Only a person runs it, by hand. The site, the cron and CI never use AWS (`scripts/invariants.check.mjs`). Set up the AWS account first: [the steps, in Spanish](proposals/aws-pasos.md).
 
 ```sh
 aws login --profile grain-lineups-eval
-EVAL_MAX_CALLS=15 node scripts/eval.ts smoke --bedrock
-EVAL_MAX_CALLS=60 node scripts/eval.ts run --bedrock --reps 1   # resumes; stores evals/results/bedrock.jsonl
-node scripts/eval.ts report --out evals/results/bedrock.jsonl --summary evals/results/bedrock.md
+EVAL_MAX_CALLS=15 node scripts/eval.ts smoke --models amazon.ergo-1.0
+EVAL_MAX_CALLS=80 node scripts/eval.ts run --models amazon.ergo-1.0 --reps 1   # 24 notes; resumes
+node scripts/eval.ts report
 ```
 
-- **Limits per calendar month (UTC), fixed in [`scripts/bedrock.ts`](../scripts/bedrock.ts):** USD 5 in total, 40 calls to Sonnet 5.5, 20 calls to Opus 5.5, 5,000 output tokens per call. No flag or variable raises them, and no other model is allowed. A full `run` of 24 cases needs 24 judge calls, so it does not fit in one month.
-- **How the cap holds:** each request first reserves the most it could cost in `~/.grain-lineups/bedrock.sqlite`, which every worktree on the machine shares. A reply replaces that with the cost of its real tokens. A request AWS rejects gives it back. A failure that AWS may still bill keeps it.
-- **At a limit** the run stops. Repeat the `run` command next month to continue.
-- **The printed spend is computed from tokens.** The AWS bill is the final figure. Another computer, or a deleted ledger file, starts from zero.
+- **USD 5 per calendar month (UTC), before tax, fixed in [`scripts/bedrock.ts`](../scripts/bedrock.ts).** No flag or variable raises it.
+- **How the cap holds:** before each request, the most it could cost is added to `~/.grain-lineups/bedrock.sqlite`, which every worktree on the machine shares. If the month could pass USD 5, the request is not sent and the run stops. The amount stays at that maximum, about USD 0.055 a call, so about 90 calls fit in a month. Only a request AWS rejects gives it back.
+- **Price** (global profile, [model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html) and AWS price list of 22 Dec 2026): USD 1 per million input tokens, USD 3 per million output tokens, USD 1.25 per million tokens written to the cache. The cap counts all input at 1.25, because Bedrock caches by itself.
+- **Ergo always reasons**, and that uses part of the 16,384 output tokens allowed per call. AWS does not say whether the output tokens it reports include the reasoning, so Ergo's cost in the report may be low. The AWS bill is the final figure.
+- **Another computer, or a deleted ledger file, starts from zero.** The AWS budget is the second barrier.
 - **Only temporary credentials work.** Long-lived keys and `AWS_BEARER_TOKEN_BEDROCK` are refused.
 
 ## Results

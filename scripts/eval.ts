@@ -2,19 +2,20 @@ import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, resolve as resolvePath } from "node:path";
+import { dirname } from "node:path";
 import { parseArgs } from "node:util";
 import { type LanguageModel, RetryError } from "ai";
 import { DEFAULT_NOTE_MODEL, type Fact, SYSTEM, writeNote } from "../src/note.ts";
 import { JUDGE_SYSTEM, RUBRIC, judgeModelFor, judgeNote } from "../src/judge.ts";
 import { type Check, type Expected, gradeNote } from "../evals/grade.ts";
 import { CALIBRATION_CASES, calibrationSet } from "../evals/calibration.ts";
-import { EvalHaltError, bedrockModel, bedrockMonthSummary, checkBedrockStart } from "./bedrock.ts";
+import { ERGO, EvalHaltError, bedrockMonthSummary, checkBedrockStart, ergoModel } from "./bedrock.ts";
 
 const PRICE: Record<string, { inputPerMillion: number; outputPerMillion: number }> = {
   "claude-haiku-5-5": { inputPerMillion: 0.1, outputPerMillion: 0.5 },
   "claude-sonnet-5-5": { inputPerMillion: 2, outputPerMillion: 10 },
   "claude-opus-5-5": { inputPerMillion: 4, outputPerMillion: 20 },
+  [ERGO]: { inputPerMillion: 1, outputPerMillion: 3 },
 };
 // Production sends no effort, so each model runs at the API's default. Claude Code has its own default: name the API's.
 const EFFORT: Record<string, string> = { "claude-haiku-5-5": "medium", "claude-sonnet-5-5": "high", "claude-opus-5-5": "medium" };
@@ -91,8 +92,7 @@ export function cliModel(id: string, calls: Call[] = []): LanguageModel {
   };
 }
 
-type ModelFor = (id: string, calls?: Call[]) => LanguageModel;
-const bedrockFor: ModelFor = (id, calls) => bedrockModel(id, EFFORT[id], countCall, calls);
+const modelFor = (id: string, calls?: Call[]) => (id === ERGO ? ergoModel(countCall, calls) : cliModel(id, calls));
 
 type Case = { id: string; facts: Fact[] };
 type Outcome = "correct" | "incorrect" | "unknown" | "code_fail" | "no_note" | "cut_short" | "error";
@@ -101,7 +101,7 @@ interface Run {
   checks?: Check[]; judge?: { model: string; verdict: string; explanation: string }; usage?: { writer: Tokens; judge: Tokens }; error?: string;
 }
 
-async function runCase(c: Case, e: Expected, model: string, rep: number, modelFor: ModelFor): Promise<Run> {
+async function runCase(c: Case, e: Expected, model: string, rep: number): Promise<Run> {
   const base = { case: c.id, model, rep, prompt: promptId, facts: factsId(c) };
   try {
     const calls: Call[] = [];
@@ -112,7 +112,7 @@ async function runCase(c: Case, e: Expected, model: string, rep: number, modelFo
     if (!("body" in w) || !w.body) return { ...base, outcome: "no_note", attempts: 2, body: null, rejected_drafts: w.rejected_drafts, usage };
     const checks = gradeNote(w.body, c.facts, e);
     const judge = cliId(judgeModelFor(model));
-    const judged = await judgeNote(modelFor(judge), c.facts, w.body);
+    const judged = await judgeNote(cliModel(judge), c.facts, w.body);
     if (!judged.ok) return { ...base, outcome: "error", error: `judge (${judge}): ${judged.error}`, body: w.body, usage: { ...usage, judge: judged.usage } };
     const verdict = { verdict: judged.verdict, explanation: judged.explanation };
     const outcome = checks.some((k) => !k.pass) ? "code_fail" : verdict.verdict;
@@ -143,7 +143,7 @@ const money = (x: number) => `$${x.toFixed(x < 0.01 ? 5 : 4)}`;
 const cell = (s: string) => s.replace(/\|/g, "/").replace(/\s+/g, " ").slice(0, 400);
 
 function report(runs: Run[]): string {
-  const out = [`Prompt ${promptId}, ${new Set(runs.map((r) => r.case)).size} cases. A note is correct when the app produced it, every code check passes and the judge says so. Cost is what the tokens of each call would cost at the public API price; Claude Code adds about 1,000 input tokens per call that production does not send.`, "",
+  const out = [`Prompt ${promptId}, ${new Set(runs.map((r) => r.case)).size} cases. A note is correct when the app produced it, every code check passes and the judge says so. Cost is what the tokens of each call would cost at the public API price; Claude Code adds about 1,000 input tokens per Claude call that production does not send.`, "",
     "| model | notes | correct | accuracy | runs | passes 95% | not correct | set apart | attempts | writer tokens in / out | cost per note | cost per correct note | judge cost per note |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|"];
   for (const model of new Set(runs.map((r) => r.model))) {
     const all = runs.filter((r) => r.model === model), counted = all.filter((r) => r.outcome !== "error" && r.outcome !== "cut_short");
@@ -164,18 +164,15 @@ function report(runs: Run[]): string {
 async function main() {
   const { positionals: [cmd], values: v } = parseArgs({ allowPositionals: true, options: {
     models: { type: "string", default: cliId(DEFAULT_NOTE_MODEL) }, reps: { type: "string", default: "2" }, concurrency: { type: "string", default: "2" },
-    out: { type: "string" }, bedrock: { type: "boolean", default: false }, summary: { type: "string" }, cases: { type: "string" }, judges: { type: "string", default: "claude-opus-5-5,claude-sonnet-5-5" },
+    out: { type: "string" }, summary: { type: "string" }, cases: { type: "string" }, judges: { type: "string", default: "claude-opus-5-5,claude-sonnet-5-5" },
   } });
   const cases: Case[] = json("evals/cases.json").filter((c: Case) => !v.cases || v.cases.split(",").includes(c.id)), golden: { id: string; smoke: boolean; expected: Expected }[] = json("evals/golden.json").cases;
   const expected = (id: string) => golden.find((g) => g.id === id)!.expected;
-  const claudeRuns = root + "evals/results/runs.jsonl", out = v.out ?? (v.bedrock ? root + "evals/results/bedrock.jsonl" : claudeRuns);
-  if (v.bedrock && cmd !== "run" && cmd !== "smoke") throw new Error("--bedrock only works with run and smoke.");
-  if (v.bedrock && resolvePath(out) === claudeRuns) throw new Error("--bedrock results cannot go into evals/results/runs.jsonl.");
+  const out = v.out ?? root + "evals/results/runs.jsonl";
   mkdirSync(dirname(out), { recursive: true });
   if (cmd === "run" || cmd === "smoke" || cmd === "calibrate") callCap();
-  const modelFor = v.bedrock ? bedrockFor : cliModel;
-  if (v.bedrock) {
-    checkBedrockStart(v.models.split(","));
+  if ((cmd === "run" || cmd === "smoke") && v.models.split(",").includes(ERGO)) {
+    checkBedrockStart();
     process.once("beforeExit", () => console.log(bedrockMonthSummary()));
   }
 
@@ -186,13 +183,13 @@ async function main() {
       .filter((j) => !done.has(key({ case: j.c.id, model: j.model, rep: j.rep, prompt: promptId, facts: factsId(j.c) })));
     console.log(`${jobs.length} notes to write (${done.size} already stored), prompt ${promptId}`);
     await pool(jobs.map((j) => async () => {
-      const r = await runCase(j.c, expected(j.c.id), j.model, j.rep, modelFor);
+      const r = await runCase(j.c, expected(j.c.id), j.model, j.rep);
       appendFileSync(out, JSON.stringify(r) + "\n");
       console.log(`${r.model} ${r.case} #${r.rep}: ${r.outcome}${r.outcome === "correct" ? "" : ` (${why(r).slice(0, 160)})`}`);
     }), Number(v.concurrency));
   } else if (cmd === "smoke") {
     const model = v.models.split(",")[0];
-    const runs = await pool(cases.filter((c) => golden.find((g) => g.id === c.id)!.smoke).map((c) => () => runCase(c, expected(c.id), model, 1, modelFor)), Number(v.concurrency));
+    const runs = await pool(cases.filter((c) => golden.find((g) => g.id === c.id)!.smoke).map((c) => () => runCase(c, expected(c.id), model, 1)), Number(v.concurrency));
     const ok = runs.filter((r) => r.outcome === "correct").length, failed = runs.filter((r) => r.outcome === "error" || r.outcome === "cut_short");
     const state = failed.length ? "could not run" : ok >= SMOKE_MIN_CORRECT ? "passed" : "failed";
     const md = [`### Weekly-note smoke eval ${state}: ${ok} of ${runs.length} notes correct (needs ${SMOKE_MIN_CORRECT})`, "",
@@ -235,8 +232,8 @@ async function main() {
     console.error([
       "usage:",
       "  EVAL_MAX_CALLS=300 node scripts/eval.ts run [--models a,b] [--reps 2] [--cases id,id]",
-      "  EVAL_MAX_CALLS=15  node scripts/eval.ts smoke [--summary file.md]",
-      "  (run and smoke take --bedrock: Amazon Bedrock instead of claude -p, USD 5 a month at most)",
+      "  EVAL_MAX_CALLS=15  node scripts/eval.ts smoke [--models a] [--summary file.md]",
+      `  (--models ${ERGO} writes through Amazon Bedrock, USD 5 a month at most; the judge stays on claude -p)`,
       "  EVAL_MAX_CALLS=30  node scripts/eval.ts calibrate [--judges a,b]",
       "  node scripts/eval.ts report [--summary file.md]",
     ].join("\n"));

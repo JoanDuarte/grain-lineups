@@ -8,8 +8,6 @@ La evaluación no se corre en AWS hasta que confirmes el paso 9. El sitio no usa
 
 Si ya tienes una cuenta, entra en <https://console.aws.amazon.com>. Si no, créala en <https://aws.amazon.com> con un medio de pago.
 
-Si te deja elegir plan, no pude confirmar que el plan gratis permita usar Claude. Mira qué dice AWS antes de pasar al plan pago.
-
 **Listo cuando:** ves la consola de AWS.
 
 ## Paso 2. Activa la verificación en dos pasos
@@ -27,65 +25,58 @@ Arriba a la derecha, elige **US East (N. Virginia)**, que es `us-east-1`. Déjal
 
 ## Paso 4. Crea el presupuesto con aviso
 
-Hazlo antes de usar Claude. Así el aviso ya está puesto.
+Hazlo antes de usar Ergo. Así el aviso ya está puesto.
 
 1. Busca **Budgets** y elige **Create budget**.
 2. Elige **Customize (advanced)** y después **Cost budget**.
 3. Ponle el nombre `grain-lineups-5-usd`. Elige **Monthly**, **Recurring budget** y **Fixed**, con un monto de 5 dólares.
-4. Deja todos los servicios de AWS, sin filtros. Claude se factura aparte de Bedrock y un filtro podría dejarlo afuera.
+4. Deja todos los servicios de AWS, sin filtros. Así no queda ningún gasto afuera.
 5. En **Advanced options**, si aparece la opción de incluir créditos, quítala. Así el presupuesto cuenta el gasto aunque lo pague un crédito.
 6. Agrega un aviso: 80 % del monto, gasto **Actual**, con tu correo.
 7. Crea el presupuesto.
 
 **Listo cuando:** ves `grain-lineups-5-usd` en la lista.
 
-## Paso 5. Activa los dos modelos
+## Paso 5. Prueba Ergo
 
 1. Busca **Amazon Bedrock** y abre **Model catalog**.
-2. Abre **Claude Sonnet 5.5** en el playground y envía "hola".
-3. Haz lo mismo con **Claude Opus 5.5**.
+2. Abre **Amazon Ergo 1.0** en el playground y envía "hola".
 
-Con el primer mensaje aceptas las condiciones del modelo. Estos dos mensajes cuestan unos centavos. Si da error de acceso, espera 15 minutos y prueba otra vez.
+Este mensaje cuesta menos de un centavo. Si ya lo hiciste y te respondió, sigue al paso 6.
 
-**Listo cuando:** los dos modelos te respondieron.
+**Listo cuando:** Ergo te respondió.
 
 ## Paso 6. Crea el permiso para la evaluación
 
 1. Copia tu número de cuenta. Está arriba a la derecha y tiene 12 cifras. No es una clave.
 2. Busca **IAM**, abre **Policies** y elige **Create policy**.
 3. Elige **JSON**, borra lo que hay y pega el texto de abajo.
-4. Cambia `NUMERO_DE_CUENTA` por tu número. Aparece cuatro veces.
+4. Cambia `NUMERO_DE_CUENTA` por tu número. Aparece dos veces.
 5. Ponle el nombre `grain-lineups-eval-bedrock` y créala.
+
+Si ya creaste esta política con los modelos de Claude, ábrela, elige **Edit**, **JSON**, y cambia todo el texto por este.
 
 ```json
 {
 	"Version": "2012-10-17",
 	"Statement": [
 		{
-			"Sid": "PerfilesGlobales",
+			"Sid": "PerfilGlobalDeErgo",
 			"Effect": "Allow",
 			"Action": "bedrock:InvokeModel",
-			"Resource": [
-				"arn:aws:bedrock:us-east-1:NUMERO_DE_CUENTA:inference-profile/global.anthropic.claude-sonnet-5-5",
-				"arn:aws:bedrock:us-east-1:NUMERO_DE_CUENTA:inference-profile/global.anthropic.claude-opus-5-5"
-			]
+			"Resource": "arn:aws:bedrock:us-east-1:NUMERO_DE_CUENTA:inference-profile/global.amazon.ergo-1.0"
 		},
 		{
-			"Sid": "ModelosSoloPorPerfilGlobal",
+			"Sid": "ErgoSoloPorPerfilGlobal",
 			"Effect": "Allow",
 			"Action": "bedrock:InvokeModel",
 			"Resource": [
-				"arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-sonnet-5-5",
-				"arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-opus-5-5",
-				"arn:aws:bedrock:::foundation-model/anthropic.claude-sonnet-5-5",
-				"arn:aws:bedrock:::foundation-model/anthropic.claude-opus-5-5"
+				"arn:aws:bedrock:us-east-1::foundation-model/amazon.ergo-1.0",
+				"arn:aws:bedrock:::foundation-model/amazon.ergo-1.0"
 			],
 			"Condition": {
 				"StringEquals": {
-					"bedrock:InferenceProfileArn": [
-						"arn:aws:bedrock:us-east-1:NUMERO_DE_CUENTA:inference-profile/global.anthropic.claude-sonnet-5-5",
-						"arn:aws:bedrock:us-east-1:NUMERO_DE_CUENTA:inference-profile/global.anthropic.claude-opus-5-5"
-					]
+					"bedrock:InferenceProfileArn": "arn:aws:bedrock:us-east-1:NUMERO_DE_CUENTA:inference-profile/global.amazon.ergo-1.0"
 				}
 			}
 		}
@@ -199,10 +190,12 @@ El acceso dura hasta 12 horas. Después repites el punto 3.
 
 ## Paso 11. Primera corrida
 
-Este paso gasta dinero, unos USD 0,26. Hazlo solo después del paso 9.
+Este paso gasta dinero: USD 0,85 como máximo, y lo normal es mucho menos. Hazlo solo después del paso 9.
+
+El juez es Claude, así que necesitas tener Claude Code abierto con tu cuenta en esa computadora.
 
 ```sh
-EVAL_MAX_CALLS=15 node scripts/eval.ts smoke --bedrock
+EVAL_MAX_CALLS=15 node scripts/eval.ts smoke --models amazon.ergo-1.0
 ```
 
-**Listo cuando:** dice cuántas de las 5 notas están bien y cuánto llevas gastado este mes.
+**Listo cuando:** dice cuántas de las 5 notas están bien y cuánto se contó este mes.
