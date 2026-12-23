@@ -2,13 +2,14 @@ import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname } from "node:path";
+import { dirname, resolve as resolvePath } from "node:path";
 import { parseArgs } from "node:util";
-import type { LanguageModel } from "ai";
+import { type LanguageModel, RetryError } from "ai";
 import { DEFAULT_NOTE_MODEL, type Fact, SYSTEM, writeNote } from "../src/note.ts";
 import { JUDGE_SYSTEM, RUBRIC, judgeModelFor, judgeNote } from "../src/judge.ts";
 import { type Check, type Expected, gradeNote } from "../evals/grade.ts";
 import { CALIBRATION_CASES, calibrationSet } from "../evals/calibration.ts";
+import { EvalHaltError, bedrockModel, bedrockMonthSummary, checkBedrockStart } from "./bedrock.ts";
 
 const PRICE: Record<string, { inputPerMillion: number; outputPerMillion: number }> = {
   "claude-haiku-5-5": { inputPerMillion: 0.1, outputPerMillion: 0.5 },
@@ -29,7 +30,6 @@ const judgeId = sha8(JUDGE_SYSTEM + RUBRIC), promptId = `${sha8(SYSTEM)}-${judge
 
 type Tokens = { input_tokens: number; output_tokens: number };
 interface Call extends Tokens { model: string; stop_reason: string }
-class EvalHaltError extends Error {}
 
 export function callCap(raw = process.env.EVAL_MAX_CALLS): number {
   const n = Number(raw);
@@ -40,11 +40,15 @@ export function callCap(raw = process.env.EVAL_MAX_CALLS): number {
 }
 
 let processCallsMade = 0;
-function claude(args: string[], stdin: string): Promise<any> {
+function countCall(model: string) {
   const ledger = process.env.EVAL_LEDGER, max = callCap();
   if ((ledger ? lines(ledger).length : processCallsMade) >= max) throw new EvalHaltError(`call cap reached: ${max} calls${ledger ? ` in ${ledger}` : ""}`);
   processCallsMade++;
-  if (ledger) appendFileSync(ledger, JSON.stringify({ at: new Date().toISOString(), model: args[args.indexOf("--model") + 1] }) + "\n");
+  if (ledger) appendFileSync(ledger, JSON.stringify({ at: new Date().toISOString(), model }) + "\n");
+}
+
+function claude(args: string[], stdin: string): Promise<any> {
+  countCall(args[args.indexOf("--model") + 1]);
   return new Promise((resolve, reject) => {
     // A neutral folder: no project instructions reach the model.
     const p = spawn("claude", args, { cwd: tmpdir(), timeout: 600_000 });
@@ -87,6 +91,9 @@ export function cliModel(id: string, calls: Call[] = []): LanguageModel {
   };
 }
 
+type ModelFor = (id: string, calls?: Call[]) => LanguageModel;
+const bedrockFor: ModelFor = (id, calls) => bedrockModel(id, EFFORT[id], countCall, calls);
+
 type Case = { id: string; facts: Fact[] };
 type Outcome = "correct" | "incorrect" | "unknown" | "code_fail" | "no_note" | "cut_short" | "error";
 interface Run {
@@ -94,25 +101,26 @@ interface Run {
   checks?: Check[]; judge?: { model: string; verdict: string; explanation: string }; usage?: { writer: Tokens; judge: Tokens }; error?: string;
 }
 
-async function runCase(c: Case, e: Expected, model: string, rep: number): Promise<Run> {
+async function runCase(c: Case, e: Expected, model: string, rep: number, modelFor: ModelFor): Promise<Run> {
   const base = { case: c.id, model, rep, prompt: promptId, facts: factsId(c) };
   try {
     const calls: Call[] = [];
-    const w = await writeNote(cliModel(model, calls), c.facts);
+    const w = await writeNote(modelFor(model, calls), c.facts);
     const usage = { writer: w.usage, judge: { input_tokens: 0, output_tokens: 0 } };
     const cut = calls.find((x) => x.stop_reason !== "end_turn");
     if (cut) return { ...base, outcome: "cut_short", error: `the writer stopped with ${cut.stop_reason}`, usage };
     if (!("body" in w) || !w.body) return { ...base, outcome: "no_note", attempts: 2, body: null, rejected_drafts: w.rejected_drafts, usage };
     const checks = gradeNote(w.body, c.facts, e);
     const judge = cliId(judgeModelFor(model));
-    const judged = await judgeNote(cliModel(judge), c.facts, w.body);
+    const judged = await judgeNote(modelFor(judge), c.facts, w.body);
     if (!judged.ok) return { ...base, outcome: "error", error: `judge (${judge}): ${judged.error}`, body: w.body, usage: { ...usage, judge: judged.usage } };
     const verdict = { verdict: judged.verdict, explanation: judged.explanation };
     const outcome = checks.some((k) => !k.pass) ? "code_fail" : verdict.verdict;
     return { ...base, outcome, attempts: w.attempts, body: w.body, rejected_drafts: w.rejected_drafts, checks, judge: { model: judge, ...verdict }, usage: { ...usage, judge: judged.usage } };
   } catch (err) {
-    if (err instanceof EvalHaltError) throw err;
-    return { ...base, outcome: "error", error: String(err).slice(0, 400) };
+    const cause = RetryError.isInstance(err) ? err.lastError : err;
+    if (cause instanceof EvalHaltError) throw cause;
+    return { ...base, outcome: "error", error: String(err).replace(/\d{12}/g, "<aws-account>").slice(0, 400) };
   }
 }
 
@@ -156,27 +164,35 @@ function report(runs: Run[]): string {
 async function main() {
   const { positionals: [cmd], values: v } = parseArgs({ allowPositionals: true, options: {
     models: { type: "string", default: cliId(DEFAULT_NOTE_MODEL) }, reps: { type: "string", default: "2" }, concurrency: { type: "string", default: "2" },
-    out: { type: "string", default: root + "evals/results/runs.jsonl" }, summary: { type: "string" }, cases: { type: "string" }, judges: { type: "string", default: "claude-opus-5-5,claude-sonnet-5-5" },
+    out: { type: "string" }, bedrock: { type: "boolean", default: false }, summary: { type: "string" }, cases: { type: "string" }, judges: { type: "string", default: "claude-opus-5-5,claude-sonnet-5-5" },
   } });
   const cases: Case[] = json("evals/cases.json").filter((c: Case) => !v.cases || v.cases.split(",").includes(c.id)), golden: { id: string; smoke: boolean; expected: Expected }[] = json("evals/golden.json").cases;
   const expected = (id: string) => golden.find((g) => g.id === id)!.expected;
-  mkdirSync(dirname(v.out), { recursive: true });
+  const claudeRuns = root + "evals/results/runs.jsonl", out = v.out ?? (v.bedrock ? root + "evals/results/bedrock.jsonl" : claudeRuns);
+  if (v.bedrock && cmd !== "run" && cmd !== "smoke") throw new Error("--bedrock only works with run and smoke.");
+  if (v.bedrock && resolvePath(out) === claudeRuns) throw new Error("--bedrock results cannot go into evals/results/runs.jsonl.");
+  mkdirSync(dirname(out), { recursive: true });
   if (cmd === "run" || cmd === "smoke" || cmd === "calibrate") callCap();
+  const modelFor = v.bedrock ? bedrockFor : cliModel;
+  if (v.bedrock) {
+    checkBedrockStart(v.models.split(","));
+    process.once("beforeExit", () => console.log(bedrockMonthSummary()));
+  }
 
   if (cmd === "run") {
     const key = (r: { case: string; model: string; rep: number; prompt: string; facts: string }) => [r.case, r.model, r.rep, r.prompt, r.facts].join("|");
-    const done = new Set(lines(v.out).filter((r: Run) => r.outcome !== "error").map(key));
+    const done = new Set(lines(out).filter((r: Run) => r.outcome !== "error").map(key));
     const jobs = v.models.split(",").flatMap((model) => Array.from({ length: Number(v.reps) }, (_, i) => cases.map((c) => ({ c, model, rep: i + 1 }))).flat())
       .filter((j) => !done.has(key({ case: j.c.id, model: j.model, rep: j.rep, prompt: promptId, facts: factsId(j.c) })));
     console.log(`${jobs.length} notes to write (${done.size} already stored), prompt ${promptId}`);
     await pool(jobs.map((j) => async () => {
-      const r = await runCase(j.c, expected(j.c.id), j.model, j.rep);
-      appendFileSync(v.out, JSON.stringify(r) + "\n");
+      const r = await runCase(j.c, expected(j.c.id), j.model, j.rep, modelFor);
+      appendFileSync(out, JSON.stringify(r) + "\n");
       console.log(`${r.model} ${r.case} #${r.rep}: ${r.outcome}${r.outcome === "correct" ? "" : ` (${why(r).slice(0, 160)})`}`);
     }), Number(v.concurrency));
   } else if (cmd === "smoke") {
     const model = v.models.split(",")[0];
-    const runs = await pool(cases.filter((c) => golden.find((g) => g.id === c.id)!.smoke).map((c) => () => runCase(c, expected(c.id), model, 1)), Number(v.concurrency));
+    const runs = await pool(cases.filter((c) => golden.find((g) => g.id === c.id)!.smoke).map((c) => () => runCase(c, expected(c.id), model, 1, modelFor)), Number(v.concurrency));
     const ok = runs.filter((r) => r.outcome === "correct").length, failed = runs.filter((r) => r.outcome === "error" || r.outcome === "cut_short");
     const state = failed.length ? "could not run" : ok >= SMOKE_MIN_CORRECT ? "passed" : "failed";
     const md = [`### Weekly-note smoke eval ${state}: ${ok} of ${runs.length} notes correct (needs ${SMOKE_MIN_CORRECT})`, "",
@@ -207,7 +223,7 @@ async function main() {
     writeFileSync(root + "evals/results/calibration.md", out.join("\n") + "\n");
   } else if (cmd === "report") {
     const last = new Map<string, Run>();
-    for (const r of lines(v.out) as Run[]) if (r.prompt === promptId && r.facts === factsId(cases.find((c) => c.id === r.case)!)) last.set([r.case, r.model, r.rep].join("|"), r);
+    for (const r of lines(out) as Run[]) if (r.prompt === promptId && r.facts === factsId(cases.find((c) => c.id === r.case)!)) last.set([r.case, r.model, r.rep].join("|"), r);
     const md = report([...last.values()].map((r) => {
       if (!r.body || !r.judge) return r;
       const checks = gradeNote(r.body, cases.find((c) => c.id === r.case)!.facts, expected(r.case));
@@ -220,6 +236,7 @@ async function main() {
       "usage:",
       "  EVAL_MAX_CALLS=300 node scripts/eval.ts run [--models a,b] [--reps 2] [--cases id,id]",
       "  EVAL_MAX_CALLS=15  node scripts/eval.ts smoke [--summary file.md]",
+      "  (run and smoke take --bedrock: Amazon Bedrock instead of claude -p, USD 5 a month at most)",
       "  EVAL_MAX_CALLS=30  node scripts/eval.ts calibrate [--judges a,b]",
       "  node scripts/eval.ts report [--summary file.md]",
     ].join("\n"));

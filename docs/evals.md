@@ -39,6 +39,23 @@ EVAL_MAX_CALLS=30 node scripts/eval.ts calibrate   # judge calibration set
 node scripts/eval.ts report                   # rebuild evals/results/report.md from evals/results/runs.jsonl
 ```
 
+### Through Amazon Bedrock
+
+`--bedrock` sends the writer and the judge to Amazon Bedrock instead of `claude -p`. Only a person runs it, by hand. The site, the cron and CI never use AWS (`scripts/invariants.check.mjs`). Set up the AWS account first: [the steps, in Spanish](proposals/aws-pasos.md).
+
+```sh
+aws login --profile grain-lineups-eval
+EVAL_MAX_CALLS=15 node scripts/eval.ts smoke --bedrock
+EVAL_MAX_CALLS=60 node scripts/eval.ts run --bedrock --reps 1   # resumes; stores evals/results/bedrock.jsonl
+node scripts/eval.ts report --out evals/results/bedrock.jsonl --summary evals/results/bedrock.md
+```
+
+- **Limits per calendar month (UTC), fixed in [`scripts/bedrock.ts`](../scripts/bedrock.ts):** USD 5 in total, 40 calls to Sonnet 5.5, 20 calls to Opus 5.5, 5,000 output tokens per call. No flag or variable raises them, and no other model is allowed. A full `run` of 24 cases needs 24 judge calls, so it does not fit in one month.
+- **How the cap holds:** each request first reserves the most it could cost in `~/.grain-lineups/bedrock.sqlite`, which every worktree on the machine shares. A reply replaces that with the cost of its real tokens. A request AWS rejects gives it back. A failure that AWS may still bill keeps it.
+- **At a limit** the run stops. Repeat the `run` command next month to continue.
+- **The printed spend is computed from tokens.** The AWS bill is the final figure. Another computer, or a deleted ledger file, starts from zero.
+- **Only temporary credentials work.** Long-lived keys and `AWS_BEARER_TOKEN_BEDROCK` are refused.
+
 ## Results
 
 Runs of 11 and 12 Dec 2026, floor of 95% correct notes ([`evals/results/report.md`](../evals/results/report.md)):
