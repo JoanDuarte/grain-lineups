@@ -2,7 +2,7 @@
 
 Haz un paso a la vez y avisa "listo" antes de seguir. No le mandes a nadie claves, contraseñas ni códigos. Ningún paso te pide copiar una clave.
 
-La evaluación no se corre en AWS hasta que confirmes el paso 9. El sitio no usa AWS y sigue funcionando igual.
+La evaluación no se corre en AWS hasta que confirmes el paso 9. El sitio no usa AWS y sigue funcionando igual. Los pasos 12 a 17 son aparte: ponen la carga diaria también en AWS.
 
 ## Paso 1. Entra a tu cuenta de AWS
 
@@ -200,207 +200,57 @@ EVAL_MAX_CALLS=15 node scripts/eval.ts smoke --models amazon.ergo-1.0
 
 **Listo cuando:** dice cuántas de las 5 notas están bien y cuánto se contó este mes.
 
-## Paso 12. Crea el permiso para desplegar
+## Antes de los pasos 12 a 17
 
-Este permiso es para los pasos 2 y 3 [del traslado a AWS](aws-completo.md#los-pasos): la carga diaria y el sitio de prueba. Crearlo no despliega nada y no cuesta nada.
+Estos pasos ponen en marcha [la carga diaria en AWS](aws-completo.md#los-pasos). Cloudflare sigue igual, y el sitio no cambia.
 
-1. Entra con tu usuario administrador. En **IAM**, abre **Policies** y elige **Create policy**.
-2. Elige **JSON**, borra lo que hay y pega el texto de abajo.
-3. Cambia `NUMERO_DE_CUENTA` por tu número de cuenta en todos los lugares donde aparece.
-4. Mira los avisos que muestra AWS debajo del texto. Si hay un error o un aviso de seguridad, no la crees y avísame.
-5. Ponle el nombre `grain-lineups-deploy` y créala.
+- Hazlos cuando el PR esté unido a `main` y la cuenta tenga plan pago.
+- Hazlos todos el mismo día, en orden, y no entre las 17:45 y las 18:30 de Argentina. A las 18:00 corre la carga de Cloudflare y a las 18:15 la de AWS.
+- Los corres tú, en tu terminal, desde la carpeta del repo. Cada `npm run` que cambia algo muestra la cuenta y el usuario, y espera que escribas "si".
 
-```json
-{
-	"Version": "2012-10-17",
-	"Statement": [
-		{
-			"Sid": "PlantillaDelProyecto",
-			"Effect": "Allow",
-			"Action": [
-				"cloudformation:CreateChangeSet",
-				"cloudformation:DescribeChangeSet",
-				"cloudformation:ExecuteChangeSet",
-				"cloudformation:DeleteChangeSet",
-				"cloudformation:DescribeStacks",
-				"cloudformation:DescribeStackEvents",
-				"cloudformation:DescribeStackResources",
-				"cloudformation:GetTemplate"
-			],
-			"Resource": "arn:aws:cloudformation:us-east-1:NUMERO_DE_CUENTA:stack/grain-lineups-*/*"
-		},
-		{
-			"Sid": "ConfigurarBuckets",
-			"Effect": "Allow",
-			"Action": [
-				"s3:CreateBucket",
-				"s3:ListBucket",
-				"s3:GetBucket*",
-				"s3:Get*Configuration",
-				"s3:PutBucketPublicAccessBlock",
-				"s3:PutBucketOwnershipControls",
-				"s3:PutBucketTagging",
-				"s3:PutBucketVersioning",
-				"s3:PutEncryptionConfiguration",
-				"s3:PutLifecycleConfiguration"
-			],
-			"Resource": [
-				"arn:aws:s3:::grain-lineups-NUMERO_DE_CUENTA-codigo",
-				"arn:aws:s3:::grain-lineups-NUMERO_DE_CUENTA-web"
-			]
-		},
-		{
-			"Sid": "SubirCodigoYPagina",
-			"Effect": "Allow",
-			"Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
-			"Resource": [
-				"arn:aws:s3:::grain-lineups-NUMERO_DE_CUENTA-codigo/*",
-				"arn:aws:s3:::grain-lineups-NUMERO_DE_CUENTA-web/*"
-			]
-		},
-		{
-			"Sid": "AccesoDeCloudFrontALaPagina",
-			"Effect": "Allow",
-			"Action": "s3:PutBucketPolicy",
-			"Resource": "arn:aws:s3:::grain-lineups-NUMERO_DE_CUENTA-web"
-		},
-		{
-			"Sid": "Funciones",
-			"Effect": "Allow",
-			"Action": [
-				"lambda:CreateFunction",
-				"lambda:UpdateFunctionCode",
-				"lambda:UpdateFunctionConfiguration",
-				"lambda:DeleteFunction",
-				"lambda:GetFunction",
-				"lambda:GetFunctionCodeSigningConfig",
-				"lambda:GetFunctionRecursionConfig",
-				"lambda:GetFunctionScalingConfig",
-				"lambda:GetRuntimeManagementConfig",
-				"lambda:GetPolicy",
-				"lambda:PutFunctionConcurrency",
-				"lambda:DeleteFunctionConcurrency",
-				"lambda:RemovePermission",
-				"lambda:TagResource"
-			],
-			"Resource": "arn:aws:lambda:us-east-1:NUMERO_DE_CUENTA:function:grain-lineups-*"
-		},
-		{
-			"Sid": "SoloApiGatewayLlamaALasFunciones",
-			"Effect": "Allow",
-			"Action": "lambda:AddPermission",
-			"Resource": "arn:aws:lambda:us-east-1:NUMERO_DE_CUENTA:function:grain-lineups-*",
-			"Condition": { "StringEquals": { "lambda:Principal": "apigateway.amazonaws.com" } }
-		},
-		{
-			"Sid": "UsarRolesDeFunciones",
-			"Effect": "Allow",
-			"Action": "iam:PassRole",
-			"Resource": [
-				"arn:aws:iam::NUMERO_DE_CUENTA:role/grain-lineups-cron",
-				"arn:aws:iam::NUMERO_DE_CUENTA:role/grain-lineups-app"
-			],
-			"Condition": { "StringEquals": { "iam:PassedToService": "lambda.amazonaws.com" } }
-		},
-		{
-			"Sid": "UsarRolDelHorario",
-			"Effect": "Allow",
-			"Action": "iam:PassRole",
-			"Resource": "arn:aws:iam::NUMERO_DE_CUENTA:role/grain-lineups-scheduler",
-			"Condition": { "StringEquals": { "iam:PassedToService": "scheduler.amazonaws.com" } }
-		},
-		{
-			"Sid": "Horario",
-			"Effect": "Allow",
-			"Action": [
-				"scheduler:CreateSchedule",
-				"scheduler:GetSchedule",
-				"scheduler:UpdateSchedule",
-				"scheduler:DeleteSchedule"
-			],
-			"Resource": "arn:aws:scheduler:us-east-1:NUMERO_DE_CUENTA:schedule/default/grain-lineups-*"
-		},
-		{
-			"Sid": "Registros",
-			"Effect": "Allow",
-			"Action": [
-				"logs:CreateLogGroup",
-				"logs:PutRetentionPolicy",
-				"logs:TagResource",
-				"logs:ListTagsForResource",
-				"logs:FilterLogEvents"
-			],
-			"Resource": [
-				"arn:aws:logs:us-east-1:NUMERO_DE_CUENTA:log-group:/aws/lambda/grain-lineups-*",
-				"arn:aws:logs:us-east-1:NUMERO_DE_CUENTA:log-group:/aws/lambda/grain-lineups-*:*"
-			]
-		},
-		{
-			"Sid": "TablaDeSesiones",
-			"Effect": "Allow",
-			"Action": [
-				"dynamodb:CreateTable",
-				"dynamodb:UpdateTable",
-				"dynamodb:UpdateTimeToLive",
-				"dynamodb:Describe*",
-				"dynamodb:GetResourcePolicy",
-				"dynamodb:ListTagsOfResource",
-				"dynamodb:TagResource"
-			],
-			"Resource": "arn:aws:dynamodb:us-east-1:NUMERO_DE_CUENTA:table/grain-lineups-*"
-		},
-		{
-			"Sid": "ApiHttp",
-			"Effect": "Allow",
-			"Action": ["apigateway:GET", "apigateway:POST", "apigateway:PUT", "apigateway:PATCH", "apigateway:DELETE"],
-			"Resource": ["arn:aws:apigateway:us-east-1::/apis", "arn:aws:apigateway:us-east-1::/apis/*"]
-		},
-		{
-			"Sid": "EtiquetaDeLaApi",
-			"Effect": "Allow",
-			"Action": "apigateway:PUT",
-			"Resource": "arn:aws:apigateway:us-east-1::/tags/*"
-		},
-		{
-			"Sid": "LimitePorPersona",
-			"Effect": "Allow",
-			"Action": ["wafv2:CreateWebACL", "wafv2:GetWebACL", "wafv2:UpdateWebACL", "wafv2:ListTagsForResource", "wafv2:TagResource"],
-			"Resource": "arn:aws:wafv2:us-east-1:NUMERO_DE_CUENTA:global/webacl/grain-lineups-*/*"
-		},
-		{
-			"Sid": "CrearCloudFront",
-			"Effect": "Allow",
-			"Action": ["cloudfront:CreateDistribution", "cloudfront:TagResource"],
-			"Resource": "*",
-			"Condition": { "StringEquals": { "aws:RequestTag/proyecto": "grain-lineups" } }
-		},
-		{
-			"Sid": "CambiarSoloEsteCloudFront",
-			"Effect": "Allow",
-			"Action": [
-				"cloudfront:GetDistribution",
-				"cloudfront:GetDistributionConfig",
-				"cloudfront:UpdateDistribution",
-				"cloudfront:CreateInvalidation",
-				"cloudfront:ListTagsForResource"
-			],
-			"Resource": "arn:aws:cloudfront::NUMERO_DE_CUENTA:distribution/*",
-			"Condition": { "StringEquals": { "aws:ResourceTag/proyecto": "grain-lineups" } }
-		},
-		{
-			"Sid": "SinRecursoPropio",
-			"Effect": "Allow",
-			"Action": [
-				"cloudformation:ValidateTemplate",
-				"cloudfront:CreateOriginAccessControl",
-				"cloudfront:GetOriginAccessControl",
-				"logs:DescribeLogGroups"
-			],
-			"Resource": "*"
-		}
-	]
-}
+Antes de empezar, actualiza el repo:
+
+```sh
+git switch main && git pull && npm ci
 ```
+
+## Paso 12. Crea la base en AWS
+
+Con tu usuario administrador. En esta guía su perfil se llama `grain-admin`. Si usas otro, cámbialo en los comandos `aws` y agrega `-- --profile NOMBRE` al final de cada `npm run`.
+
+1. Entra:
+
+```sh
+aws login --profile grain-admin
+```
+
+2. Mira si ya habías creado a mano la política `grain-lineups-deploy`:
+
+```sh
+aws iam list-policies --scope Local --query "Policies[?PolicyName=='grain-lineups-deploy'].Arn" --output text --profile grain-admin
+```
+
+Si responde con una línea, bórrala en la consola, en **IAM**, **Policies**. Todavía no la usa nadie, y el comando siguiente crea la versión corregida. Si no responde nada, sigue.
+
+3. Crea la base:
+
+```sh
+npm run aws:deploy:base
+```
+
+Primero le pide a AWS que revise cada permiso. Si AWS encuentra un error o un aviso de seguridad, para sin crear nada. Después crea esto, desde [`aws/base.json`](../../aws/base.json):
+
+| Qué | Para qué |
+|---|---|
+| Bucket que termina en `-datos` | La base y los originales de MAGyP. Privado. Guarda 30 días las copias anteriores |
+| Bucket que termina en `-codigo` | El código de la función. Privado |
+| Rol `grain-lineups-cron` | La carga: leer y guardar la base, guardar originales y escribir sus registros |
+| Rol `grain-lineups-app` | El sitio del paso 3 del traslado: solo leer la base y escribir sus registros |
+| Rol `grain-lineups-scheduler` | El horario: solo llamar a la carga |
+| Registros de la carga | Se borran a los 90 días |
+| Usuario y política `grain-lineups-deploy` | Desplegar. No puede entrar hasta el paso 13 |
+
+### Qué puede hacer el usuario que despliega
 
 **Lo que permite**, solo en `us-east-1` y con nombres que empiezan con `grain-lineups`, salvo lo que se aclara abajo:
 
@@ -411,9 +261,9 @@ Este permiso es para los pasos 2 y 3 [del traslado a AWS](aws-completo.md#los-pa
 
 **Lo que no permite:**
 
-- Crear o cambiar usuarios, roles o permisos. Solo puede usar tres roles que vas a crear tú: `grain-lineups-cron`, `grain-lineups-app` y `grain-lineups-scheduler`. Sus textos llegan con el PR del paso 2.
+- Crear o cambiar usuarios, roles o permisos. Solo puede usar los tres roles de la tabla.
 - Ver o cambiar la facturación y el presupuesto.
-- Tocar el bucket de la base de datos, que también vas a crear tú, ni leer las claves guardadas o las sesiones.
+- Tocar el bucket de la base de datos, ni leer las claves guardadas o las sesiones.
 - Borrar la instalación, los buckets, la tabla o CloudFront. Si la primera instalación falla a la mitad, los restos los borras tú.
 - Usar Bedrock, comprar un dominio o elegir el plan de CloudFront. Ese plan lo eliges tú en la consola.
 
@@ -423,19 +273,95 @@ Este permiso es para los pasos 2 y 3 [del traslado a AWS](aws-completo.md#los-pa
 - **La API no se puede limitar por nombre.** Este permiso alcanza a todas las API HTTP de la cuenta en `us-east-1`. Cuando exista la nuestra, cambiamos `/apis/*` por su número.
 - **CloudFront se reconoce por una etiqueta,** `proyecto: grain-lineups`. Este permiso también puede poner esa etiqueta en otra distribución de la cuenta. Cuando exista la nuestra, lo cambiamos por su número.
 
-Lo comparé con la lista oficial de acciones de AWS, pero no lo probé en una cuenta. Puede faltar algún permiso en el primer despliegue. En ese caso se agrega solo ese, con tu sí.
+Comparé los permisos con la lista oficial de acciones de AWS, pero **no están validados en una cuenta**. La primera validación real es la de este paso. Puede faltar algún permiso en el primer despliegue. En ese caso se agrega solo ese, con tu sí.
 
-**Listo cuando:** ves `grain-lineups-deploy` en **Policies**, sin errores.
+**Listo cuando:** termina con `Successfully created/updated stack - base-grain-lineups`.
 
-## Paso 13. Crea el usuario para desplegar
+## Paso 13. Dale acceso al usuario que despliega
 
-Hazlo solo cuando el PR del paso 2 esté aprobado. Hasta entonces nadie lo necesita.
+1. En la consola, abre **IAM**, **Users**, `grain-lineups-deploy`, **Security credentials**.
+2. Elige **Enable console access** y guarda la contraseña solo en tu gestor de contraseñas.
+3. Actívale MFA. No crees ninguna **Access key**.
 
-1. En **IAM**, abre **Users** y elige **Create user**. Nombre: `grain-lineups-deploy`.
-2. Marca **Enable console access** y guarda la contraseña solo en tu gestor de contraseñas.
-3. En permisos, marca dos: `grain-lineups-deploy` y `SignInLocalDevelopmentAccess`.
-4. No crees ninguna **Access key**. Actívale MFA.
+**Listo cuando:** el usuario tiene contraseña, MFA y ninguna access key.
 
-Para cada despliegue, entras con `aws login --profile grain-lineups-deploy`. Al terminar, sales con `aws logout --profile grain-lineups-deploy`. Mientras la sesión está abierta, cualquier programa de tu computadora puede usarla, también un agente.
+## Paso 14. Copia la base
 
-**Listo cuando:** el usuario tiene esos dos permisos y ninguna access key.
+```sh
+npm run aws:deploy:db
+```
+
+Baja una copia de la base de Cloudflare, la revisa y la sube al bucket de datos. Mientras se baja, el sitio puede tardar en responder. No cambia nada en Cloudflare. Si en AWS ya hay una base, no la pisa y falla.
+
+**Listo cuando:** muestra una tabla con las ediciones de `nabsa`, `magyp` y `magyp_weekly`, y después una respuesta con `ETag`.
+
+## Paso 15. Despliega la carga
+
+```sh
+aws login --profile grain-lineups-deploy
+npm run aws:deploy
+```
+
+En el navegador, entra con el usuario `grain-lineups-deploy`, no con el administrador. El comando sube el código y crea la función y su horario, desde [`aws/carga.json`](../../aws/carga.json): lunes a viernes a las 21:15 UTC, que son las 18:15 de Argentina.
+
+**Listo cuando:** termina con `Successfully created/updated stack - grain-lineups-carga`.
+
+## Paso 16. Haz una corrida de prueba
+
+No esperes al horario para saber si anda. Esta corrida baja 2 o 3 archivos de NABSA.
+
+```sh
+aws lambda invoke --function-name grain-lineups-cron --region us-east-1 --profile grain-admin .wrangler/aws/prueba.json
+npm run aws:compare
+```
+
+Los registros pueden tardar un minuto en aparecer. Si dice "Falló", mándame esa línea. Si dice que no hay ninguna comparación, espera un minuto y repite solo el segundo comando.
+
+Lo que no se pudo probar antes es si NABSA y MAGyP responden a los servidores de AWS. Si alguno los bloquea, no lo disfrazamos: paramos y tú decides.
+
+Al terminar, cierra las dos sesiones. Mientras una está abierta, cualquier programa de tu computadora puede usarla, también un agente.
+
+```sh
+aws logout --profile grain-lineups-deploy
+aws logout --profile grain-admin
+```
+
+**Listo cuando:** la última comparación dice 0 distintas.
+
+## Paso 17. Espera 10 días hábiles iguales
+
+El día que quieras, después de las 18:30 de Argentina:
+
+```sh
+aws login --profile grain-lineups-deploy
+npm run aws:compare
+aws logout --profile grain-lineups-deploy
+```
+
+Cada tarde, después de cargar, la función compara sus ediciones con las del sitio. Mira la fecha y también el contenido: si cambia una sola fila, es otra edición. Cada día puede quedar así:
+
+- **Igual.** Los dos lados tienen lo mismo. Si NABSA publica entre las 18:00 y las 18:15, AWS la tiene primero. Queda pendiente y se decide al día siguiente.
+- **Distinta.** Apareció una diferencia nueva. La cuenta vuelve a cero.
+- **Sin comparación.** La carga falló o no corrió. La cuenta también vuelve a cero.
+
+**Listo cuando:** dice "Listo: se puede pedir el sí para el paso 3". Necesita 10 días hábiles seguidos y ninguna diferencia abierta.
+
+## Para frenar o deshacer la carga
+
+**Frenar.** En la consola, abre **EventBridge**, **Schedules**, `grain-lineups-cron`, y elige **Disable**.
+
+**Borrar la función y el horario.** También sirve si el paso 15 falló a la mitad y no deja repetirlo:
+
+```sh
+aws cloudformation delete-stack --stack-name grain-lineups-carga --region us-east-1 --profile grain-admin
+```
+
+**Borrar la base.** Primero borra la función. Después quítale la contraseña y el MFA al usuario `grain-lineups-deploy`, y corre:
+
+```sh
+aws cloudformation delete-stack --stack-name base-grain-lineups --region us-east-1 --profile grain-admin
+```
+
+Los dos buckets quedan, para no perder datos por error. Si los quieres borrar, vacíalos y bórralos en **S3**. Si el paso 12 falló a la mitad, este mismo comando limpia los restos y después puedes repetirlo.
+
+Nada de esto cambia Cloudflare.

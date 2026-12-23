@@ -41,7 +41,7 @@ node scripts/eval.ts report                   # rebuild evals/results/report.md 
 
 ### Amazon Ergo 1.0, through Bedrock
 
-`--models amazon.ergo-1.0` writes the notes with Ergo on Amazon Bedrock (Converse API, `global.amazon.ergo-1.0`). Opus 5.5 still judges through `claude -p`, so Ergo's row in the report compares with the Claude rows. Only a person runs it, by hand. The site, the cron and CI never use AWS (`scripts/invariants.check.mjs`). Set up the AWS account first: [the steps, in Spanish](proposals/aws-pasos.md).
+`--models amazon.ergo-1.0` writes the notes with Ergo on Amazon Bedrock (Converse API, `global.amazon.ergo-1.0`). Opus 5.5 still judges through `claude -p`, so Ergo's row in the report compares with the Claude rows. Only a person runs it, by hand. The site, the daily load and CI never call Bedrock (`scripts/invariants.check.mjs`). Set up the AWS account first: [the steps, in Spanish](proposals/aws-pasos.md).
 
 ```sh
 aws login --profile grain-lineups-eval

@@ -33,7 +33,7 @@ El costo es lo que cada paso suma por mes, sin impuestos ni créditos.
 | Paso | Qué se hace | USD al mes | Riesgo principal | Cómo se vuelve atrás |
 |---|---|---|---|---|
 | 1. Cuenta | Revisar el plan de la cuenta y el presupuesto. Crear un permiso solo para desplegar | 0 | Si la cuenta está en el plan gratis, se cierra a los 6 meses o al acabarse los créditos | No hay nada que deshacer |
-| 2. Carga diaria | Copiar la base y correr el cron también en AWS | Menos de 0,20 | NABSA recibe el doble de descargas mientras corren los dos | Borrar lo creado en AWS |
+| 2. Carga diaria | Copiar la base y correr el cron también en AWS | Menos de 0,20 | NABSA recibe más descargas mientras corren los dos: unas 8 por día en vez de 5 | Borrar lo creado en AWS |
 | 3. Sitio de prueba | Página, API y MCP en una dirección de prueba. Pasar las pruebas y el entorno local, que hoy corren sobre herramientas de Cloudflare | Menos de 0,30 | El inicio de sesión usa una librería hecha para Cloudflare | Borrar lo creado en AWS |
 | 4. Nota semanal | Ergo escribe y Claude juzga | Hasta 0,55 de Ergo, más unos 0,14 del juez | Ergo solo pasó 5 notas de prueba | Volver a Sonnet con un ajuste |
 | 5. Dirección propia | Publicar en `grain.joanduarte.com` y cambiar los links | 0 | Un link olvidado, o clientes MCP sin reconectar | Volver a los links viejos: Cloudflare sigue prendido |
@@ -42,7 +42,7 @@ El costo es lo que cada paso suma por mes, sin impuestos ni créditos.
 ### Cuándo se pasa al siguiente
 
 1. **Cuenta.** La consola dice que la cuenta tiene plan pago. CloudFront tiene un plan de USD 0, pero [no acepta cuentas en Free Tier](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html).
-2. **Carga diaria.** AWS y Cloudflare guardaron las mismas ediciones durante 10 días hábiles seguidos.
+2. **Carga diaria.** AWS y Cloudflare guardaron las mismas ediciones durante 10 días hábiles seguidos. Lo cuenta `npm run aws:compare` ([paso 17](aws-pasos.md#paso-17-espera-10-días-hábiles-iguales)).
 3. **Sitio de prueba.** Las pruebas pasan en Node, el entorno de Lambda, y la página y el MCP dan las mismas respuestas en los dos lados.
 4. **Nota semanal.** Ergo acierta al menos el 95 % de los 24 casos, el mismo piso que Claude. Esa prueba cuenta como máximo USD 2,64 del tope de USD 5. Si no llega, Sonnet sigue escribiendo.
 5. **Dirección propia.** El sitio anduvo 30 días en AWS sin perder ediciones.

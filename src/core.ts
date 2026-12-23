@@ -59,7 +59,8 @@ export interface Adapter {
   id: string;
   channel: string;
   redistributeRaw: boolean;
-  fetch(fetchFn: FetchFn, now: Date): Promise<Fetched[]>;
+  /** With isStored, an adapter may skip older files once it reaches editions already in the database. */
+  fetch(fetchFn: FetchFn, now: Date, isStored?: (rep: ParsedReport) => Promise<boolean>): Promise<Fetched[]>;
 }
 
 export const clean = (s: unknown): string | null => {

@@ -1,0 +1,531 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "grain-lineups: buckets, roles y usuario de despliegue. La crea una vez el administrador (docs/proposals/aws-pasos.md, paso 12).",
+  "Resources": {
+    "BucketDatos": {
+      "Type": "AWS::S3::Bucket",
+      "DeletionPolicy": "RetainExceptOnCreate",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "BucketName": {
+          "Fn::Sub": "grain-lineups-${AWS::AccountId}-datos"
+        },
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true,
+          "RestrictPublicBuckets": true
+        },
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        },
+        "VersioningConfiguration": {
+          "Status": "Enabled"
+        },
+        "LifecycleConfiguration": {
+          "Rules": [
+            {
+              "Id": "copias-30-dias",
+              "Status": "Enabled",
+              "NoncurrentVersionExpiration": {
+                "NoncurrentDays": 30
+              },
+              "AbortIncompleteMultipartUpload": {
+                "DaysAfterInitiation": 7
+              }
+            }
+          ]
+        }
+      }
+    },
+    "BucketCodigo": {
+      "Type": "AWS::S3::Bucket",
+      "DeletionPolicy": "RetainExceptOnCreate",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "BucketName": {
+          "Fn::Sub": "grain-lineups-${AWS::AccountId}-codigo"
+        },
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true,
+          "RestrictPublicBuckets": true
+        },
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        },
+        "LifecycleConfiguration": {
+          "Rules": [
+            {
+              "Id": "subidas-a-medias",
+              "Status": "Enabled",
+              "AbortIncompleteMultipartUpload": {
+                "DaysAfterInitiation": 7
+              }
+            }
+          ]
+        }
+      }
+    },
+    "RegistrosCron": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Delete",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/grain-lineups-cron",
+        "RetentionInDays": 90
+      }
+    },
+    "RolCron": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": "grain-lineups-cron",
+        "Description": "Carga diaria de grain-lineups",
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "grain-lineups-cron",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "EscribirSusRegistros",
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:logs:us-east-1:${AWS::AccountId}:log-group:/aws/lambda/grain-lineups-cron:*"
+                  }
+                },
+                {
+                  "Sid": "LeerYGuardarLaBase",
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:GetObject",
+                    "s3:PutObject"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:s3:::grain-lineups-${AWS::AccountId}-datos/grain_lineups.sqlite"
+                  }
+                },
+                {
+                  "Sid": "GuardarOriginalesDeMagyp",
+                  "Effect": "Allow",
+                  "Action": "s3:PutObject",
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:s3:::grain-lineups-${AWS::AccountId}-datos/raw/*"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "RolApp": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": "grain-lineups-app",
+        "Description": "Sitio de grain-lineups (paso 3 del traslado): solo lee la base",
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "grain-lineups-app",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "EscribirSusRegistros",
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:logs:us-east-1:${AWS::AccountId}:log-group:/aws/lambda/grain-lineups-app:*"
+                  }
+                },
+                {
+                  "Sid": "LeerLaBase",
+                  "Effect": "Allow",
+                  "Action": "s3:GetObject",
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:s3:::grain-lineups-${AWS::AccountId}-datos/grain_lineups.sqlite"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "RolScheduler": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": "grain-lineups-scheduler",
+        "Description": "Horario de la carga diaria de grain-lineups",
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "scheduler.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole",
+              "Condition": {
+                "StringEquals": {
+                  "aws:SourceAccount": {
+                    "Fn::Sub": "${AWS::AccountId}"
+                  },
+                  "aws:SourceArn": {
+                    "Fn::Sub": "arn:aws:scheduler:us-east-1:${AWS::AccountId}:schedule-group/default"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "grain-lineups-scheduler",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "LlamarSoloALaCarga",
+                  "Effect": "Allow",
+                  "Action": "lambda:InvokeFunction",
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:lambda:us-east-1:${AWS::AccountId}:function:grain-lineups-cron"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "PoliticaDeploy": {
+      "Type": "AWS::IAM::ManagedPolicy",
+      "Properties": {
+        "ManagedPolicyName": "grain-lineups-deploy",
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "PlantillaDelProyecto",
+              "Effect": "Allow",
+              "Action": [
+                "cloudformation:CreateChangeSet",
+                "cloudformation:DescribeChangeSet",
+                "cloudformation:ExecuteChangeSet",
+                "cloudformation:DeleteChangeSet",
+                "cloudformation:DescribeStacks",
+                "cloudformation:DescribeStackEvents",
+                "cloudformation:DescribeStackResources",
+                "cloudformation:GetTemplate",
+                "cloudformation:GetTemplateSummary"
+              ],
+              "Resource": {
+                "Fn::Sub": "arn:aws:cloudformation:us-east-1:${AWS::AccountId}:stack/grain-lineups-*/*"
+              }
+            },
+            {
+              "Sid": "ConfigurarBuckets",
+              "Effect": "Allow",
+              "Action": [
+                "s3:CreateBucket",
+                "s3:ListBucket",
+                "s3:GetBucket*",
+                "s3:Get*Configuration",
+                "s3:PutBucketPublicAccessBlock",
+                "s3:PutBucketOwnershipControls",
+                "s3:PutBucketTagging",
+                "s3:PutBucketVersioning",
+                "s3:PutEncryptionConfiguration",
+                "s3:PutLifecycleConfiguration"
+              ],
+              "Resource": [
+                {
+                  "Fn::Sub": "arn:aws:s3:::grain-lineups-${AWS::AccountId}-codigo"
+                },
+                {
+                  "Fn::Sub": "arn:aws:s3:::grain-lineups-${AWS::AccountId}-web"
+                }
+              ]
+            },
+            {
+              "Sid": "SubirCodigoYPagina",
+              "Effect": "Allow",
+              "Action": [
+                "s3:GetObject",
+                "s3:PutObject",
+                "s3:DeleteObject"
+              ],
+              "Resource": [
+                {
+                  "Fn::Sub": "arn:aws:s3:::grain-lineups-${AWS::AccountId}-codigo/*"
+                },
+                {
+                  "Fn::Sub": "arn:aws:s3:::grain-lineups-${AWS::AccountId}-web/*"
+                }
+              ]
+            },
+            {
+              "Sid": "AccesoDeCloudFrontALaPagina",
+              "Effect": "Allow",
+              "Action": "s3:PutBucketPolicy",
+              "Resource": {
+                "Fn::Sub": "arn:aws:s3:::grain-lineups-${AWS::AccountId}-web"
+              }
+            },
+            {
+              "Sid": "Funciones",
+              "Effect": "Allow",
+              "Action": [
+                "lambda:CreateFunction",
+                "lambda:UpdateFunctionCode",
+                "lambda:UpdateFunctionConfiguration",
+                "lambda:DeleteFunction",
+                "lambda:GetFunction",
+                "lambda:GetFunctionCodeSigningConfig",
+                "lambda:GetFunctionRecursionConfig",
+                "lambda:GetFunctionScalingConfig",
+                "lambda:GetRuntimeManagementConfig",
+                "lambda:GetPolicy",
+                "lambda:PutFunctionConcurrency",
+                "lambda:DeleteFunctionConcurrency",
+                "lambda:RemovePermission",
+                "lambda:TagResource"
+              ],
+              "Resource": {
+                "Fn::Sub": "arn:aws:lambda:us-east-1:${AWS::AccountId}:function:grain-lineups-*"
+              }
+            },
+            {
+              "Sid": "SoloApiGatewayLlamaALasFunciones",
+              "Effect": "Allow",
+              "Action": "lambda:AddPermission",
+              "Resource": {
+                "Fn::Sub": "arn:aws:lambda:us-east-1:${AWS::AccountId}:function:grain-lineups-*"
+              },
+              "Condition": {
+                "StringEquals": {
+                  "lambda:Principal": "apigateway.amazonaws.com"
+                }
+              }
+            },
+            {
+              "Sid": "UsarRolesDeFunciones",
+              "Effect": "Allow",
+              "Action": "iam:PassRole",
+              "Resource": [
+                {
+                  "Fn::Sub": "arn:aws:iam::${AWS::AccountId}:role/grain-lineups-cron"
+                },
+                {
+                  "Fn::Sub": "arn:aws:iam::${AWS::AccountId}:role/grain-lineups-app"
+                }
+              ],
+              "Condition": {
+                "StringEquals": {
+                  "iam:PassedToService": "lambda.amazonaws.com"
+                }
+              }
+            },
+            {
+              "Sid": "UsarRolDelHorario",
+              "Effect": "Allow",
+              "Action": "iam:PassRole",
+              "Resource": {
+                "Fn::Sub": "arn:aws:iam::${AWS::AccountId}:role/grain-lineups-scheduler"
+              },
+              "Condition": {
+                "StringEquals": {
+                  "iam:PassedToService": "scheduler.amazonaws.com"
+                }
+              }
+            },
+            {
+              "Sid": "Horario",
+              "Effect": "Allow",
+              "Action": [
+                "scheduler:CreateSchedule",
+                "scheduler:GetSchedule",
+                "scheduler:UpdateSchedule",
+                "scheduler:DeleteSchedule"
+              ],
+              "Resource": {
+                "Fn::Sub": "arn:aws:scheduler:us-east-1:${AWS::AccountId}:schedule/default/grain-lineups-*"
+              }
+            },
+            {
+              "Sid": "Registros",
+              "Effect": "Allow",
+              "Action": [
+                "logs:CreateLogGroup",
+                "logs:PutRetentionPolicy",
+                "logs:TagResource",
+                "logs:ListTagsForResource",
+                "logs:FilterLogEvents"
+              ],
+              "Resource": [
+                {
+                  "Fn::Sub": "arn:aws:logs:us-east-1:${AWS::AccountId}:log-group:/aws/lambda/grain-lineups-*"
+                },
+                {
+                  "Fn::Sub": "arn:aws:logs:us-east-1:${AWS::AccountId}:log-group:/aws/lambda/grain-lineups-*:*"
+                }
+              ]
+            },
+            {
+              "Sid": "TablaDeSesiones",
+              "Effect": "Allow",
+              "Action": [
+                "dynamodb:CreateTable",
+                "dynamodb:UpdateTable",
+                "dynamodb:UpdateTimeToLive",
+                "dynamodb:Describe*",
+                "dynamodb:GetResourcePolicy",
+                "dynamodb:ListTagsOfResource",
+                "dynamodb:TagResource"
+              ],
+              "Resource": {
+                "Fn::Sub": "arn:aws:dynamodb:us-east-1:${AWS::AccountId}:table/grain-lineups-*"
+              }
+            },
+            {
+              "Sid": "ApiHttp",
+              "Effect": "Allow",
+              "Action": [
+                "apigateway:GET",
+                "apigateway:POST",
+                "apigateway:PUT",
+                "apigateway:PATCH",
+                "apigateway:DELETE"
+              ],
+              "Resource": [
+                "arn:aws:apigateway:us-east-1::/apis",
+                "arn:aws:apigateway:us-east-1::/apis/*"
+              ]
+            },
+            {
+              "Sid": "EtiquetaDeLaApi",
+              "Effect": "Allow",
+              "Action": "apigateway:PUT",
+              "Resource": "arn:aws:apigateway:us-east-1::/tags/*"
+            },
+            {
+              "Sid": "LimitePorPersona",
+              "Effect": "Allow",
+              "Action": [
+                "wafv2:CreateWebACL",
+                "wafv2:GetWebACL",
+                "wafv2:UpdateWebACL",
+                "wafv2:ListTagsForResource",
+                "wafv2:TagResource"
+              ],
+              "Resource": {
+                "Fn::Sub": "arn:aws:wafv2:us-east-1:${AWS::AccountId}:global/webacl/grain-lineups-*/*"
+              }
+            },
+            {
+              "Sid": "CrearCloudFront",
+              "Effect": "Allow",
+              "Action": [
+                "cloudfront:CreateDistribution",
+                "cloudfront:TagResource"
+              ],
+              "Resource": "*",
+              "Condition": {
+                "StringEquals": {
+                  "aws:RequestTag/proyecto": "grain-lineups"
+                }
+              }
+            },
+            {
+              "Sid": "CambiarSoloEsteCloudFront",
+              "Effect": "Allow",
+              "Action": [
+                "cloudfront:GetDistribution",
+                "cloudfront:GetDistributionConfig",
+                "cloudfront:UpdateDistribution",
+                "cloudfront:CreateInvalidation",
+                "cloudfront:ListTagsForResource"
+              ],
+              "Resource": {
+                "Fn::Sub": "arn:aws:cloudfront::${AWS::AccountId}:distribution/*"
+              },
+              "Condition": {
+                "StringEquals": {
+                  "aws:ResourceTag/proyecto": "grain-lineups"
+                }
+              }
+            },
+            {
+              "Sid": "SinRecursoPropio",
+              "Effect": "Allow",
+              "Action": [
+                "cloudformation:ValidateTemplate",
+                "cloudfront:CreateOriginAccessControl",
+                "cloudfront:GetOriginAccessControl",
+                "logs:DescribeLogGroups"
+              ],
+              "Resource": "*"
+            }
+          ]
+        }
+      }
+    },
+    "UsuarioDeploy": {
+      "Type": "AWS::IAM::User",
+      "Properties": {
+        "UserName": "grain-lineups-deploy",
+        "ManagedPolicyArns": [
+          {
+            "Ref": "PoliticaDeploy"
+          },
+          "arn:aws:iam::aws:policy/SignInLocalDevelopmentAccess"
+        ]
+      }
+    }
+  }
+}

@@ -28,6 +28,7 @@ flowchart LR
   D --> X
 ```
 
+- **A parallel load on AWS, being tested.** `aws/` runs the same ingest as a Lambda over a SQLite file in S3 and compares its editions with the live site after each run. It serves nothing. A person deploys it ([steps, in Spanish](proposals/aws-pasos.md#paso-12-crea-la-base-en-aws)).
 - **Two Workers, one database.** The private cron Worker (`src/cron.ts`) writes; the public app Worker (`src/index.ts`) serves the page, `/api/*`, and `/mcp`.
 - **Versions, not overwrites.** Distinct normalised content creates a new `report_id` (`{source}:{as_of}:{sha12}`). Consecutive diffs produce `lineup_events` (sailed, arrived, ETA moves) that feed weekly flows and congestion.
 - **One adapter per source.** Adapters map raw agency formats onto `LineupRow` in `src/core.ts` ([how to add a port](#adding-a-port)). Schema lives in [migrations/](../migrations/).

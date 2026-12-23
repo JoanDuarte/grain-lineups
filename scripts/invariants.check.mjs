@@ -119,6 +119,7 @@ function deployEntries(root) {
     const parsed = parseJsonc(readFileSync(p, "utf8"));
     if (parsed.main) entries.push({ cfg, entry: parsed.main });
   }
+  if (existsSync(path.join(root, "aws/cron.ts"))) entries.push({ cfg: "aws/carga.json", entry: "aws/cron.ts" });
   return entries;
 }
 
@@ -131,7 +132,7 @@ export function checkNoBedrock(root) {
   for (const rel of files) {
     const full = path.join(root, rel);
     if (existsSync(full) && /bedrock|amazon\.ergo/i.test(readFileSync(full, "utf8"))) {
-      errors.push(`${rel} mentions Bedrock; the site, the cron and CI never use AWS, only \`scripts/eval.ts --models amazon.ergo-1.0\` run by hand (docs/evals.md).`);
+      errors.push(`${rel} mentions Bedrock; the site, the daily load and CI never call a Bedrock model, only \`scripts/eval.ts --models amazon.ergo-1.0\` run by hand (docs/evals.md).`);
     }
   }
   return errors;
@@ -351,6 +352,7 @@ if (import.meta.main !== false) {
   test("deployed entrypoints never import Williams/ANTARES, adapters/index, local.ts, or BCR", () => {
     assert.deepEqual(checkDeployBoundaries(REPO_ROOT), []);
     assert.deepEqual(checkAdapterRedistribution(REPO_ROOT), []);
+    assert.ok(reachableImports(REPO_ROOT, "aws/cron.ts").has("src/adapters/nabsa.ts"), "the AWS load is covered too");
   });
 
   test("deployed Workers and CI workflows never mention Bedrock", (t) => {
@@ -365,8 +367,10 @@ if (import.meta.main !== false) {
     write("src/index.ts", 'import "./note.ts";');
     write("src/note.ts", 'import "@ai-sdk/amazon-bedrock";');
     write("src/unused.ts", "bedrock");
+    write("aws/cron.ts", 'import "../src/judge.ts";');
+    write("src/judge.ts", "amazon.ergo");
     write(".github/workflows/eval.yml", "run: node scripts/eval.ts smoke --models amazon.ergo-1.0");
-    assert.deepEqual(checkNoBedrock(root).map((e) => e.split(" ")[0]), ["src/note.ts", ".github/workflows/eval.yml"]);
+    assert.deepEqual(checkNoBedrock(root).map((e) => e.split(" ")[0]), ["src/note.ts", "src/judge.ts", ".github/workflows/eval.yml"]);
   });
 
   test("git tracks no raw fixtures or Williams/ANTARES derived snapshots", () => {
