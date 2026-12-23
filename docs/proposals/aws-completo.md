@@ -5,7 +5,7 @@ Escrita el 23 de diciembre de 2026. Es solo un documento: no cambia el sitio, no
 ## En corto
 
 - **Se puede, y es barato.** Calculo menos de USD 1 al mes de AWS por el sitio, más hasta USD 0,55 si Ergo escribe la nota.
-- **Son seis pasos, cada uno con tu sí.** Cloudflare sigue sirviendo el sitio hasta el paso 5 y se apaga en el 6.
+- **Son seis pasos, cada uno con tu sí.** Cloudflare sigue sirviendo el sitio hasta el paso 5 y se apaga en el 6, el último.
 - **Una parte queda fuera de AWS.** Claude juzga la nota semanal y tu cuenta no tiene Claude en Bedrock. Ese juez seguiría en Vercel AI Gateway, como hoy.
 - **Los puertos del sur ya están casi hechos.** El sitio ya guarda Bahía Blanca, Quequén, Nueva Palmira y Montevideo. Brasil es el trabajo nuevo.
 
@@ -22,7 +22,7 @@ Escrita el 23 de diciembre de 2026. Es solo un documento: no cambia el sitio, no
 
 Todo sale de una plantilla del repo. Con ella, otra persona también podría instalarlo en su propia cuenta de AWS, y reemplaza al botón *Deploy to Cloudflare*.
 
-**Por qué SQLite en S3.** La base se escribe una vez por día hábil, así que las consultas de hoy sirven sin reescribirlas. Solo la Lambda del cron escribe, de a una por vez. La base crecería unos 40 MB por año con las fuentes actuales (estimación). Si pasa de 300 MB o necesita varios escritores, hay que cambiar de base. La otra opción simple es un servidor Lightsail desde [USD 5 al mes](https://aws.amazon.com/lightsail/pricing/), pero tendrías que mantenerlo.
+**Por qué SQLite en S3.** La base se escribe una vez por día hábil, así que las consultas de hoy sirven sin reescribirlas. Solo la Lambda del cron escribiría, de a una por vez. Hoy un administrador también puede escribir desde el MCP, así que esos dos comandos pasarían a llamar a esa Lambda. La base crecería unos 40 MB por año con las fuentes actuales (estimación). Si pasa de 300 MB o necesita varios escritores, hay que cambiar de base. La otra opción simple es un servidor Lightsail desde [USD 5 al mes](https://aws.amazon.com/lightsail/pricing/), pero tendrías que mantenerlo.
 
 **Qué probé.** Corrí la API y el MCP en Node, fuera de Cloudflare, con una copia de la base del 7 de diciembre. Respondieron bien, con reemplazos provisorios para las piezas de Cloudflare. No probé la página, la carga diaria, un inicio de sesión completo ni nada dentro de AWS.
 
@@ -34,23 +34,24 @@ El costo es lo que cada paso suma por mes, sin impuestos ni créditos.
 |---|---|---|---|---|
 | 1. Cuenta | Revisar el plan de la cuenta y el presupuesto. Crear un permiso solo para desplegar | 0 | Si la cuenta está en el plan gratis, se cierra a los 6 meses o al acabarse los créditos | No hay nada que deshacer |
 | 2. Carga diaria | Copiar la base y correr el cron también en AWS | Menos de 0,20 | NABSA recibe el doble de descargas mientras corren los dos | Borrar lo creado en AWS |
-| 3. Sitio de prueba | Página, API y MCP en una dirección de prueba | Menos de 0,30 | El inicio de sesión usa una librería hecha para Cloudflare | Borrar lo creado en AWS |
+| 3. Sitio de prueba | Página, API y MCP en una dirección de prueba. Pasar las pruebas y el entorno local, que hoy corren sobre herramientas de Cloudflare | Menos de 0,30 | El inicio de sesión usa una librería hecha para Cloudflare | Borrar lo creado en AWS |
 | 4. Nota semanal | Ergo escribe y Claude juzga | Hasta 0,55 de Ergo, más unos 0,14 del juez | Ergo solo pasó 5 notas de prueba | Volver a Sonnet con un ajuste |
 | 5. Dirección propia | Publicar en `grain.joanduarte.com` y cambiar los links | 0 | Un link olvidado, o clientes MCP sin reconectar | Volver a los links viejos: Cloudflare sigue prendido |
-| 6. Apagar Cloudflare | Bajar una copia final y borrar los Workers, D1, KV y R2 | 0 | Es el único paso que no se deshace | Restaurar la copia en una instalación nueva |
+| 6. Apagar Cloudflare | Bajar una copia final y borrar los Workers, D1, KV y R2. Recomiendo dejar solo una redirección | 0 | Es el único paso que no se deshace | Restaurar la copia en una instalación nueva |
 
 ### Cuándo se pasa al siguiente
 
 1. **Cuenta.** La consola dice que la cuenta tiene plan pago. CloudFront tiene un plan de USD 0, pero [no acepta cuentas en Free Tier](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html).
 2. **Carga diaria.** AWS y Cloudflare guardaron las mismas ediciones durante 10 días hábiles seguidos.
-3. **Sitio de prueba.** Pasan todas las pruebas, y la página y el MCP dan las mismas respuestas en los dos lados.
+3. **Sitio de prueba.** Las pruebas pasan en Node, el entorno de Lambda, y la página y el MCP dan las mismas respuestas en los dos lados.
 4. **Nota semanal.** Ergo acierta al menos el 95 % de los 24 casos, el mismo piso que Claude. Esa prueba cuenta como máximo USD 2,64 del tope de USD 5. Si no llega, Sonnet sigue escribiendo.
 5. **Dirección propia.** El sitio anduvo 30 días en AWS sin perder ediciones.
 6. **Apagar Cloudflare.** Das un sí aparte, después de ver la copia final restaurada.
 
-### Dos cuidados con la plata
+### Tres cuidados antes de gastar o desplegar
 
-- **El presupuesto de USD 5 es de toda la cuenta.** El sitio y las pruebas de Ergo van a sumar juntos. Hoy el bloqueo automático frena solo al usuario de pruebas, no al sitio. Por eso el paso 3 pone un límite de pedidos por persona y otro total.
+- **La protección de producción solo conoce Cloudflare.** Antes del paso 2 hay que ampliarla, para que ningún agente despliegue en AWS sin tu sí.
+- **[El presupuesto de USD 5](aws-pasos.md) es de toda la cuenta.** El sitio y las pruebas de Ergo van a sumar juntos. Hoy el bloqueo automático frena solo al usuario de pruebas, no al sitio. Por eso el paso 3 pone un límite de pedidos por persona y otro total.
 - **El tope de Ergo vive en tu computadora.** En el paso 4 hay que llevar ese conteo a AWS. También hay que cambiar la regla del repo que hoy prohíbe Bedrock en el sitio.
 
 ### De dónde salen los costos
@@ -64,10 +65,9 @@ Supongo 100.000 pedidos al mes, de 0,2 segundos y con 1 GB de memoria. No medí 
 | [API Gateway](https://aws.amazon.com/api-gateway/pricing/) | USD 1 por millón de pedidos | 0,10 |
 | [S3](https://aws.amazon.com/s3/pricing/) | USD 0,023 por GB | 0,05, con 30 copias de la base |
 | [DynamoDB](https://aws.amazon.com/dynamodb/pricing/on-demand/) | 25 GB gratis; USD 0,625 por millón de escrituras | Menos de 0,01 |
-| [EventBridge Scheduler](https://aws.amazon.com/eventbridge/pricing/) | Gratis hasta 14 millones de avisos | 0 |
-| [CloudWatch](https://aws.amazon.com/cloudwatch/pricing/) | 5 GB de registros gratis | 0 |
-| [Parameter Store](https://aws.amazon.com/systems-manager/pricing/) | Gratis en el nivel estándar | 0 |
 | [Ergo](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html) | USD 1 por millón de tokens de entrada y USD 3 de salida | 0,55 como máximo: 5 viernes, 2 intentos |
+
+[EventBridge Scheduler](https://aws.amazon.com/eventbridge/pricing/), [CloudWatch](https://aws.amazon.com/cloudwatch/pricing/) y [Parameter Store](https://aws.amazon.com/systems-manager/pricing/) quedan dentro de lo gratis.
 
 El juez cuesta unos USD 0,027 por nota, según [nuestra evaluación](../evals.md#results). Lo cobra Vercel, no AWS, y ya existe hoy. No vi tu factura de Cloudflare, así que no calculo un ahorro.
 
@@ -81,20 +81,20 @@ Conviene una dirección tuya, para no cambiar los links otra vez si algún día 
 | `docs/` | `deploy.md` completo, más la dirección y el proveedor en `engineering.md` y `auth.md` |
 | Datos del repo en GitHub | La dirección del sitio y la descripción, que dice "on Cloudflare Workers" |
 | README de tu perfil de GitHub | El link a la demo y "Cloudflare Workers" |
-| CV | En la versión que nombra este proyecto: el link a la demo y las menciones a Cloudflare |
+| CV | El link a la demo y las menciones a Cloudflare |
 | Sitio personal | Nada obligatorio: enlaza a GitHub, no a la demo |
 | Video de la demo | El cierre muestra la dirección vieja y dice "on Cloudflare". Hay que regrabar el final y los subtítulos |
 | Alerta diaria y skill de verificación | La dirección que revisan |
 | Clientes MCP | Cada persona vuelve a conectar con la dirección nueva |
 | LinkedIn | No lo revisé. Míralo tú |
 
-**Los CV ya enviados apuntan a la dirección vieja.** Si borras todo en Cloudflare, ese link deja de andar. Recomiendo dejar allí solo una redirección, que entra en [el plan gratis](https://developers.cloudflare.com/workers/platform/pricing/). Si prefieres cerrar todo, lo decides en el paso 6.
+**Los links ya compartidos apuntan a la dirección vieja.** Si borras todo en Cloudflare, dejan de andar. Recomiendo dejar allí solo una redirección, que entra en [el plan gratis](https://developers.cloudflare.com/workers/platform/pricing/). Si prefieres cerrar todo, lo decides en el paso 6.
 
 ## Más puertos
 
 Van en este orden, cada uno con su propio PR. El grupo 1 no depende de AWS y puede hacerse ya. Brasil conviene después del paso 5, para no mover y agrandar a la vez. No sumo costo por los puertos: son pocos datos más.
 
-**Ningún puerto da un permiso escrito.** Que no haya términos no significa que esté permitido. Esto es una lectura de lo publicado, no un consejo legal.
+**Ningún puerto da un permiso escrito.** Que no haya términos no significa que esté permitido. Esto no es un consejo legal.
 
 | Grupo | Puerto | Qué hay hoy | Permiso | Riesgo |
 |---|---|---|---|---|
