@@ -197,7 +197,7 @@ export function checkReportImmutability(root) {
 
 export function checkWorkflowDeploys(root) {
   const errors = [];
-  const re = /\b(?:wrangler\s+(?:deploy|publish|secret|rollback|delete)\b|wrangler\s+d1\b[^\n]*--remote\b|npm\s+run\s+(?:deploy|cron:deploy)\b)/i;
+  const re = /\b(?:wrangler\s+(?:deploy|publish|secret|rollback|delete)\b|wrangler\s+d1\b[^\n]*--remote\b|npm\s+run\s+(?:[\w-]+:)*deploy\b|aws-actions\/configure-aws-credentials\b|aws\s+[a-z][\w-]*\s+[a-z]|(?:sam|cdk|terraform|tofu|pulumi|sst|serverless)\s+(?:deploy|sync|apply|up|destroy)\b)/i;
   for (const file of walkFiles(path.join(root, ".github/workflows"), [".yml", ".yaml"])) {
     const rel = path.relative(root, file).replace(/\\/g, "/");
     const lines = readFileSync(file, "utf8").split("\n");
@@ -380,8 +380,14 @@ if (import.meta.main !== false) {
     assert.deepEqual(checkReportImmutability(REPO_ROOT), []);
   });
 
-  test("CI workflows never deploy or touch production secrets", () => {
+  test("CI workflows never deploy to Cloudflare or AWS, or touch production secrets", (t) => {
     assert.deepEqual(checkWorkflowDeploys(REPO_ROOT), []);
+    const root = mkdtempSync(path.join(tmpdir(), "workflow-deploys-"));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    mkdirSync(path.join(root, ".github/workflows"), { recursive: true });
+    const lines = ["uses: aws-actions/configure-aws-credentials@v6", "run: aws cloudformation deploy --stack-name x", "run: npx cdk deploy", "run: npm run aws:deploy", "run: npm run check"];
+    writeFileSync(path.join(root, ".github/workflows/x.yml"), lines.join("\n"));
+    assert.deepEqual(checkWorkflowDeploys(root).map((e) => e.split(" ")[0]), [1, 2, 3, 4].map((n) => `.github/workflows/x.yml:${n}`));
   });
 
   test(".claude/skills symlink resolves to ../.agents/skills", () => {
