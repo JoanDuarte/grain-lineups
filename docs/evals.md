@@ -50,11 +50,11 @@ EVAL_MAX_CALLS=80 node scripts/eval.ts run --models amazon.ergo-1.0 --reps 1   #
 node scripts/eval.ts report
 ```
 
-- **USD 5 per calendar month (UTC), before tax, fixed in [`scripts/bedrock.ts`](../scripts/bedrock.ts).** No flag or variable raises it.
+- **USD 5 per calendar month (UTC), before tax, fixed in [`scripts/bedrock.ts`](../scripts/bedrock.ts).** No option raises it.
 - **How the cap holds:** before each request, the most it could cost is added to `~/.grain-lineups/bedrock.sqlite`, which every worktree on the machine shares. If the month could pass USD 5, the request is not sent and the run stops. The amount stays at that maximum, about USD 0.055 a call, so about 90 calls fit in a month. Only a request AWS rejects gives it back.
 - **Price** (global profile, [model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html) and AWS price list of 22 Dec 2026): USD 1 per million input tokens, USD 3 per million output tokens, USD 1.25 per million tokens written to the cache. The cap counts all input at 1.25, because Bedrock caches by itself.
 - **Ergo always reasons**, and that uses part of the 16,384 output tokens allowed per call. AWS does not say whether the output tokens it reports include the reasoning, so Ergo's cost in the report may be low. The AWS bill is the final figure.
-- **Another computer, or a deleted ledger file, starts from zero.** The AWS budget is the second barrier.
+- **Another computer, another `HOME`, or a deleted ledger file starts from zero.** The AWS budget is the second barrier.
 - **Only temporary credentials work.** Long-lived keys and `AWS_BEARER_TOKEN_BEDROCK` are refused.
 
 ## Results
