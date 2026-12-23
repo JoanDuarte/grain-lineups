@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, statSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { currentApiState, startApiRequest } from "../web/src/lib/use-api.ts";
@@ -110,8 +111,7 @@ export function checkWranglerConfigs(root) {
   return errors;
 }
 
-export function checkDeployBoundaries(root) {
-  const errors = [];
+function deployEntries(root) {
   const entries = [];
   for (const cfg of ["wrangler.jsonc", "wrangler.cron.jsonc"]) {
     const p = path.join(root, cfg);
@@ -119,8 +119,28 @@ export function checkDeployBoundaries(root) {
     const parsed = parseJsonc(readFileSync(p, "utf8"));
     if (parsed.main) entries.push({ cfg, entry: parsed.main });
   }
+  return entries;
+}
+
+export function checkNoBedrock(root) {
+  const errors = [];
+  const files = new Set([
+    ...deployEntries(root).flatMap(({ entry }) => [...reachableImports(root, entry)]),
+    ...walkFiles(path.join(root, ".github/workflows"), [".yml", ".yaml"]).map((f) => path.relative(root, f).replace(/\\/g, "/")),
+  ]);
+  for (const rel of files) {
+    const full = path.join(root, rel);
+    if (existsSync(full) && /bedrock/i.test(readFileSync(full, "utf8"))) {
+      errors.push(`${rel} mentions Bedrock; the site, the cron and CI never use AWS, only \`scripts/eval.ts --bedrock\` run by hand (docs/evals.md).`);
+    }
+  }
+  return errors;
+}
+
+export function checkDeployBoundaries(root) {
+  const errors = [];
   const forbidden = /(?:^|\/)(?:adapters\/williams|adapters\/index|local)\.(?:ts|js|mjs)$|(?:^|\/|[_-])bcr(?:[_.-]|$)/i;
-  for (const { cfg, entry } of entries) {
+  for (const { cfg, entry } of deployEntries(root)) {
     const graph = reachableImports(root, entry);
     for (const file of graph) {
       if (forbidden.test(file)) {
@@ -331,6 +351,22 @@ if (import.meta.main !== false) {
   test("deployed entrypoints never import Williams/ANTARES, adapters/index, local.ts, or BCR", () => {
     assert.deepEqual(checkDeployBoundaries(REPO_ROOT), []);
     assert.deepEqual(checkAdapterRedistribution(REPO_ROOT), []);
+  });
+
+  test("deployed Workers and CI workflows never mention Bedrock", (t) => {
+    assert.deepEqual(checkNoBedrock(REPO_ROOT), []);
+    const root = mkdtempSync(path.join(tmpdir(), "no-bedrock-"));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const write = (rel, text) => {
+      mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      writeFileSync(path.join(root, rel), text);
+    };
+    write("wrangler.jsonc", '{ "main": "src/index.ts" }');
+    write("src/index.ts", 'import "./note.ts";');
+    write("src/note.ts", 'import "@ai-sdk/amazon-bedrock/anthropic";');
+    write("src/unused.ts", "bedrock");
+    write(".github/workflows/eval.yml", "run: node scripts/eval.ts smoke --bedrock");
+    assert.deepEqual(checkNoBedrock(root).map((e) => e.split(" ")[0]), ["src/note.ts", ".github/workflows/eval.yml"]);
   });
 
   test("git tracks no raw fixtures or Williams/ANTARES derived snapshots", () => {
