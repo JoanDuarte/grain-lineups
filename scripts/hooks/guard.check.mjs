@@ -80,6 +80,46 @@ test('denied', () => {
   assert.match(decide(bash('npm run deploy')), /--body-file/, 'deny message carries the hint');
 });
 
+test('AWS: everything that is not a known read is denied', () => {
+  for (const command of [
+    'aws cloudformation deploy --stack-name grain-lineups-carga --template-file t.yml',
+    'aws cloudformation deploy --no-execute-changeset --stack-name x --template-file t.yml',
+    'aws --profile grain-lineups-deploy --region us-east-1 cloudformation execute-change-set --change-set-name x',
+    'aws cloudformation create-change-set --stack-name x',
+    'aws cloudformation delete-stack --stack-name x',
+    'aws lambda update-function-code --function-name grain-lineups-cron --zip-file fileb://x.zip',
+    'aws lambda invoke --function-name grain-lineups-cron out.json',
+    'aws s3 sync web/dist s3://x', 'aws s3 cp a s3://x/a', 'aws s3 rm s3://x --recursive', 'aws s3api put-object --bucket x --key y',
+    'aws iam attach-user-policy --user-name x --policy-arn y', 'aws iam create-access-key --user-name x',
+    'aws scheduler create-schedule --name x', 'aws ssm put-parameter --name x --value y',
+    'aws budgets delete-budget --account-id 1 --budget-name x',
+    'aws bedrock-runtime converse --model-id global.amazon.ergo-1.0',
+    'aws some-new-service launch-thing',
+    'AWS_PROFILE=grain-admin aws s3 mb s3://x', 'env AWS_PROFILE=x aws s3 mb s3://x', '/opt/homebrew/bin/aws s3 mb s3://x',
+    'bash -c "aws s3 mb s3://x"', 'npm test && aws s3 mb s3://x', 'echo x | xargs -n1 aws s3 rm', 'aws \\\n  s3 mb s3://x', '\\aws s3 mb s3://x',
+    'find . -name x -exec aws s3 cp {} s3://x +',
+    'sam deploy --guided', 'sam sync --watch', 'npx cdk deploy', 'npx aws-cdk@2 deploy --all', 'cdk destroy', 'cdk bootstrap',
+    'terraform apply -auto-approve', 'terraform -chdir=infra destroy', 'tofu apply', 'pulumi up', 'npx sst deploy', 'npx serverless deploy',
+    'npm run aws:deploy', 'npm run deploy:aws', 'npm run -s aws:deploy', 'yarn aws:deploy', 'node --run=aws:deploy', 'node --run aws:deploy',
+  ]) assert.ok(decide(bash(command)), `should deny: ${command}`);
+  for (const name of ['mcp__aws-mcp__aws___call_aws', 'mcp__aws-mcp__aws___run_script', 'mcp__plugin_aws_core__call_aws'])
+    assert.ok(decide({ tool_name: name, tool_input: {} }), `should deny: ${name}`);
+});
+
+test('AWS: reads, signing in and out, and text that mentions it are allowed', () => {
+  for (const command of [
+    'aws --version', 'aws help', 'aws s3 help', 'aws login --profile grain-lineups-eval', 'aws logout --profile grain-lineups-deploy',
+    'aws configure list-profiles', 'aws configure export-credentials --profile grain-lineups-eval',
+    'aws sts get-caller-identity --profile grain-lineups-eval', 'aws --region us-east-1 cloudformation describe-stacks',
+    'aws cloudformation validate-template --template-body file://t.yml', 'aws accessanalyzer validate-policy --policy-type IDENTITY_POLICY',
+    'aws s3 ls', 'aws logs tail /aws/lambda/grain-lineups-cron', 'aws lambda list-functions --output json',
+    'grep -rn aws docs scripts', 'gh repo view aws/aws-cdk', 'git log --grep aws docs scripts', 'ls docs/aws x', 'cdk synth', 'npx cdk diff',
+    'sam build', 'sam validate --lint', 'terraform plan', 'node scripts/eval.ts report', 'npm test', 'git switch -c feature/deploy',
+  ]) assert.equal(decide(bash(command)), null, `should allow: ${command}`);
+  for (const name of ['mcp__aws-mcp__aws___search_documentation', 'mcp__aws-mcp__aws___read_documentation', 'mcp__laws__write_note'])
+    assert.equal(decide({ tool_name: name, tool_input: {} }), null, `should allow: ${name}`);
+});
+
 test('allowed', () => {
   const cases = [
     'git status',
