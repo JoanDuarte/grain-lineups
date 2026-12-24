@@ -2,7 +2,7 @@
 
 Two Workers share one D1 database (`grain_lineups`): private cron `grain-lineups-cron` (`wrangler.cron.jsonc`) and public app `grain-lineups` (`wrangler.jsonc`, live at https://grain-lineups.joanduarte.workers.dev). Run commands from the repo root using the pinned `wrangler` in `package.json`.
 
-On a machine where `wrangler` is logged in, every deploy, secret, delete and `--remote` command below reaches production at once. The Cloudflare and AWS MCP servers can write there too, with tools such as `execute` and `call_aws`.
+On a machine where `wrangler` is logged in, every deploy, secret, delete and `--remote` command below reaches production at once. So do `wrangler d1 time-travel restore` and any change to an R2 bucket or a KV namespace, with or without `--remote`. The Cloudflare and AWS MCP servers can write there too, with tools such as `execute` and `call_aws`.
 
 ## Private cron Worker
 
@@ -68,7 +68,7 @@ npm run dev
 
 ### Undo
 
-Run `npm run db:pull` first and keep `.wrangler/remote.sql`. NABSA keeps only five editions online, so the older history cannot be fetched again.
+Run `npm run db:pull` first and keep `.wrangler/remote.sql`. NABSA keeps only five editions online, so the older history cannot be fetched again. Deleting the bucket also removes the MAGyP originals, so download the ones you need first.
 
 ```sh
 npx wrangler delete -c wrangler.cron.jsonc
