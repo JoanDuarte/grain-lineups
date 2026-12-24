@@ -1,5 +1,5 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "categories": { "correctness": "error" },
-  "ignorePatterns": ["web/dist", "fixtures", ".agents/skills", ".claude/skills"]
+  "ignorePatterns": ["web/dist", "fixtures"]
 }
