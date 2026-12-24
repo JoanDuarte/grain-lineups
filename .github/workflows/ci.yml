@@ -20,5 +20,5 @@ jobs:
           cache: npm
       - run: npm ci
       # Lint, typecheck, then the suite (builds web/dist and runs inside workerd; tests that need fixtures/raw/, not
-      # redistributable, skip on a clean clone), then the agent guard's test. The same command agents run locally.
+      # redistributable, skip on a clean clone), then the node checks in scripts/ and aws/. The same command as locally.
       - run: npm run check

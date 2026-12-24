@@ -48,9 +48,8 @@ El costo es lo que cada paso suma por mes, sin impuestos ni créditos.
 5. **Dirección propia.** El sitio anduvo 30 días en AWS sin perder ediciones.
 6. **Apagar Cloudflare.** Das un sí aparte, después de ver la copia final restaurada.
 
-### Tres cuidados antes de gastar o desplegar
+### Dos cuidados antes de gastar o desplegar
 
-- **La protección de producción solo conoce Cloudflare.** Antes del paso 2 hay que ampliarla, para que ningún agente despliegue en AWS sin tu sí.
 - **[El presupuesto de USD 5](aws-pasos.md) es de toda la cuenta.** El sitio y las pruebas de Ergo van a sumar juntos. Hoy el bloqueo automático frena solo al usuario de pruebas, no al sitio. Por eso el paso 3 pone un límite de pedidos por persona y otro total.
 - **El tope de Ergo vive en tu computadora.** En el paso 4 hay que llevar ese conteo a AWS. También hay que cambiar la regla del repo que hoy prohíbe Bedrock en el sitio.
 

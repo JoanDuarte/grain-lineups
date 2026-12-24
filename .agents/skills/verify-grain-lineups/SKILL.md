@@ -11,7 +11,7 @@ Launches an isolated local `grain-lineups` instance (`src/local.ts` + `web/dist/
 
 - **Never touch production:** never pass `--remote`, run `npm run deploy`, or send `POST /ingest` / `POST /api/note/generate` / admin MCP calls to `grain-lineups.joanduarte.workers.dev`. For live-site inspection, skip `verify-env.mjs start` and run read-only browser/`GET` checks only.
 - **Isolation:** `verify-env.mjs` allocates a free `127.0.0.1` port, fresh `--persist-to`, and temp `--env-file` under `--run-dir`. Avoid concurrent `start` calls because `npm run build:web` writes `web/dist/`.
-- **Orca CLI:** resolve `ORCA` per [`.agents/harness/orca.md`](../../harness/orca.md) and confirm `ORCA status --json` reports `result.runtime.reachable: true`. Outside Orca, drive the same URLs and ARIA roles with Playwright/CDP.
+- **Orca CLI:** resolve `ORCA` per jdstack's `orca-harness` skill and confirm `ORCA status --json` reports `result.runtime.reachable: true`. Outside Orca, drive the same URLs and ARIA roles with Playwright/CDP.
 
 ## Launch
 
@@ -48,7 +48,7 @@ ORCA tab list --json
 
 ## Drive
 
-Read [`features/README.md`](features/README.md) and follow the matching feature file. Browser conventions beyond [`.agents/harness/orca.md`](../../harness/orca.md):
+Read [`features/README.md`](features/README.md) and follow the matching feature file. Browser conventions beyond jdstack's `orca-harness` skill:
 
 - Use `--selector header` or `--selector section` for compact interactive snapshots (an unfiltered Line-up snapshot dumps >1,600 table cells).
 - Orca does not support Playwright `:has-text`; use standard CSS or XPath (for example `'xpath=//button[@role="tab" and normalize-space()="Line-up"]'`).
