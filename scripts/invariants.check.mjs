@@ -263,7 +263,7 @@ function markdownAnchors(file) {
 export function checkMarkdownLinks(root) {
   const errors = [];
   const docFiles = [
-    ...["README.md", "AGENTS.md", "REVIEW.md"].map((f) => path.join(root, f)).filter(existsSync),
+    ...["README.md", "AGENTS.md"].map((f) => path.join(root, f)).filter(existsSync),
     ...walkFiles(path.join(root, "docs"), [".md"]),
     ...walkFiles(path.join(root, ".agents/skills/verify-grain-lineups"), [".md"]),
   ];
